@@ -40,7 +40,7 @@ class _PlaygroundState extends State<Playground> {
   List<int> get deckIds {
     if (scenario == 'Empty marketplace') return [];
     return [for (var i = 0; i < spotlight.length; i++)
-      if (!resolved.contains(i) && !(i == 4 && hidden.contains(0)) && !(i == 5 && hidden.contains(2))
+      if (!resolved.contains(i) && !(i == 3 && hidden.contains(3)) && !(i == 4 && hidden.contains(0)) && !(i == 5 && hidden.contains(2))
         && !(scenario == 'New worker' && i < 3)) i];
   }
   List<AgendaEntry> get entries {
@@ -84,6 +84,7 @@ class _PlaygroundState extends State<Playground> {
     setState(() { activeSpot = ids[(index + delta).clamp(0, ids.length - 1).toInt()]; });
   }
   void openSpot(int id) {
+    if (id == 3) { openJob(3); return; }
     if (id == 4) { openJob(0); return; }
     if (id == 5) { openJob(2); return; }
     setState(() { activeSpot = id; panel = id == 2 ? 'activity' : 'recruitment'; activeActivity = 'interview'; });
@@ -112,6 +113,7 @@ class _PlaygroundState extends State<Playground> {
     if (scenario == 'No personalized matches' && !latest && !applyFilter && !onlySaved) return [];
     final result = <int>[];
     for (var i = 0; i < opportunities.length; i++) {
+      if (i == 3 && !onlySaved && !applyFilter) continue;
       final job = opportunities[i];
       if (onlySaved ? !saved.contains(i) : hidden.contains(i)) continue;
       if (applyFilter) {
@@ -155,22 +157,22 @@ class _PlaygroundState extends State<Playground> {
         onHorizontalDragStart: (_) => dx = 0, onHorizontalDragUpdate: (d) => dx += d.delta.dx,
         onHorizontalDragEnd: (_) { if (dx.abs() > 45) move(dx < 0 ? 1 : -1); },
         child: Stack(children: [
-          if (ids.length > 2) Positioned(left:12,right:12,bottom:0,height:30,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffcbd9ce),borderRadius:BorderRadius.circular(26)))),
-          if (ids.length > 1) Positioned(left:6,right:6,bottom:7,height:30,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xff9fc5b0),borderRadius:BorderRadius.circular(26)))),
+          if (ids.length > 2) Positioned(left:18,right:18,bottom:0,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffd3dfcf),borderRadius:BorderRadius.circular(22)))),
+          if (ids.length > 1) Positioned(left:9,right:9,bottom:7,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffaacdb7),borderRadius:BorderRadius.circular(22)))),
           Padding(padding:EdgeInsets.only(bottom:ids.length > 1 ? 16 : 0),child:AnimatedSwitcher(duration:motion(220),
-            child:SculpturalSpotlight(key:ValueKey(id),item:spotlight[id],onOpen:()=>openSpot(id)))),
+            child:SculpturalSpotlight(key:ValueKey(id),item:spotlight[id],onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3?()=>toggle(id==4?0:id==5?2:3):null))),
         ])),
       const SizedBox(height:8),
       Row(children: [
-        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),icon:const Icon(Icons.chevron_left)),
+        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
         Expanded(child: Row(mainAxisAlignment:MainAxisAlignment.center,children:[
-          Flexible(child: Wrap(spacing:4,runSpacing:4,alignment:WrapAlignment.center,children:[
+          Flexible(child: Wrap(spacing:6,runSpacing:4,alignment:WrapAlignment.center,children:[
             for(var i=0;i<ids.length;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
-              decoration:BoxDecoration(color:i==index?CW.jade:CW.line,borderRadius:BorderRadius.circular(10))),
+              decoration:BoxDecoration(color:i==index?CW.jade:const Color(0xffbbc9be),borderRadius:BorderRadius.circular(10))),
           ])),
           const SizedBox(width:8),Text('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
         ])),
-        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),icon:const Icon(Icons.chevron_right)),
+        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
       ]),
     ]);
   }
@@ -204,7 +206,7 @@ class _PlaygroundState extends State<Playground> {
       return Wrap(spacing:12,runSpacing:12,children:[for(final id in ids) SizedBox(width:cardWidth,child:jobCard(id))]);
     });
   }
-  EdgeInsets contentPadding(double w) => EdgeInsets.fromLTRB(w<360?14:17,16,w<360?14:17,105);
+  EdgeInsets contentPadding(double w) => EdgeInsets.fromLTRB(w<360?12:17,19,w<360?12:17,105);
   Widget home(double w) => RefreshIndicator(onRefresh:refresh,color:CW.jade,child:CustomScrollView(
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[

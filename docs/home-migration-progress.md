@@ -5,3 +5,7 @@ The V22 reference remains immutable. This batch adds the full Home composition, 
 This is an implementation checkpoint, not parity approval. Remaining: exact visual comparison, complete priority scoring/expiry and stable-ID model, directional navigation/anchored morph fidelity, complete recruitment journey, full localization, progressive skeleton/loading and offline-first-launch, busy/expired fixtures, employer identity photo assets, precise responsive and text scale/accessibility verification, Flutter integration tests. Preview-only controls are outside the device surface.
 
 The previous font CI run 47405947151 downloaded fonts successfully but failed static analysis on two informational warnings. Both warnings are addressed here. The new code requires CI verification. No production changes.
+
+## V22 fidelity correction
+
+Compared user screenshot against the preserved 390×844 home and activity references and the actual V22 CSS/SVG. Ported outline icon paths and discovery artwork, reference surface colors and shadow values, header control geometry, proportional slice scaling for spotlight ribbons, card folds and stack spacing. Restored spotlight job bookmark and Project Assistant Reader. Fonts remain the approved Digital Craft rather than the reference capture's fallback. This is source-level correction; rendered parity has not yet been established. Initial integrated Home CI run 47407014338 passed before this batch.
