@@ -39,3 +39,7 @@ Ported the editable Home searchline, independent search drafts and submit-to-Exp
 ### Loading simulation pass
 
 Fixed the Agenda syntax regression. Added V22 2100/4400ms connection durations, 3200/180ms branded minimum, .28/.68/.92 section reveal schedule, retained-data refresh, 1500ms success notice, initial offline/error veil and retry/exit, pull threshold 84px, and preview loading mode/network controls. Skeleton blocks currently use relative component geometry rather than measuring each individual text run as the HTML does. Gesture exclusions, exact shimmer/mark animation and visual comparison remain open. Previous employer/Reader CI 47412981318 passed; Agenda CI 47413241324 failed a missing closing parenthesis corrected in this batch.
+
+### Recruitment and exceptional data scenarios
+
+Ported V22 recruitment update versus full journey, exact fact/status/timeline copy, invitation interest/offer decisions, confirmation and history states, and reschedule requested time/note with original attendance restoration. Added regression tests for withdrawal and the fixed demo clock. Added expired, busy and cold-offline scenarios, source-specific long/missing-pay/profile/new/identity mutations and busy invitation/activity fixtures; suppress deck dots above seven items. Date input uses a text field rather than the browser's datetime-local control; exact native picker, focus restoration, remaining empty/profile/identity visual details and localization need further work. Loading CI 47413898673 passed. This batch awaits its own CI.

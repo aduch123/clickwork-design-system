@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:clickwork_ui/clickwork_ui.dart';
 import 'fixtures.dart';
 import 'priority.dart';
+import 'recruitment.dart';
 
 export 'fixtures.dart';
 
@@ -36,7 +37,15 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   final saved = <int>{}, hidden = <int>{}, read = <String>{}, demoted = <String>{}, resolved = <int>{};
   int selected = 1, destination = 0, splashGeneration = 0, activeSpot = 0;
   bool landscape = false, showSplash = true, reduced = false, currentWindow = false;
-  bool latest = false, confirmed = false, reschedule = false, refreshing = false, offline = false;
+  bool latest = false, refreshing = false, offline = false;
+  RecruitmentState appointment=const RecruitmentState();
+  bool get confirmed=>appointment.status=='confirmed';
+  bool get reschedule=>appointment.status=='reschedule';
+  final requestedTime=TextEditingController(),employerNote=TextEditingController();
+  String recruitmentForm='',formError='';
+  final List<AgendaEntry> history=[];
+  static const busyRoles=['Retail Assistant','Project Assistant','Marketing Assistant','Office Administrator','Event Service Assistant','Warehouse Coordinator'];
+  static const busyUpdates=['Warehouse Coordinator','Customer Support','Retail Assistant','Junior Graphic Designer','Office Administrator','Event Service Assistant'];
   double textScale = 1, dx = 0,_sheetDrag=0;
   bool _closing=false;
   String loadMode='Approved hybrid',network='Connected',loadPhase='ready';
@@ -54,26 +63,45 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   String activeActivity = 'interview';
   bool get isReduced => reduced || MediaQuery.of(context).disableAnimations;
   Duration motion(int milliseconds) => Duration(milliseconds: isReduced ? 0 : milliseconds);
-  List<int> get deckIds {
-    if (scenario == 'Empty marketplace') return [];
-    return rankedPriority(prioritySeed,eligible:(item){final i=item.index;return !resolved.contains(i)&&!(i==3&&hidden.contains(3))&&!(i==4&&hidden.contains(0))&&!(i==5&&hidden.contains(2))&&!(scenario=='New worker'&&i<3);}).map((i)=>i.index).toList();
+  List<PriorityItem> get rankedItems {
+    if(scenario=='Empty marketplace')return [];
+    final jobsOnly=['New worker','Incomplete profile','Long content','Undisclosed salary'].contains(scenario);
+    final seed=[...prioritySeed,if(scenario=='Busy recruitment')for(var i=0;i<6;i++)PriorityItem(6+i,'busy-invite-$i','invitation',18.0+9*i,true,80,85.0-i,i+2.0)];
+    return rankedPriority(seed,eligible:(item){
+      final i=item.index;
+      return !resolved.contains(i)&&!(i==3&&hidden.contains(3))&&!(i==4&&(hidden.contains(0)||scenario=='Expired opportunity'))&&!(i==5&&hidden.contains(2))&&!(jobsOnly&&i<3)&&!(scenario=='No personalized matches'&&i>=3)&&!(scenario=='Expired opportunity'&&i==0);
+    });
+  }
+  List<int> get deckIds=>rankedItems.map((i)=>i.index).toList();
+  String hoursRemaining(double hours){
+    final n=hours.round();
+    return n<1?'Less than an hour':n<=24?'$n hour${n==1?'':'s'}':'${n~/24} day${n~/24==1?'':'s'}${n%24==0?'':' ${n%24}h'}';
+  }
+  SpotlightItem spotlightFor(int id){
+    if(id>=6)return SpotlightItem('Employer invitation',busyRoles[id-6],'An employer invited you to apply','Review invitation','','Respond · ${hoursRemaining(18.0+9*(id-6))} remaining');
+    if(id==2)return SpotlightItem(spotlight[id].label,spotlight[id].title,spotlight[id].meta,spotlight[id].pay,spotlight[id].unit,confirmed?'Attendance confirmed':reschedule?'Reschedule request pending':'Review your appointment details');
+    if(id>=3){
+      final job=displayedJob(id==3?3:id==4?0:2);
+      return SpotlightItem('Picked for you',job.title,id==3?'Full-time · Addis Ababa':job.meta,job.pay,job.unit,job.reason);
+    }
+    return spotlight[id];
   }
   List<AgendaEntry> get entries {
-    if (scenario == 'New worker') return [];
+    if(['New worker','Incomplete profile','Empty marketplace'].contains(scenario))return [];
     return [
+      ...history,
       AgendaEntry(id:'interview',title:reschedule?'Reschedule requested':confirmed?'Attendance confirmed':'Interview scheduled',
         subtitle:'Customer Support · Wed 16 Dec, 10:00 am',icon:Icons.calendar_today_outlined,unread:!read.contains('interview')),
       AgendaEntry(id:'review',title:'Application under review',subtitle:'Marketing Assistant · 2 hours ago',icon:Icons.schedule,unread:!read.contains('review')),
       AgendaEntry(id:'submitted',title:'Application submitted',subtitle:'Office Administrator · Dec 2',icon:Icons.check,unread:!read.contains('submitted')),
-      if (resolved.contains(0)) const AgendaEntry(id:'offer',title:'Offer response recorded',subtitle:'Office Administrator',icon:Icons.check_circle_outline,unread:false),
-      if (resolved.contains(1)) const AgendaEntry(id:'invite',title:'Invitation response recorded',subtitle:'Customer Support',icon:Icons.check_circle_outline,unread:false),
+      if(scenario=='Busy recruitment')for(var i=0;i<12;i++)AgendaEntry(id:'busy-$i',title:i%3==0?'Application submitted':'Application under review',subtitle:'${busyUpdates[i%6]} · ${3+i} hours ago',icon:i%3==0?Icons.check:Icons.schedule,unread:!read.contains('busy-$i')),
     ];
   }
   @override
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
     for(final timer in _loadTimers){timer.cancel();}
-    search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
+    requestedTime.dispose();employerNote.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void cancelLoad(){
     for(final timer in _loadTimers){timer.cancel();}
@@ -148,14 +176,16 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     if (id == 3) { openJob(3); return; }
     if (id == 4) { openJob(0); return; }
     if (id == 5) { openJob(2); return; }
-    setState(() { activeSpot = id; panel = id == 2 ? 'activity' : 'recruitment'; activeActivity = 'interview'; });
+    setState(() { activeSpot=id;activeActivity=id==2?'interview':'spot-$id';read.add(activeActivity);recruitmentForm='';formError='';panel=id==0?'journey':'activity'; });
   }
   void openActivity(AgendaEntry item) {
-    setState(() { read.add(item.id); activeActivity = item.id; panel = 'activity'; });
+    setState(() { read.add(item.id); activeActivity = item.id; recruitmentForm='';formError='';panel = 'activity'; });
   }
   void resolveSpot(String response) => setState(() {
-    resolved.add(activeSpot); final ids = deckIds; activeSpot = ids.isEmpty ? 0 : ids.first;
-    panel = null; notice = response;
+    final id=int.parse(activeActivity.substring(5));final item=spotlightFor(id);
+    resolved.add(id);history.insert(0,AgendaEntry(id:'history-$id',title:response,subtitle:'${item.title} · Just now',icon:Icons.check,unread:false));
+    read.add('history-$id');final ids=deckIds;if(!ids.contains(activeSpot))activeSpot=ids.isEmpty?0:ids.first;
+    panel='response-recorded';recruitmentForm='';notice='Sample response recorded';
   });
   Future<void> refresh() async {
     if(refreshing||loadPhase=='cold'||coldFailed)return;
@@ -183,15 +213,16 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   void setScenario(String value) {cancelLoad();setState(() {
     scenario = value; offline = value == 'Offline with cache'; saved.clear(); hidden.clear(); read.clear();
-    resolved.clear(); demoted.clear(); confirmed = false; reschedule = false; activeSpot = value == 'New worker' ? 3 : 0;
+    resolved.clear(); demoted.clear();appointment=const RecruitmentState();history.clear();recruitmentForm='';formError='';network='Connected';activeSpot=['New worker','Long content','Undisclosed salary','Incomplete profile'].contains(value)?3:0;if(value=='Expired opportunity')saved.add(0);
     latest = false; destination = 0; filter = ''; appliedQuery='';search.clear();homeSearch.clear();location='Addis Ababa'; panel = null; notice = '';
-  });}
+  });if(value=='Offline with cache'||value=='Offline first launch'){setState(()=>network='Offline');if(value=='Offline first launch'){replay();}else{refresh();}}}
   List<int> listings({bool onlySaved = false, bool applyFilter = false}) {
     if (scenario == 'Empty marketplace' && !onlySaved) return [];
     if (scenario == 'No personalized matches' && !latest && !applyFilter && !onlySaved) return [];
     final result = <int>[];
     for (var i = 0; i < opportunities.length; i++) {
       if (i >= 3 && !onlySaved && !applyFilter) continue;
+      if(scenario=='Expired opportunity'&&i==0&&!onlySaved)continue;
       final job = opportunities[i];
       if (onlySaved ? !saved.contains(i) : hidden.contains(i)) continue;
       if (applyFilter) {
@@ -218,11 +249,17 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     return result;
   }
   Opportunity displayedJob(int id) {
-    final j = opportunities[id];
-    if (scenario == 'Long content' && id == 0) return Opportunity('Senior Graphic Designer and Visual Communication Specialist for Community Development', j.employer,j.type,j.meta,j.pay,j.unit,j.schedule,j.reason,company:j.company,photo:j.photo,identityHidden:j.identityHidden);
-    if (scenario == 'Undisclosed salary') return Opportunity(j.title,j.employer,j.type,j.meta,'Compensation not disclosed','',j.schedule,j.reason,company:j.company,photo:j.photo,identityHidden:j.identityHidden);
-    if (scenario == 'Private employer') return Opportunity(j.title,'Employer undisclosed','${j.type.split(' · ').first} · Identity not available',j.meta,j.pay,j.unit,j.schedule,j.reason,identityHidden:true);
-    return j;
+    final j=opportunities[id];
+    final long=scenario=='Long content'&&(id==0||id==3),missing=scenario=='Undisclosed salary'&&[0,1,3].contains(id),identity=scenario=='Private employer';
+    final unavailable=identity&&id==1;
+    return Opportunity(long?'Senior Digital Communications and Community Engagement Coordinator for Regional Development Programs':j.title,
+      unavailable?'Employer undisclosed':j.employer,
+      unavailable?'${j.type.split(' · ').first} · Identity not available':j.type,
+      long&&id==0?'Addis Ababa · Full-time · Hybrid · Regional travel required':j.meta,
+      missing?'Compensation not disclosed':j.pay,missing?'':j.unit,
+      scenario=='Expired opportunity'&&id==0?'Closed Dec 3':j.schedule,
+      ['New worker','Incomplete profile'].contains(scenario)?'Browse available opportunities':j.reason,
+      company:j.company&&!(identity&&id==0),photo:j.photo&&!unavailable,identityHidden:unavailable);
   }
   Widget jobCard(int id) => OrganicFold(job: displayedJob(id), saved: saved.contains(id),
     onSave: () => toggle(id), onOpen: () => openJob(id), onHold: () => actions(id));
@@ -241,14 +278,14 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           if (ids.length > 1) Positioned(left:9,right:9,bottom:7,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffaacdb7),borderRadius:BorderRadius.circular(22)))),
           Padding(padding:EdgeInsets.only(bottom:ids.length > 1 ? 16 : 0),child:AnimatedSize(duration:isReduced?Duration.zero:ReferenceMotion.deckHeight,curve:ReferenceMotion.out,alignment:Alignment.topCenter,
             child:AnimatedBuilder(animation:_deck,builder:(context,child){final p=ReferenceMotion.out.transform(_deck.value);return Opacity(opacity:.55+.45*p,child:Transform.translate(offset:Offset(_deckStep*22*(1-p),0),child:Transform.rotate(angle:_deckStep*math.pi/120*(1-p),child:Transform.scale(scale:.96+.04*p,child:child))));},
-            child:SculpturalSpotlight(key:ValueKey(id),item:spotlight[id],onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3?()=>toggle(id==4?0:id==5?2:3):null)))),
+            child:SculpturalSpotlight(key:ValueKey(id),item:spotlightFor(id),onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3&&id<=5?()=>toggle(id==4?0:id==5?2:3):null)))),
         ])),
       const SizedBox(height:8),
       Row(children: [
         IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
         Expanded(child: Row(mainAxisAlignment:MainAxisAlignment.center,children:[
           Flexible(child: Wrap(spacing:6,runSpacing:4,alignment:WrapAlignment.center,children:[
-            for(var i=0;i<ids.length;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
+            for(var i=0;i<ids.length&&ids.length<=7;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
               decoration:BoxDecoration(color:i==index?CW.jade:const Color(0xffbbc9be),borderRadius:BorderRadius.circular(10))),
           ])),
           const SizedBox(width:8),Text('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
@@ -299,7 +336,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           Expanded(child:ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget())),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
         ]) else ...[ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget()),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
         const SizedBox(height:20),
-        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'))),
+        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
         const SizedBox(height:21),
       ])),
       SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:126,child:ColoredBox(color:CW.ivory,
@@ -338,6 +375,94 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   Widget actionButton(String label,VoidCallback action,{bool primary=false}) => Padding(padding:const EdgeInsets.only(top:8),
     child:primary?FilledButton(onPressed:action,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white),child:Text(label))
       :OutlinedButton(onPressed:action,child:Text(label)));
+  Widget recButton(String label,VoidCallback onTap,{bool primary=false})=>Padding(padding:const EdgeInsets.only(top:8),child:ReferencePress(child:OutlinedButton(
+    onPressed:onTap,style:OutlinedButton.styleFrom(backgroundColor:primary?CW.petrol:CW.white,foregroundColor:primary?CW.mint:CW.petrol,
+      minimumSize:const Size(0,46),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),side:BorderSide(color:primary?CW.petrol:CW.line)),
+    child:Row(children:[Expanded(child:Text(label,style:CW.text(13,weight:FontWeight.w600,variableWeight:650,color:primary?CW.mint:CW.petrol))),ReferenceIcon('chevron',size:16,color:primary?CW.mint:CW.jade)]))));
+  Widget fact(String icon,String label,String value,{String extra=''})=>Container(margin:const EdgeInsets.symmetric(vertical:16),padding:const EdgeInsets.all(15),
+    decoration:const BoxDecoration(color:CW.petrol,borderRadius:BorderRadius.only(topLeft:Radius.circular(15),topRight:Radius.circular(36),bottomLeft:Radius.circular(15),bottomRight:Radius.circular(15))),
+    child:Row(children:[ReferenceIcon(icon,size:25,color:CW.mint),const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(label,style:CW.text(11,color:CW.mint)),const SizedBox(height:4),Text(value,style:CW.text(19,displayFace:true,weight:FontWeight.w700,color:CW.ivory,height:1.2)),
+      if(extra.isNotEmpty)...[const SizedBox(height:5),Text(extra,style:CW.text(11,color:CW.mint))],
+    ]))]));
+  Widget stages(List<List<String>> data)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    const SizedBox(height:19),Text('Recruitment progress',style:CW.text(19,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:14),
+    for(var i=0;i<data.length;i++)IntrinsicHeight(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      SizedBox(width:27,child:Stack(alignment:Alignment.topCenter,children:[
+        if(i<data.length-1)Positioned(top:24,bottom:0,width:1,child:const ColoredBox(color:CW.line)),
+        Container(width:27,height:27,decoration:BoxDecoration(shape:BoxShape.circle,color:data[i][0]=='current'?CW.petrol:data[i][0]=='future'?CW.ivory:CW.soft,border:data[i][0]=='future'?Border.all(color:CW.line):null),
+          child:Center(child:ReferenceIcon(data[i][0]=='done'?'check':data[i][0]=='current'?'clock':'calendar',size:15,color:data[i][0]=='current'?CW.mint:CW.jade))),
+      ])),const SizedBox(width:11),Expanded(child:Padding(padding:const EdgeInsets.only(bottom:20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(data[i][1],style:CW.text(14,weight:FontWeight.w700,height:1.3)),const SizedBox(height:3),Text(data[i][2],style:CW.text(12,color:CW.muted,height:1.4)),
+      ]))),
+    ])),
+  ]);
+  void beginResponse(String type)=>setState((){recruitmentForm=type;formError='';if(type=='reschedule'){requestedTime.clear();employerNote.clear();}});
+  void sendRequest(){
+    final when=RecruitmentState.parseRequestedTime(requestedTime.text);
+    if(when==null){setState(()=>formError='Choose a future time');return;}
+    setState((){appointment=appointment.reschedule(when,employerNote.text);recruitmentForm='';formError='';notice='Sample reschedule request sent';});
+  }
+  List<Widget> recruitmentBody(bool journey){
+    final isAppointment=activeActivity=='interview';
+    final fromSpot=activeActivity.startsWith('spot-');
+    final spotId=fromSpot?int.parse(activeActivity.substring(5)):-1;
+    final isOffer=spotId==0,isInvite=fromSpot&&!isOffer;
+    final event=entries.where((e)=>e.id==activeActivity).firstOrNull;
+    final item=fromSpot?spotlightFor(spotId):null;
+    final role=isAppointment?'Customer Support':item?.title??event?.subtitle.split(' · ').first??'';
+    final time=isAppointment?'Wed, 16 Dec, 10:00 am':isOffer?'1 day 6h remaining':isInvite?'${hoursRemaining(spotId==1?72:18.0+9*(spotId-6))} remaining':'';
+    final title=isAppointment?(confirmed?'Attendance confirmed':reschedule?'Reschedule requested':'Interview scheduled'):item?.label??event?.title??'Recruitment update';
+    final isReview=event?.icon==Icons.schedule,isHistory=activeActivity.startsWith('history-');
+    final status=isAppointment?confirmed?'Attendance confirmed':reschedule?'Reschedule request pending · original appointment remains scheduled':'':'';
+    final List<List<String>> timeline=isAppointment?[
+      ['done','Interview scheduled','The appointment is available in your Agenda.'],
+      ['current',confirmed?'Attendance confirmed':reschedule?'Reschedule requested':'Prepare for interview',reschedule?'Awaiting employer response.':'Confirm attendance or request a different time.'],
+      ['future','Interview outcome','Not available yet.'],
+    ]:isOffer?[
+      ['done','Offer received','Employment terms are available.'],['current','Your decision','Review and respond before the deadline.'],['future','Next steps','Depend on your response.'],
+    ]:isInvite?[
+      ['done','Invitation received','An employer has expressed interest.'],['current','Your response','Review and decide whether to proceed.'],['future','Employer follow-up','Not available yet.'],
+    ]:isReview?[
+      ['done','Application submitted','Your application was received.'],['current','Under review','The employer is reviewing your application.'],['future','Next update','Await employer response.'],
+    ]:isHistory?[['current',title,'Recorded in this prototype.']]:[
+      ['current','Application submitted','Your application was received.'],['future','Employer review','Not confirmed yet.'],
+    ];
+    return [
+      Text(journey?'Recruitment journey':'Recruitment update',style:CW.text(11,color:CW.jade,weight:FontWeight.w700)),
+      const SizedBox(height:6),Text(title,style:CW.text(27,displayFace:true,weight:FontWeight.w700,height:1.1,tracking:-1.1)),const SizedBox(height:5),Text(role,style:CW.text(13,color:CW.muted)),
+      if(isAppointment)fact('calendar','Scheduled interview · EAT',time),
+      if(isOffer)fact('work','Proposed compensation','22,000 ETB / month',extra:time),
+      if(isInvite)fact('mail','Response window',time),
+      if(status.isNotEmpty)Container(padding:const EdgeInsets.fromLTRB(13,11,13,11),decoration:BoxDecoration(color:CW.soft,borderRadius:BorderRadius.circular(12)),child:Row(children:[
+        const ReferenceIcon('check',size:16,color:CW.jade),const SizedBox(width:7),Expanded(child:Text(status,style:CW.text(12,color:CW.jade))),
+      ])),
+      if(reschedule&&isAppointment)Padding(padding:const EdgeInsets.only(top:12),child:Text('Requested: ${appointment.request} · ${appointment.note.isEmpty?'No additional note':appointment.note}',style:CW.text(13,color:CW.muted,height:1.6))),
+      const SizedBox(height:12),Text(isAppointment?'Review your appointment and let the employer know if you can attend.':isOffer?'${item!.meta}. Review the employment terms before responding.':isInvite?'${item!.meta}. Review the invitation before deciding whether to express interest.':isHistory?'Sample response recorded. No real response was sent.':isReview?'Employer is reviewing your application. No action is needed right now.':'Your application was received. We’ll show updates when available in the real app.',style:CW.text(13,color:CW.muted,height:1.6)),
+      if(journey)stages(timeline),
+      if(isAppointment)...[
+        if(!confirmed)recButton('Confirm attendance',()=>setState((){appointment=appointment.confirm();recruitmentForm='';notice='Sample attendance confirmed';}),primary:true),
+        recButton(reschedule?'Withdraw reschedule request':'Request a different time',reschedule?()=>setState((){appointment=appointment.withdraw();notice='Sample request withdrawn';}):()=>beginResponse('reschedule')),
+      ],
+      if(isOffer||isInvite)...[
+        recButton(isOffer?'Accept offer':'Express interest',()=>beginResponse(isOffer?'accept':'interested'),primary:true),
+        recButton(isOffer?'Decline offer':'Decline invitation',()=>beginResponse('decline')),
+      ],
+      if(recruitmentForm=='reschedule')...[
+        const SizedBox(height:12),Text('Preferred new time',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
+        TextField(controller:requestedTime,autofocus:true,decoration:InputDecoration(hintText:'YYYY-MM-DD HH:MM',errorText:formError.isEmpty?null:formError,filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
+        const SizedBox(height:12),Text('Note to employer (optional)',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
+        TextField(controller:employerNote,maxLength:240,minLines:3,maxLines:5,decoration:InputDecoration(hintText:'Explain your availability',filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
+        Text('The existing interview stays scheduled until the employer confirms a change.',style:CW.text(11,color:CW.muted,height:1.5)),
+        recButton('Send sample request',sendRequest,primary:true),recButton('Cancel',()=>beginResponse('')),
+      ]else if(recruitmentForm.isNotEmpty)Container(margin:const EdgeInsets.only(top:12),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:CW.soft,borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Text('Confirm ${recruitmentForm=='accept'?'accepting this sample offer':recruitmentForm=='interested'?'expressing interest':'declining this sample ${isOffer?'offer':'invitation'}'}?',style:CW.text(13)),
+        recButton('Confirm response',()=>resolveSpot(recruitmentForm=='accept'?'Offer accepted':recruitmentForm=='interested'?'Interest expressed':isOffer?'Offer declined':'Invitation declined'),primary:true),recButton('Cancel',()=>beginResponse('')),
+      ])),
+      const SizedBox(height:14),Text('Demo only · No real message, appointment change or employment decision is sent.',style:CW.text(11,color:CW.muted,height:1.5)),
+      if(!journey)recButton('View recruitment journey',()=>openPanel('journey')),
+    ];
+  }
   List<Widget> panelBody() {
     final job=activeJob==null?null:displayedJob(activeJob!);
     switch(panel) {
@@ -395,36 +520,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         return [Text('Report reason: $notice'),const Text('Submit a simulated report?'),
           actionButton('Submit report',()=>setState((){panel=null;notice='Sample report recorded';}),primary:true)];
       case 'activity':
-        if(activeActivity!='interview')return [Text(entries.firstWhere((e)=>e.id==activeActivity,orElse:()=>entries.first).title,style:CW.role(CwTypeRole.section)),
-          actionButton('View recruitment progress',()=>openPanel('journey'),primary:true)];
-        return [Text('Customer Support',style:CW.role(CwTypeRole.section)),const SizedBox(height:8),
-          const Text('Wednesday, 16 December · 10:00 am'),const SizedBox(height:16),
-          Text(reschedule?'Reschedule request pending. Original appointment remains confirmed.':confirmed?'Attendance confirmed':'Confirm your availability.'),
-          if(!reschedule) actionButton(confirmed?'Attendance confirmed':'Confirm attendance',()=>setState(()=>confirmed=true),primary:true),
-          actionButton(reschedule?'Withdraw reschedule request':'Request another time',()=>openPanel(reschedule?'withdraw':'reschedule')),
-          actionButton('View recruitment progress',()=>openPanel('journey'))];
-      case 'reschedule':
-        return [const Text('Request a new interview time? Your original appointment remains unchanged until confirmed.'),
-          actionButton('Send request',()=>setState((){reschedule=true;panel='activity';}),primary:true)];
-      case 'withdraw':
-        return [const Text('Withdraw your request and keep the original appointment?'),
-          actionButton('Withdraw request',()=>setState((){reschedule=false;panel='activity';}),primary:true)];
       case 'journey':
-        return [Text('Recruitment journey',style:CW.role(CwTypeRole.section)),const SizedBox(height:18),
-          for(final step in ['Application submitted','Application under review','Interview scheduled',confirmed?'Attendance confirmed':'Attendance pending'])
-            ListTile(leading:const Icon(Icons.check_circle_outline,color:CW.jade),title:Text(step))];
-      case 'recruitment':
-        final item=spotlight[activeSpot];
-        return [Text(item.label.toUpperCase(),style:CW.text(12,color:CW.jade,weight:FontWeight.w700)),const SizedBox(height:10),
-          Text(item.title,style:CW.text(29,displayFace:true,weight:FontWeight.w700)),Text(item.meta),const SizedBox(height:18),
-          Text('${item.pay} ${item.unit}',style:CW.role(CwTypeRole.pay)),Text(item.action),
-          if(activeSpot<2) ...[actionButton(activeSpot==0?'Accept offer':'Accept invitation',()=>openPanel('accept'),primary:true),
-            actionButton('Decline',()=>openPanel('decline'))] else actionButton('Browse related roles',()=>explore(),primary:true)];
-      case 'accept':
-      case 'decline':
-        final accept=panel=='accept';
-        return [Text(accept?'Confirm acceptance of this sample opportunity?':'Decline this sample opportunity?'),
-          actionButton(accept?'Confirm acceptance':'Confirm decline',()=>resolveSpot(accept?'Response accepted':'Response declined'),primary:true)];
+        return recruitmentBody(panel=='journey');
+      case 'response-recorded':
+        return [Text('Response recorded',style:CW.text(27,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:12),const Text('Your sample response has been recorded. The resolved item has left the priority deck.')];
       case 'notifications':
         return [Text('Recruitment updates · ${entries.where((e)=>e.unread).length} unread',style:CW.text(13,color:CW.muted)),const SizedBox(height:12),if(entries.isEmpty)const Text('No updates.'),for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
       case 'location':
@@ -442,13 +541,13 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   String get panelTitle => switch(panel){
     'reader'=>'Opportunity details','actions'=>'Opportunity actions','activity'=>'Activity details',
-    'recruitment'=>'Opportunity response','journey'=>'Recruitment journey','location'=>'Select location',
+    'response-recorded'=>'Recruitment update','journey'=>'Recruitment journey','location'=>'Select location',
     'notifications'=>'Your activity','workspace'=>'Workspace','filters'=>'Discover opportunities',
     'preferences'=>'Discovery preferences','report'=>'Report opportunity','report-confirm'=>'Confirm report',
-    'reschedule'=>'Request another time','withdraw'=>'Withdraw request','accept'=>'Confirm response','decline'=>'Confirm response',
+    
     'hide'=>'Hide opportunity',_=>'Details'};
   Widget overlay(double w,double h) {
-    final full=['reader','journey','recruitment'].contains(panel);
+    final full=['reader','journey'].contains(panel);
     final width=math.min(w,full?740.0:560.0);
     return Stack(children:[
       Positioned.fill(child:ModalBarrier(dismissible:true,onDismiss:closePanel,color:full?const Color(0x90052f31):const Color(0x77052f31),semanticsLabel:'Close details')),
@@ -509,7 +608,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         ])),
       Positioned(top:4,right:56,child:PopupMenuButton<String>(tooltip:'Loading simulation',icon:const Icon(Icons.sync,color:CW.petrol),onSelected:(v){if(v=='cold')replay();else if(v=='refresh'){navigate(0);refresh();}else if(v.startsWith('network:'))setState(()=>network=v.substring(8));else setState(()=>loadMode=v.substring(5));},itemBuilder:(context)=>[for(final m in ['Approved hybrid','A — Quiet structure','B — Branded arrival','C — Progressive reveal'])CheckedPopupMenuItem(value:'mode:$m',checked:loadMode==m,child:Text(m)),const PopupMenuDivider(),for(final n in ['Connected','Slow connection','Offline','Request failed'])CheckedPopupMenuItem(value:'network:$n',checked:network==n,child:Text(n)),const PopupMenuDivider(),const PopupMenuItem(value:'cold',child:Text('Replay initial load')),const PopupMenuItem(value:'refresh',child:Text('Refresh existing Home'))])),
       Positioned(top:49,right:8,child:PopupMenuButton<String>(tooltip:'Data scenario',icon:const Icon(Icons.layers_outlined,color:CW.petrol),
-        onSelected:setScenario,itemBuilder:(context)=>[for(final s in ['Standard','Long content','Undisclosed salary','Private employer','No personalized matches','Empty marketplace','New worker','Incomplete profile','Offline with cache'])
+        onSelected:setScenario,itemBuilder:(context)=>[for(final s in ['Standard','Long content','Undisclosed salary','Private employer','No personalized matches','Empty marketplace','New worker','Incomplete profile','Offline with cache','Expired opportunity','Busy recruitment','Offline first launch'])
           CheckedPopupMenuItem(value:s,checked:s==scenario,child:Text(s))])),
       Positioned(left:12,top:16,child:Text('${device.width.toInt()} × ${device.height.toInt()} · ${(scale*100).round()}%',style:CW.text(12,color:CW.jade))),
     ]);
