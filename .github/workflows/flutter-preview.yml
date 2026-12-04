@@ -43,10 +43,13 @@ jobs:
           name: clickwork-flutter-web
           path: apps/playground/build/web/
           retention-days: 7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install rendered comparison dependencies
         run: |
-          python3 -m venv .qa-venv
-          .qa-venv/bin/pip install playwright==1.51.0 pillow==11.2.1
+          python -m venv .qa-venv
+          .qa-venv/bin/pip install --only-binary=:all: playwright==1.51.0 pillow==11.2.1
           .qa-venv/bin/playwright install --with-deps chromium
       - name: Capture V22 and Flutter at matched logical viewports
         run: .qa-venv/bin/python tools/compare_v22.py --output qa-output/v22
