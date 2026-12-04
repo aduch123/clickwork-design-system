@@ -4,6 +4,15 @@ import 'package:clickwork_ui/clickwork_ui.dart';
 import 'package:clickwork_playground/main.dart';
 
 void main(){
+  test('V22 motion timings are preserved', () {
+    expect(ReferenceMotion.deck.inMilliseconds,310);
+    expect(ReferenceMotion.deckHeight.inMilliseconds,270);
+    expect(ReferenceMotion.navigation.inMilliseconds,300);
+    expect(ReferenceMotion.pill.inMilliseconds,340);
+    expect(ReferenceMotion.reader.inMilliseconds,280);
+    expect(ReferenceMotion.sheet.inMilliseconds,300);
+    expect(ReferenceMotion.close.inMilliseconds,210);
+  });
   test('Digital Craft roles use package families and reference metrics', () {
     final title = CW.role(CwTypeRole.jobTitle);
     expect(title.fontFamily, CW.body);

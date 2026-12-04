@@ -5,9 +5,10 @@ import 'reference_icons.dart';
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, required this.onWorkspace, required this.onNotifications,
     required this.onLocation, required this.onSearch, required this.onFilter,
-    required this.onReplay, this.hideBrand = false, this.location = 'Addis Ababa'});
+    required this.onReplay, this.hideBrand = false, this.location = 'Addis Ababa',this.logoKey,this.wordKey});
   final VoidCallback onWorkspace, onNotifications, onLocation, onSearch, onFilter, onReplay;
   final bool hideBrand;
+  final GlobalKey? logoKey,wordKey;
   final String location;
 
   @override
@@ -29,9 +30,9 @@ class HomeHeader extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: 44, child: Row(children: [
         Expanded(child: Opacity(opacity: hideBrand ? 0 : 1, child: Row(children: [
-          Image.asset('assets/clickwork-symbol.png', package: 'clickwork_ui', width: compact ? 25 : 30, height: compact ? 25 : 30),
+          Image.asset('assets/clickwork-symbol.png', key:logoKey,package: 'clickwork_ui', width: compact ? 25 : 30, height: compact ? 25 : 30),
           const SizedBox(width: 5),
-          Expanded(child: Text('ClickWork', maxLines: 1, overflow: TextOverflow.ellipsis,
+          Expanded(child: Text('ClickWork', key:wordKey,maxLines: 1, overflow: TextOverflow.ellipsis,
             style: CW.text(compact ? 19 : 23, displayFace: true, weight: FontWeight.w700, color: CW.petrol, tracking: -1.5))),
         ]))),
         OutlinedButton(onPressed: onWorkspace, style: OutlinedButton.styleFrom(foregroundColor: CW.petrol,

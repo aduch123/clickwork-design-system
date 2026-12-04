@@ -1,0 +1,25 @@
+# V22 to Flutter parity register
+
+V22 app.html, index.html, assets and the QA suites are the authority. No new visual/behavioral design is authorized by migration. A source-port status means implemented for testing, not verified parity. Rendering, timing, and end-to-end acceptance must be measured independently. HTML captures used fallback fonts; compare the live reference and Flutter using the same approved fonts, viewport, text scale and scenario.
+
+| Area | Exact reference | This checkpoint / remaining gap |
+|---|---|---|
+| Splash layout | app.html V16 stylesheet: organic 46/54/51/49% disc, inset 8px, orbit inset -10, stage 57cqw/230px/30dvh, separate landscape/tablet rules, grid-centered core -3dvh | Ported native stage, exact source sizing and artwork paths; compare rendered border/shadow, text bounds and stage across devices |
+| Splash choreography | arc 1350ms, sweep 1650ms, thread 1700ms +80ms, disc 900ms +100ms, orbit 1200ms +200ms, left/right 1050ms +360/+460ms, bridge 650ms +1220ms, final mark at1880ms, name 570ms +1310ms, tagline 450ms +1480ms, footer 500ms +600ms, ticks 450ms at450/1100/1800ms | Independently timed; validate frame captures and asset loading |
+| Splash handoff | depart 2500ms, 700ms cubic(.64,.04,.19,1), measured logo/name destination, intermediate 18% at35%, decoration fade 200ms, scene fade 14–82% | Measured header keys, animated flight; verify exact wordmark baseline and color/scale interpolation |
+| Splash failure/loading | 3200ms normal minimum,180ms reduced, slow 4400ms, skeleton reveal at28/68/92%, failure veil without handoff, retry | Reduced splash static; full network states/skeletons/retry not yet ported |
+| Header and Home | header(), home layout, V17–21 CSS; input, exact wordmark, location, filter | Geometry refined earlier; actual search draft and original header behavior, responsive bounds, typography comparison pending |
+| Spotlight | art(), spotlight(), animateDeck(), gestures; 310ms cubic(.22,.8,.25,1) ±22px, .96, ±1.5deg, .55 opacity; height270ms; stable identity; non-looping | Directional enter and animated size ported; drag feedback/cancel, ranked data, expiry, pending rerank, actual focus and all copy remain |
+| Dock/nav | switchNav(): outgoing/incoming ±100% 300ms; measured moving pill and icon positions 340ms; keep scroll and search | Directional slide ported; exact anchored pill and icon flight, destination states and repeat-tab scroll need verification |
+| Actions | 160ms press to .97; save pop 300ms .82/1.17/1 | Save pop and round-arrow press ported; apply to remaining original targets, test long press and gestures |
+| Reader/sheets | 280ms +25% reader, .25 opacity; sheet 300ms from100%; veil220ms; reverse210ms cubic(.4,0,1,1); drag72px | Entry timings/geometry ported; interactive drag, reverse close and original contents/focus restoration incomplete |
+| Discovery | categoryArt, intent filters, direct Explore, original data and feedback .32s | SVG geometry ported previously, route feedback and complete filtering/query/clear states pending |
+| Agenda/recruitment | updates(), full appointment in My Work, compact Home when deck has interview; status/history, confirmation, reschedule/withdraw | Existing partial local flows; exact layout, date, action text and journey pending |
+| Job cards and feed | unified(), employer() identity variants, exact copy/schedule/pay, sticky feed and 180ms fade | Existing partial ports; source fixtures, identity variants, feed transition, layout and actions pending |
+| Accessibility/device/locale | V18–19 settings, keyboard focus, text-scale, English/Amharic translations, preserve state | Some device options available; full locale, native semantics, keyboard, focus, rotation and all text-scale checks pending |
+| Exceptional scenarios | V20 edge scenario registry, 12 scenarios and QA checks | Subset implemented; missing busy/expired/first-launch offline, exact fixture data and all transitions |
+| Final craft | V21 contrast/spacing/icons/shadow, V22 fixes, all QA suites | Compare live HTML and Flutter across matching states, frame-by-frame where motion matters. Never mark a row verified solely on CI compilation. |
+
+Source files inspected: app.html style blocks (base, motion, loading, gesture, splash, responsive/accessibility/localization, craftsmanship), connectionSplash(), splashHandoff(), animateDeck(), switchNav(), showJob(), animateClose(), rankItem(), rankedDeck(), categoryArt(), and qa/splash.py, qa/motion.py, ACCEPTANCE-CHECKLIST.md.
+
+This checkpoint does not claim complete V22 parity. No production changes or edits to the reference.

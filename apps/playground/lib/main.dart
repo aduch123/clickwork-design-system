@@ -21,7 +21,11 @@ class Playground extends StatefulWidget {
   State<Playground> createState() => _PlaygroundState();
 }
 
-class _PlaygroundState extends State<Playground> {
+class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
+  final _logoKey=GlobalKey(),_wordKey=GlobalKey();
+  late final AnimationController _nav=AnimationController(vsync:this,duration:ReferenceMotion.navigation,value:1);
+  late final AnimationController _deck=AnimationController(vsync:this,duration:ReferenceMotion.deck,value:1);
+  int _previous=0,_direction=1,_deckStep=0;
   final sizes = const [Size(320,568), Size(390,844), Size(430,932), Size(540,960), Size(768,1024), Size(800,1280)];
   final names = const ['Compact phone','Standard phone','Large phone','Foldable','Tablet','Large tablet'];
   final scrolls = List.generate(5, (_) => ScrollController());
@@ -30,7 +34,7 @@ class _PlaygroundState extends State<Playground> {
   int selected = 1, destination = 0, splashGeneration = 0, activeSpot = 0;
   bool landscape = false, showSplash = true, reduced = false, currentWindow = false;
   bool latest = false, confirmed = false, reschedule = false, refreshing = false, offline = false;
-  double textScale = 1, dx = 0;
+  double textScale = 1, dx = 0,_sheetDrag=0;
   String filter = '', location = 'Addis Ababa', scenario = 'Standard', notice = '';
   String? panel;
   int? activeJob;
@@ -57,7 +61,7 @@ class _PlaygroundState extends State<Playground> {
   @override
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
-    search.dispose(); super.dispose();
+    search.dispose(); _nav.dispose(); _deck.dispose(); super.dispose();
   }
   void replay() {
     if (scrolls[0].hasClients) scrolls[0].jumpTo(0);
@@ -67,10 +71,15 @@ class _PlaygroundState extends State<Playground> {
     if (index == destination && scrolls[index].hasClients) {
       scrolls[index].animateTo(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
     }
-    setState(() { destination = index; panel = null; });
+    if(index!=destination){
+      _previous=destination;_direction=index>destination?1:-1;
+      setState(() { destination = index; panel = null; });
+      if(isReduced){_nav.value=1;}else{_nav.forward(from:0);}
+    }else{setState(()=>panel=null);}
   }
   void explore([String value = '']) {
-    setState(() { filter = value; destination = 1; panel = null; });
+    setState(() { filter = value; });
+    navigate(1);
   }
   void openPanel(String value) => setState(() { panel = value; notice = ''; });
   void closePanel() => setState(() { panel = null; notice = ''; });
@@ -81,7 +90,11 @@ class _PlaygroundState extends State<Playground> {
     final ids = deckIds;
     if (ids.isEmpty) return;
     final index = math.max(0, ids.indexOf(activeSpot));
-    setState(() { activeSpot = ids[(index + delta).clamp(0, ids.length - 1).toInt()]; });
+    final next=ids[(index+delta).clamp(0,ids.length-1).toInt()];
+    if(next==activeSpot)return;
+    _deckStep=delta;
+    setState(()=>activeSpot=next);
+    if(isReduced){_deck.value=1;}else{_deck.forward(from:0);}
   }
   void openSpot(int id) {
     if (id == 3) { openJob(3); return; }
@@ -159,8 +172,9 @@ class _PlaygroundState extends State<Playground> {
         child: Stack(children: [
           if (ids.length > 2) Positioned(left:18,right:18,bottom:0,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffd3dfcf),borderRadius:BorderRadius.circular(22)))),
           if (ids.length > 1) Positioned(left:9,right:9,bottom:7,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffaacdb7),borderRadius:BorderRadius.circular(22)))),
-          Padding(padding:EdgeInsets.only(bottom:ids.length > 1 ? 16 : 0),child:AnimatedSwitcher(duration:motion(220),
-            child:SculpturalSpotlight(key:ValueKey(id),item:spotlight[id],onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3?()=>toggle(id==4?0:id==5?2:3):null))),
+          Padding(padding:EdgeInsets.only(bottom:ids.length > 1 ? 16 : 0),child:AnimatedSize(duration:isReduced?Duration.zero:ReferenceMotion.deckHeight,curve:ReferenceMotion.out,alignment:Alignment.topCenter,
+            child:AnimatedBuilder(animation:_deck,builder:(context,child){final p=ReferenceMotion.out.transform(_deck.value);return Opacity(opacity:.55+.45*p,child:Transform.translate(offset:Offset(_deckStep*22*(1-p),0),child:Transform.rotate(angle:_deckStep*math.pi/120*(1-p),child:Transform.scale(scale:.96+.04*p,child:child))));},
+            child:SculpturalSpotlight(key:ValueKey(id),item:spotlight[id],onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3?()=>toggle(id==4?0:id==5?2:3):null)))),
         ])),
       const SizedBox(height:8),
       Row(children: [
@@ -210,7 +224,7 @@ class _PlaygroundState extends State<Playground> {
   Widget home(double w) => RefreshIndicator(onRefresh:refresh,color:CW.jade,child:CustomScrollView(
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
-        HomeHeader(hideBrand:showSplash,location:location,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
+        HomeHeader(hideBrand:showSplash,location:location,logoKey:_logoKey,wordKey:_wordKey,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
           onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay),
         if(offline) Padding(padding:const EdgeInsets.only(top:8),child:Text('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
         const SizedBox(height:17),
@@ -348,15 +362,15 @@ class _PlaygroundState extends State<Playground> {
     final full=['reader','journey','recruitment'].contains(panel);
     final width=math.min(w,full?740.0:560.0);
     return Stack(children:[
-      Positioned.fill(child:ModalBarrier(dismissible:true,onDismiss:closePanel,color:full?CW.ivory:const Color(0x66052f31),semanticsLabel:'Close details')),
+      Positioned.fill(child:ModalBarrier(dismissible:true,onDismiss:closePanel,color:full?const Color(0x90052f31):const Color(0x77052f31),semanticsLabel:'Close details')),
       Align(alignment:full?Alignment.topCenter:Alignment.bottomCenter,child:TweenAnimationBuilder<double>(
-        key:ValueKey(panel),tween:Tween(begin:isReduced?1:0,end:1),duration:motion(240),curve:Curves.easeOutCubic,
-        builder:(context,t,child)=>Transform.translate(offset:Offset(full?(1-t)*28:0,full?0:(1-t)*45),child:Opacity(opacity:t,child:child)),
-        child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.vertical(top:Radius.circular(28)),
+        key:ValueKey(panel),tween:Tween(begin:isReduced?1:0,end:1),duration:isReduced?Duration.zero:full?ReferenceMotion.reader:ReferenceMotion.sheet,curve:ReferenceMotion.out,
+        builder:(context,t,child)=>Transform.translate(offset:Offset(full?(1-t)*width*.25:0,full?0:(1-t)*h),child:Opacity(opacity:full ? .25+.75*t : 1,child:child)),
+        child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
           child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:full?h:h*.84),
             child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
-              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragEnd:(d){if((d.primaryVelocity??0)>100)closePanel();},
-                child:Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Container(width:36,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
+              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>_sheetDrag=0,onVerticalDragUpdate:(d)=>_sheetDrag+=d.delta.dy,onVerticalDragEnd:(_){if(_sheetDrag>72)closePanel();},
+                child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
               Padding(padding:const EdgeInsets.fromLTRB(20,6,10,6),child:Row(children:[
                 Expanded(child:Semantics(header:true,child:Text(panelTitle,style:CW.role(CwTypeRole.section)))),
                 IconButton(tooltip:'Close details',onPressed:closePanel,icon:Icon(full?Icons.arrow_back:Icons.close)),
@@ -365,17 +379,21 @@ class _PlaygroundState extends State<Playground> {
             ])))))),
     ]);
   }
-  Widget deviceContent(Size device) => MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale)),
+  Widget deviceContent(Size device) => MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale),disableAnimations:isReduced),
     child:Material(color:CW.ivory,child:Stack(fit:StackFit.expand,children:[
-      IgnorePointer(ignoring:showSplash||panel!=null,child:IndexedStack(index:destination,children:[
-        home(device.width),for(var i=1;i<5;i++)page(device.width,i),
-      ])),
+      IgnorePointer(ignoring:showSplash||panel!=null,child:ClipRect(child:AnimatedBuilder(animation:_nav,builder:(context,child){
+        final p=ReferenceMotion.out.transform(_nav.value);
+        return Stack(fit:StackFit.expand,children:[for(var i=0;i<5;i++) Offstage(offstage:i!=destination&&!(i==_previous&&p<1),
+          child:ExcludeSemantics(excluding:i!=destination,child:IgnorePointer(ignoring:i!=destination,child:Transform.translate(
+            offset:Offset(i==destination?_direction*device.width*(1-p):i==_previous?-_direction*device.width*p:0,0),
+            child:i==0?home(device.width):page(device.width,i))))) ]);
+      }))),
       Positioned(left:10,right:10,bottom:12,child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:760),
         child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced)))),
       if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
         child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:Text(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
       if(panel!=null)overlay(device.width,device.height),
-      if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,onComplete:(){if(mounted)setState(()=>showSplash=false);}),
+      if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,logoTarget:_logoKey,wordTarget:_wordKey,onComplete:(){if(mounted)setState(()=>showSplash=false);}),
     ])));
   @override
   Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
