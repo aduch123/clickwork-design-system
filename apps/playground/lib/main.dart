@@ -79,7 +79,17 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   bool get coldFailed=>loadPhase=='cold-failed';
   int get loadMs=>network=='Slow connection'?4400:2100;
   late final AnimationController _dismiss=AnimationController(vsync:this,duration:ReferenceMotion.close,value:0);
-  String filter = '', location = 'Addis Ababa', scenario = 'Standard', notice = '';
+  String filter = '', location = 'Addis Ababa', scenario = 'Standard';
+  String _notice='',_lastNotice='';
+  Timer? _noticeTimer;
+  bool _responseInJourney=false;
+  String get notice=>_notice;
+  set notice(String value){
+    _noticeTimer?.cancel();_notice=value;
+    if(value.isEmpty)return;
+    _lastNotice=value;
+    _noticeTimer=Timer(const Duration(milliseconds:1600),(){if(mounted)setState(()=>_notice='');});
+  }
   String? panel;
   String? reportReason;
   bool reportRequired=false;
@@ -130,6 +140,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
     for(final timer in _loadTimers){timer.cancel();}
+    _noticeTimer?.cancel();
     _dialogScope.dispose();_dialogHeading.dispose();requestedTime.dispose();employerNote.dispose();shareController.dispose();shareFocus.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void cancelLoad(){
@@ -182,15 +193,15 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&panel!=null)_dialogHeading.requestFocus();});
   }
   void restoreFocus(){final previous=_returnFocus;_returnFocus=null;WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&previous?.context!=null&&previous!.canRequestFocus)previous.requestFocus();});}
-  void openPanel(String value){focusDialog();setState((){panel=value;notice='';});}
+  void openPanel(String value){focusDialog();setState(()=>panel=value);}
   Future<void> closePanel() async {
     if(panel==null||_closing)return;
-    if(isReduced){setState((){panel=null;notice='';_sheetDrag=0;});restoreFocus();return;}
+    if(isReduced){setState((){panel=null;_sheetDrag=0;});restoreFocus();return;}
     final closingPanel=panel;
     setState(()=>_closing=true);
     await _dismiss.forward(from:0);
     if(!mounted)return;
-    setState((){if(panel==closingPanel){panel=null;notice='';}_closing=false;_sheetDrag=0;});
+    setState((){if(panel==closingPanel){panel=null;}_closing=false;_sheetDrag=0;});
     _dismiss.value=0;restoreFocus();
   }
   void openJob(int id){activeJob=id;openPanel('reader');}
@@ -215,12 +226,16 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   void openActivity(AgendaEntry item) {
     focusDialog();setState(() { read.add(item.id); activeActivity = item.id; recruitmentForm='';formError='';panel = 'activity'; });
   }
-  void resolveSpot(String response) => setState(() {
+  void resolveSpot(String response) {
+    focusDialog();
+    setState(() {
+    _responseInJourney=panel=='journey';
     final id=int.parse(activeActivity.substring(5));final item=spotlightFor(id);
     resolved.add(id);history.insert(0,AgendaEntry(id:'history-$id',title:response,subtitle:'${item.title} · Just now',icon:Icons.check,unread:false));
     read.add('history-$id');final ids=deckIds;if(!ids.contains(activeSpot))activeSpot=ids.isEmpty?0:ids.first;
     panel='response-recorded';recruitmentForm='';notice='Sample response recorded';
-  });
+    });
+  }
   Future<void> refresh() async {
     if(refreshing||loadPhase=='cold'||coldFailed)return;
     cancelLoad();
@@ -618,23 +633,27 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     
     'hide'=>'Hide this opportunity?',_=>'Details'};
   Widget overlay(double w,double h) {
-    final full=['reader','journey'].contains(panel);
-    final width=math.min(w,full?740.0:560.0);
+    final full=['reader','journey'].contains(panel)||(panel=='response-recorded'&&_responseInJourney);
+    final wide=w>=720;
+    final width=full?w:wide?math.min(560.0,w-40):math.min(430.0,w);
+    final maxHeight=full?h:wide?math.min(h*.86,850.0):math.min(h*.88,740.0);
+    final horizontal=wide?(full?math.max(28.0,(w-740)/2):28.0):20.0;
     return Stack(children:[
-      Positioned.fill(child:ModalBarrier(dismissible:true,onDismiss:closePanel,color:full?const Color(0x90052f31):const Color(0x77052f31),semanticsLabel:'Close details')),
+      Positioned.fill(child:TweenAnimationBuilder<double>(tween:Tween(begin:isReduced?1.0:0.0,end:1.0),duration:isReduced?Duration.zero:ReferenceMotion.veil,curve:const Cubic(.25,.1,.25,1),builder:(context,t,_)=>ModalBarrier(dismissible:true,onDismiss:closePanel,color:Color.lerp(Colors.transparent,panel=='reader'?const Color(0x90052f31):const Color(0x77052f31),t),semanticsLabel:'Close details'))),
       Align(alignment:full?Alignment.topCenter:Alignment.bottomCenter,child:TweenAnimationBuilder<double>(
-        key:ValueKey(panel),tween:Tween(begin:isReduced?1:0,end:1),duration:isReduced?Duration.zero:full?ReferenceMotion.reader:ReferenceMotion.sheet,curve:ReferenceMotion.out,
-        builder:(context,t,child)=>AnimatedBuilder(animation:_dismiss,builder:(context,_){final q=ReferenceMotion.exit.transform(_dismiss.value);return Transform.translate(offset:Offset(full?((1-t)*.25+q*.30)*width:0,full?0:(1-t)*h+_sheetDrag+(h-_sheetDrag)*q),child:Opacity(opacity:full?(.25+.75*t)*(1-q):1,child:child));}),
-        child:FocusScope(node:_dialogScope,child:Shortcuts(shortcuts:const {SingleActivator(LogicalKeyboardKey.escape):DismissIntent()},child:Actions(actions:{DismissIntent:CallbackAction<DismissIntent>(onInvoke:(_){closePanel();return null;})},child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
-          child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:full?h:h*.84),
+        key:ValueKey(full),tween:Tween(begin:isReduced?1:0,end:1),duration:isReduced?Duration.zero:full?ReferenceMotion.reader:ReferenceMotion.sheet,curve:ReferenceMotion.out,
+        builder:(context,t,child)=>AnimatedBuilder(animation:_dismiss,builder:(context,_){final q=ReferenceMotion.exit.transform(_dismiss.value);return FractionalTranslation(translation:Offset(full?(1-t)*.25+q*.30:0,full?0:(1-t)+q),child:Transform.translate(offset:Offset(0,full?0:_sheetDrag*(1-q)),child:Opacity(opacity:full?(.25+.75*t)*(1-q):1,child:child)));}),
+        child:FocusScope(node:_dialogScope,child:Shortcuts(shortcuts:const {SingleActivator(LogicalKeyboardKey.escape):DismissIntent()},child:Actions(actions:{DismissIntent:CallbackAction<DismissIntent>(onInvoke:(_){closePanel();return null;})},child:Material(color:full?CW.ivory:CW.white,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
+          child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:maxHeight),
             child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
               if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0.0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
-                child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
-              Padding(padding:const EdgeInsets.fromLTRB(20,6,10,6),child:Row(children:[
+                child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:const Color(0xffaebdb1),borderRadius:BorderRadius.circular(10))))),
+              Padding(padding:EdgeInsets.fromLTRB(horizontal,full?(wide?24:18):(wide?16:12),horizontal,full?10:6),child:Row(children:[
                 Expanded(child:Focus(focusNode:_dialogHeading,child:Semantics(header:true,child:CwText(panelTitle,style:CW.role(CwTypeRole.section))))),
                 IconButton(tooltip:'Close details',onPressed:closePanel,icon:Icon(full?Icons.arrow_back:Icons.close)),
               ])),
-              Flexible(child:SingleChildScrollView(padding:const EdgeInsets.fromLTRB(20,12,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:panelBody()))),
+              if(full)Padding(padding:EdgeInsets.symmetric(horizontal:horizontal),child:const Divider(height:1,thickness:1,color:CW.line)),
+              Flexible(child:SingleChildScrollView(padding:EdgeInsets.fromLTRB(horizontal,full?18:12,horizontal,wide?(full?26:24):22),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:panelBody()))),
             ]))))))))),
     ]);
   }
@@ -649,8 +668,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       }))))),
       Positioned(left:10,right:10,bottom:ReferenceViewport.dockBottom(device),child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:ReferenceViewport.dockWidth(device)),
         child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced))))))),
-      if(notice.isNotEmpty&&!showSplash&&panel==null) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
-        child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:CwText(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
+      if(!showSplash) Positioned(left:16,right:16,bottom:18,child:IgnorePointer(child:ExcludeSemantics(excluding:notice.isEmpty||panel!=null,child:AnimatedOpacity(opacity:notice.isEmpty?0:1,duration:motion(200),curve:const Cubic(.25,.1,.25,1),child:TweenAnimationBuilder<double>(tween:Tween(end:notice.isEmpty?20.0:0.0),duration:motion(200),curve:const Cubic(.25,.1,.25,1),builder:(context,offset,child)=>Transform.translate(offset:Offset(0,offset),child:child),child:Center(child:Semantics(liveRegion:true,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(100),child:Padding(padding:const EdgeInsets.symmetric(horizontal:17,vertical:10),child:CwText(_lastNotice,style:CW.text(13,color:CW.white),textAlign:TextAlign.center)))))))))),
       if(refreshTitle.isNotEmpty||pullDistance>=12)Positioned(top:pullDistance>=12?(pullDistance*.22).clamp(2.0,28.0).toDouble():9,left:12,right:12,child:ReferenceLoadBanner(title:pullDistance>=12?(pullDistance>=84?'Release to refresh':'Pull to refresh'):refreshTitle,subtitle:refreshSubtitle,onRetry:loadPhase=='refresh-failed'?refresh:null,onDismiss:loadPhase=='refresh-failed'?cancelLoad:null)),
       if(panel!=null)overlay(device.width,device.height),
       if(coldFailed)ReferenceLoadError(offline:network=='Offline',onRetry:replay,onExit:cancelLoad),

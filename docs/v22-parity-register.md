@@ -67,3 +67,7 @@ Restored the original long-press action menu labels and selected-state behavior,
 ### Recruitment form fidelity correction
 
 Matched V22 minute-precision local date validation (reject calendar overflow and timezone/seconds input), fixed input border, padding, minimum height and inherited text weight, removed the unapproved visible character counter while retaining the 240-character limit, and restored muted future-stage icons. Added invalid-calendar regression tests. The native/browser datetime picker is still not ported; the Flutter text input remains an acknowledged mismatch. Source-only changes; CI and rendered verification pending.
+
+### Sheet transition and notification correction
+
+Restored V22 sheet widths/heights at the 720px breakpoint, full-width Reader/Recruitment Journey surface with responsive content insets, white sheet surface, handle color, 220ms backdrop entrance and child-relative sheet slide. Replacing content within the same modal geometry no longer restarts entry; a recorded offer response retains its full-screen journey. Restored the V22 1600ms auto-hide toast, 200ms fade/20px movement, 18px bottom offset, pill geometry and noninteractive live-region semantics. Toast remains below the modal layer, matching the frozen HTML's document toast versus native modal top layer; exact in-dialog visibility is not yet browser verified. This is source-level correction; CI, geometry captures and interaction tests remain pending. The dialog chrome/title and Back button still require a dedicated pass.
