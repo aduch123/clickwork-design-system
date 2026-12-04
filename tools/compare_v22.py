@@ -125,6 +125,8 @@ def html_page(browser, case, html_origin, flutter_origin, errors, *, splash=Fals
     width, height = case.get("size", (390, 844))
     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1,
                             reduced_motion="no-preference" if splash else "reduce")
+    page.set_default_timeout(20000)
+    page.set_default_navigation_timeout(20000)
     configure(page, html_origin, (html_origin, flutter_origin), errors)
     # Inject font declarations only into the in-memory response; archive bytes stay frozen.
     def serve_html(route):
@@ -157,14 +159,15 @@ def flutter_page(browser, case, html_origin, flutter_origin, errors, *, splash=F
     width, height = case.get("size", (390, 844))
     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1,
                             reduced_motion="no-preference" if splash else "reduce")
+    page.set_default_timeout(20000)
+    page.set_default_navigation_timeout(20000)
     configure(page, html_origin, (html_origin, flutter_origin), errors)
     page.add_init_script("""window.__qaFlutterFirstFrame=null;
       window.addEventListener('flutter-first-frame',()=>{window.__qaFlutterFirstFrame=performance.now()},{once:true});""")
     args = {k: case[k] for k in ("spot","locale","scale","panel","scenario","y") if k in case}
     args.update(parity="splash" if splash else "home", motion="normal" if splash else "reduce")
     page.goto(flutter_origin + "/?" + urlencode(args), wait_until="domcontentloaded")
-    page.wait_for_selector("flutter-view", state="attached", timeout=60000)
-    page.wait_for_function("window.__qaFlutterFirstFrame !== null", timeout=60000)
+    page.wait_for_function("document.querySelector('flutter-view') !== null && window.__qaFlutterFirstFrame !== null", timeout=30000)
     if not splash:
         page.wait_for_timeout(3500 if case.get("edge", "").startswith("offline") else 500)
     return page
@@ -202,11 +205,15 @@ def main():
     errors, failures, report = [], [], []
     with server(ROOT) as html_origin, server(BUILD) as flutter_origin, sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])
-        for case in CASES[:1] if args.quick else CASES:
+        cases = CASES[:1] if args.quick else CASES
+        print(f"Starting {'quick' if args.quick else 'full'} comparison: {len(cases)} UI cases plus splash", flush=True)
+        for index, case in enumerate(cases, 1):
             name = case["name"]
+            print(f"[{index}/{len(cases)}] {name}: capturing HTML", flush=True)
             a = b = None
             try:
                 a = html_page(browser, case, html_origin, flutter_origin, errors)
+                print(f"[{index}/{len(cases)}] {name}: capturing Flutter", flush=True)
                 b = flutter_page(browser, case, html_origin, flutter_origin, errors)
                 ap, bp = out / f"{name}-html.png", out / f"{name}-flutter.png"
                 a.screenshot(path=str(ap))
@@ -218,10 +225,12 @@ def main():
                 failures.append(f"{name}: {error}")
                 print(failures[-1], flush=True)
             finally:
-                if a: a.close()
-                if b: b.close()
+                # Also close contexts created by a factory that raised before returning.
+                for context in list(browser.contexts):
+                    context.close()
         timing = {}
         for prefix, factory, key in (("html", html_page, "__qaSplashStart"), ("flutter", flutter_page, "__qaFlutterFirstFrame")):
+            print(f"Capturing {prefix} splash checkpoints", flush=True)
             p = None
             try:
                 p = factory(browser, {}, html_origin, flutter_origin, errors, splash=True)
@@ -229,7 +238,8 @@ def main():
             except Exception as error:
                 failures.append(f"splash {prefix}: {error}")
             finally:
-                if p: p.close()
+                for context in list(browser.contexts):
+                    context.close()
         for target in (250, 900, 1500, 2100, 2650, 3500):
             a, b = out / f"splash-{target}-html.png", out / f"splash-{target}-flutter.png"
             if a.exists() and b.exists():

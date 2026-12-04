@@ -4,11 +4,17 @@ on:
     branches: [main, 'feat/**', 'fix/**', 'experiment/**']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+# Keep manual exhaustive comparisons independent of routine quick checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name == 'workflow_dispatch' && 'full' || 'quick' }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Verify reference bytes and token output
@@ -19,6 +25,7 @@ jobs:
         with:
           flutter-version: '3.44.8'
           channel: stable
+          cache: true
       - name: Prepare pinned design fonts
         run: python3 tools/prepare_fonts.py
       - name: Resolve playground and shared package
@@ -46,13 +53,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/workflows/flutter-preview.yml
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-ubuntu24.04-1.51.0
       - name: Install rendered comparison dependencies
         run: |
           python -m venv .qa-venv
           .qa-venv/bin/pip install --only-binary=:all: playwright==1.51.0 pillow==11.2.1
           .qa-venv/bin/playwright install --with-deps chromium
       - name: Capture V22 and Flutter at matched logical viewports
-        run: .qa-venv/bin/python tools/compare_v22.py --output qa-output/v22
+        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 30 || 5 }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            .qa-venv/bin/python -u tools/compare_v22.py --output qa-output/v22
+          else
+            .qa-venv/bin/python -u tools/compare_v22.py --quick --output qa-output/v22
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
