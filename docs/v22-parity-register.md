@@ -51,3 +51,7 @@ Generated the Amharic dictionary and Gregorian month/day names from the frozen V
 ### Swipe and responsive correction
 
 Corrected the localization compiler errors with non-null Dart pattern matches. V22 swipe now locks at 12 logical pixels, uses a 1.4 horizontal dominance ratio, 24% resistance capped at 34px, commits above 45px and excludes action-button starts; cancellation resets the offset. Added pure and widget gesture regression tests. Restored single-card controls suppression, Home-only active-tab scroll reset, original empty-state copy, wrapping feed chips and larger sticky header allowance at high text scales. Responsive geometry remains an interim correction rather than measured HTML parity. CI for this revision is pending.
+
+### Adaptive layout pass
+
+Centralized V17 viewport rules: expanded/max-content gutters, tablet top spacing, two/three-column feed/Agenda, source spotlight/discovery ratios and gaps, short-landscape dock dimensions, and V18 large-text adaptive feed and one-column discovery/intent wrapping. Added breakpoint tests and a discovery layout matrix (five viewport widths × four text scales). This does not establish pixel parity; reference capture and Flutter render comparisons remain required. New tests have not yet run.

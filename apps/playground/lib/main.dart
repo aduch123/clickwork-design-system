@@ -326,12 +326,13 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   Widget grid(List<int> ids,double w) {
     if(ids.isEmpty){if(scenario=='Empty marketplace')return empty('No open opportunities right now','Check again later or refresh the feed. Your saved items and activity are still available.',action:refresh,label:'Refresh opportunities');if(scenario=='No personalized matches'&&!latest&&destination==0)return empty('No personalized matches yet','There are still jobs to explore. Browse all opportunities or try a different work type.',action:()=>explore(),label:'Explore opportunities');return empty('No opportunities to show','Try changing your filters or check the latest opportunities.',action:()=>setState((){latest=true;filter='';search.clear();}),label:'Clear filters');}
     return LayoutBuilder(builder:(context,c){
-      final cols=w>=1050?3:w>=720?2:1;
-      final cardWidth=(c.maxWidth-(cols-1)*12)/cols;
-      return Wrap(spacing:12,runSpacing:12,children:[for(final id in ids) SizedBox(width:cardWidth,child:ReferenceSkeleton(masked:destination==0&&revealStage<3,kind:'card',child:jobCard(id)))]);
+      final cols=ReferenceViewport.feedColumns(w,c.maxWidth,largeText:textScale>1.25);
+      final gap=ReferenceViewport.columnGap(w);
+      final cardWidth=(c.maxWidth-(cols-1)*gap)/cols;
+      return Wrap(spacing:gap,runSpacing:14,children:[for(final id in ids) SizedBox(width:cardWidth,child:ReferenceSkeleton(masked:destination==0&&revealStage<3,kind:'card',child:jobCard(id)))]);
     });
   }
-  EdgeInsets contentPadding(double w) => EdgeInsets.fromLTRB(w<360?12:17,19,w<360?12:17,105);
+  EdgeInsets contentPadding(double w) {final h=currentWindow?MediaQuery.sizeOf(context).height:landscape?sizes[selected].width:sizes[selected].height;final size=Size(w,h);final side=ReferenceViewport.horizontal(w);return EdgeInsets.fromLTRB(side,ReferenceViewport.top(size),side,ReferenceViewport.bottom(size));}
   Widget home(double w) => NotificationListener<ScrollNotification>(onNotification:handlePull,child:CustomScrollView(
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
@@ -339,15 +340,13 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay,searchController:homeSearch,onSubmitted:(q)=>explore('',q.trim())),
         if(offline) Padding(padding:const EdgeInsets.only(top:8),child:CwText('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
         const SizedBox(height:17),
-        if(w>=720) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Expanded(child:ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget())),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
-        ]) else ...[ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget()),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
+        if(w>=720) LayoutBuilder(builder:(context,c){final gap=ReferenceViewport.featureGap(w),feature=(c.maxWidth-gap)*ReferenceViewport.featureFraction(w);return Row(crossAxisAlignment:CrossAxisAlignment.start,children:[SizedBox(width:feature,child:ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget())),SizedBox(width:gap),Expanded(child:Padding(padding:const EdgeInsets.only(left:5),child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())))]);}) else ...[ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget()),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
         const SizedBox(height:20),
-        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
+        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),adaptive:true,limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
         const SizedBox(height:21),
       ])),
       SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>=2?258:textScale>=1.5?205:textScale>1.25?178:amharic?150:126,child:ColoredBox(color:CW.ivory,
-        child:Padding(padding:EdgeInsets.symmetric(horizontal:w<360?14:17),child:feedControls())))),
+        child:Padding(padding:EdgeInsets.symmetric(horizontal:ReferenceViewport.horizontal(w)),child:feedControls())))),
       SliverPadding(padding:contentPadding(w).copyWith(top:6),sliver:SliverToBoxAdapter(child:grid(listings(),w))),
     ]));
   Widget page(double w,int id) => SingleChildScrollView(controller:scrolls[id],padding:contentPadding(w),child:
@@ -586,7 +585,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             offset:Offset(i==destination?_direction*device.width*(1-p):i==_previous?-_direction*device.width*p:0,0),
             child:i==0?home(device.width):page(device.width,i))))) ]);
       }))))),
-      Positioned(left:10,right:10,bottom:12,child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:device.height<=500&&device.width>device.height?560:device.width>=720?640:device.width>=431?530:device.width),
+      Positioned(left:10,right:10,bottom:ReferenceViewport.dockBottom(device),child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:ReferenceViewport.dockWidth(device)),
         child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced))))))),
       if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
         child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:CwText(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),

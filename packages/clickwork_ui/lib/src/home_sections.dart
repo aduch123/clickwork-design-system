@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'foundations.dart';
 import 'reference_locale.dart';
+import 'reference_viewport.dart';
 import 'reference_icons.dart';
 import 'reference_motion.dart';
 
@@ -18,30 +19,30 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final w = MediaQuery.sizeOf(context).width;
-    final compact = w < 360;
+    final compact = w < 360,wide=w>=720;
     final headline = CwText('Find your next job.', style: CW.role(CwTypeRole.hero, viewportWidth: w, color: CW.petrol));
     final search = ReferenceSearch(controller:searchController,onSubmitted:onSubmitted,onFilter:onFilter,onTap:onSearch);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ConstrainedBox(constraints:const BoxConstraints(minHeight:44), child: Row(children: [
         Expanded(child: Opacity(opacity: hideBrand ? 0 : 1, child: Row(children: [
-          Image.asset('assets/clickwork-symbol.png', key:logoKey,package: 'clickwork_ui', width: compact ? 25 : 30, height: compact ? 25 : 30),
+          Image.asset('assets/clickwork-symbol.png', key:logoKey,package: 'clickwork_ui', width:wide?36:compact?25:30,height:wide?36:compact?25:30),
           const SizedBox(width: 5),
           Expanded(child: CwText('ClickWork', key:wordKey,maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: CW.text(compact ? 19 : 23, displayFace: true, weight: FontWeight.w700, color: CW.petrol, tracking: -1.5))),
+            style: CW.text(wide?28:compact?20:23, displayFace: true, weight: FontWeight.w700, color: CW.petrol, tracking: -1.5))),
         ]))),
         OutlinedButton(onPressed: onWorkspace, style: OutlinedButton.styleFrom(foregroundColor: CW.petrol,
-          side: const BorderSide(color: Color(0xffcbd9ce)), minimumSize: const Size(0,44), padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [CwText('Worker', style: CW.text(12, weight: FontWeight.w700)),
+          side: const BorderSide(color: Color(0xffcbd9ce)), minimumSize: Size(0,wide?46:44), padding: EdgeInsets.symmetric(horizontal:wide?16:compact?8:10)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [CwText('Worker', style: CW.text(wide?14:12, weight: FontWeight.w700)),
             const SizedBox(width: 4), const ReferenceIcon('down', size: 14, color: CW.petrol)])),
         const SizedBox(width: 7), IconButton(tooltip: CwLocale.tr(context,'Notifications'), onPressed: onNotifications, icon: const ReferenceIcon('bell', color: CW.petrol)),
       ])),
-      const SizedBox(height: 7),
+      SizedBox(height:wide?12:7),
       Row(children: [
-        Expanded(child: CwText('Good afternoon, Selam', style: CW.text(14, color: CW.muted))),
-        TextButton(onPressed: onLocation, style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
+        Expanded(child: CwText('Good afternoon, Selam', style: CW.text(wide?15:compact?12:13, color: CW.muted))),
+        ConstrainedBox(constraints:BoxConstraints(maxWidth:constraints.maxWidth*.46),child:TextButton(onPressed: onLocation, style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [const ReferenceIcon('pin', size: 14, color: CW.jade),
-            const SizedBox(width: 4), CwText(location, style: CW.text(12, color: CW.jade, weight: FontWeight.w700)),
-            const ReferenceIcon('down', size: 14, color: CW.jade)])),
+            const SizedBox(width: 4), Flexible(child:CwText(location, style: CW.text(wide?13:12, color: CW.jade, weight: FontWeight.w700))),
+            const ReferenceIcon('down', size: 14, color: CW.jade)]))),
       ]),
       if (w >= 960) Row(children: [Expanded(child: headline), const SizedBox(width: 24), Expanded(child: search)])
       else ...[headline, const SizedBox(height: 10), search],
@@ -71,37 +72,38 @@ class OpenDiscovery extends StatelessWidget {
   static const filters = ['Nearby', 'New this week', 'Remote', 'Work today'];
   static const filterIcons = ['pin', 'clock', 'globe', 'calendar'];
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    SectionHeading('Explore by work type', action: 'Explore', onAction: onExplore),
-    const SizedBox(height: 5),
-    for (var i = 0; i < 4; i += 2) ...[
-      Row(children: [
-        for (var j = i; j < i + 2; j++) ...[
-          if (j > i) const SizedBox(width: 8),
-          Expanded(child: InkWell(onTap: () => onSelect(types[j]), borderRadius: BorderRadius.circular(12),
-            child: Padding(padding: EdgeInsets.fromLTRB(j.isEven ? 0 : 4, 7.5, 5, 7.5), child: Row(children: [
-              SizedBox(width: 29, height: 29, child: CustomPaint(painter: DiscoveryGlyph(j))),
-              const SizedBox(width: 9),
-              Expanded(child: CwText(types[j], style: CW.text(13, weight: FontWeight.w600, variableWeight: 650))),
-              const ReferenceIcon('arrow', color: CW.jade, size: 15),
-            ])))),
-        ],
-      ]),
-      const SizedBox(height: 5),
-    ],
-    const SizedBox(height: 4),
-    for (var i = 0; i < 4; i += 2) ...[
-      Row(children: [for (var j = i; j < i + 2; j++) ...[
-        if (j > i) const SizedBox(width: 7),
-        Expanded(child: OutlinedButton(onPressed: () => onSelect(filters[j]),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: CW.petrol,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9), side: const BorderSide(color: Color(0xffcbd9ce))),
-          child: Row(children: [ReferenceIcon(filterIcons[j], size: 15, color: CW.petrol), const SizedBox(width: 7),
-            Expanded(child: CwText(filters[j], style: CW.text(12, color: CW.petrol, weight: FontWeight.w600)))]))),
-      ]]),
-      const SizedBox(height: 6),
-    ],
-  ]);
+  Widget build(BuildContext context) {
+    final w=MediaQuery.sizeOf(context).width,large=MediaQuery.textScalerOf(context).scale(16)>20;
+    final wide=w>=720,expanded=w>=431&&w<720;
+    final typeCols=large?1:2,filterCols=large&&w<=520?1:2;
+    final artSize=wide?32.0:29.0,typeHeight=w>=1050?60.0:wide?57.0:expanded?56.0:44.0;
+    final typeSize=w>=1050||expanded?14.0:w<=340?11.0:13.0,filterSize=w>=1050||expanded?13.0:w<=340?10.5:12.0;
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      SectionHeading('Explore by work type',action:'Explore',onAction:onExplore),
+      SizedBox(height:wide?9:5),
+      for(var i=0;i<4;i+=typeCols)...[
+        Row(children:[for(var j=i;j<i+typeCols;j++)...[
+          if(j>i)SizedBox(width:wide?12:8),
+          Expanded(child:ReferencePress(child:InkWell(onTap:()=>onSelect(types[j]),borderRadius:BorderRadius.circular(12),
+            child:ConstrainedBox(constraints:BoxConstraints(minHeight:typeHeight),child:Padding(padding:EdgeInsets.symmetric(horizontal:wide?4:2,vertical:8),child:Row(children:[
+              SizedBox.square(dimension:artSize,child:CustomPaint(painter:DiscoveryGlyph(j))),SizedBox(width:w<360?5:8),
+              Expanded(child:CwText(types[j],style:CW.text(typeSize,weight:FontWeight.w600,variableWeight:650))),
+              const ReferenceIcon('arrow',color:CW.jade,size:15),
+            ])))))),
+        ]]),const SizedBox(height:5),
+      ],
+      SizedBox(height:wide?13:4),
+      for(var i=0;i<4;i+=filterCols)...[
+        Row(children:[for(var j=i;j<i+filterCols;j++)...[
+          if(j>i)SizedBox(width:wide?8:7),
+          Expanded(child:ReferencePress(child:OutlinedButton(onPressed:()=>onSelect(filters[j]),
+            style:OutlinedButton.styleFrom(minimumSize:const Size(0,44),foregroundColor:CW.petrol,padding:EdgeInsets.symmetric(horizontal:wide?12:10,vertical:9),side:const BorderSide(color:Color(0xffcbd9ce))),
+            child:Row(children:[ReferenceIcon(filterIcons[j],size:15,color:CW.petrol),const SizedBox(width:7),
+              Expanded(child:CwText(filters[j],style:CW.text(filterSize,color:CW.petrol,weight:FontWeight.w600)))])))),
+        ]]),const SizedBox(height:6),
+      ],
+    ]);
+  }
 }
 
 /// Small custom glyphs echo the approved open, layered discovery artwork.
@@ -154,21 +156,18 @@ class AgendaEntry {
 }
 
 class Agenda extends StatelessWidget {
-  const Agenda({super.key, required this.entries, required this.onOpen, required this.onAll,this.fullAppointment=false,this.limit,this.moreCount});
+  const Agenda({super.key, required this.entries, required this.onOpen, required this.onAll,this.fullAppointment=false,this.limit,this.moreCount,this.adaptive=false});
   final List<AgendaEntry> entries;
   final ValueChanged<AgendaEntry> onOpen;
   final VoidCallback onAll;
-  final bool fullAppointment;
+  final bool fullAppointment,adaptive;
   final int? limit,moreCount;
   @override
   Widget build(BuildContext context) => entries.isEmpty?const SizedBox.shrink():Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     SectionHeading('Your activity', action: 'View all', onAction: onAll),
     const SizedBox(height: 8),
-    for (final entry in entries.take(limit??entries.length)) ...[
-      if(fullAppointment&&entry.id=='interview') AgendaAppointment(entry:entry,onTap:()=>onOpen(entry))
-      else AgendaRow(entry:entry,onTap:()=>onOpen(entry)),
-      const SizedBox(height:7),
-    ],
+    LayoutBuilder(builder:(context,c){final cols=adaptive?ReferenceViewport.columns(MediaQuery.sizeOf(context).width):1;final gap=cols>1?8.0:7.0;final width=(c.maxWidth-(cols-1)*gap)/cols;
+      return Wrap(spacing:gap,runSpacing:gap,children:[for(final entry in entries.take(limit??entries.length))SizedBox(width:width,child:ConstrainedBox(constraints:BoxConstraints(minHeight:cols>1?64:0),child:fullAppointment&&entry.id=='interview'?AgendaAppointment(entry:entry,onTap:()=>onOpen(entry)):AgendaRow(entry:entry,onTap:()=>onOpen(entry))))]);}),
     if(moreCount!=null) InkWell(onTap:onAll,child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Row(children:[
       const ReferenceIcon('clock',size:20,color:CW.jade),const SizedBox(width:10),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
