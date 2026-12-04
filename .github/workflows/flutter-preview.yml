@@ -1,0 +1,43 @@
+name: Flutter preview checks
+on:
+  push:
+    branches: [main, 'feat/**', 'fix/**', 'experiment/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify reference bytes and token output
+        run: |
+          sha256sum -c references/worker-home-v22.sha256
+          python3 tools/generate_tokens.py --check
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+      - name: Resolve playground and shared package
+        working-directory: apps/playground
+        run: flutter pub get
+      - name: Analyze shared package
+        working-directory: packages/clickwork_ui
+        run: |
+          flutter pub get
+          flutter analyze
+      - name: Analyze playground
+        working-directory: apps/playground
+        run: flutter analyze
+      - name: Widget tests
+        working-directory: apps/playground
+        run: flutter test
+      - name: Local-resource release preview
+        working-directory: apps/playground
+        run: flutter build web --release --no-web-resources-cdn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clickwork-flutter-web
+          path: apps/playground/build/web/
+          retention-days: 7

@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:clickwork_ui/clickwork_ui.dart';
+import 'package:clickwork_playground/main.dart';
+
+void main(){
+  testWidgets('Organic Fold delegates saving and opening to its host',(tester) async{
+    var saves=0,opens=0;
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:356,child:OrganicFold(job:opportunities.first,saved:false,onSave:()=>saves++,onOpen:()=>opens++,onHold:(){}))))));
+    expect(find.text('Junior Graphic Designer'),findsOneWidget);
+    await tester.tap(find.byTooltip('Save job'));
+    expect(saves,1);
+    await tester.tap(find.byTooltip('View details'));
+    expect(opens,1);
+    expect(tester.takeException(),isNull);
+  });
+  testWidgets('Splash retains its minimum normal-motion duration',(tester) async{
+    var complete=false;
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:ConnectionSplash(onComplete:()=>complete=true))));
+    await tester.pump(const Duration(milliseconds:2500));
+    expect(complete,false);
+    await tester.pump(const Duration(milliseconds:699));
+    expect(complete,false);
+    await tester.pump(const Duration(milliseconds:2));
+    expect(complete,true);
+  });
+  testWidgets('Playground advances mixed spotlight and retains phone preview',(tester) async{
+    await tester.pumpWidget(const ClickWorkPoc());
+    expect(tester.takeException(),isNull,reason:'Initial splash and underlying header must fit.');
+    await tester.pump(const Duration(milliseconds:3300));
+    await tester.pumpAndSettle();
+    expect(find.text('Office Administrator'),findsOneWidget);
+    expect(tester.takeException(),isNull,reason:'Standard phone header and initial spotlight must fit.');
+    await tester.tap(find.byTooltip('Next spotlight'));
+    await tester.pumpAndSettle();
+    expect(find.text('Customer Support'),findsOneWidget);
+    expect(find.text('2 of 6'),findsOneWidget);
+    expect(tester.takeException(),isNull);
+  });
+  testWidgets('Compact phone retains spotlight and supports replay without overflow',(tester) async{
+    await tester.pumpWidget(const ClickWorkPoc());
+    await tester.pump(const Duration(milliseconds:3300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Preview device and orientation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compact phone · 320 × 568'));
+    await tester.pumpAndSettle();
+    expect(find.text('Office Administrator'),findsOneWidget);
+    expect(tester.takeException(),isNull,reason:'Compact phone layout');
+    await tester.tap(find.byTooltip('Replay splash animation'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds:1500));
+    expect(tester.takeException(),isNull,reason:'Compact phone splash midpoint');
+    await tester.pump(const Duration(milliseconds:1800));
+    await tester.pumpAndSettle();
+    expect(find.text('Office Administrator'),findsOneWidget);
+    expect(tester.takeException(),isNull,reason:'Compact phone splash completion');
+  });
+}
