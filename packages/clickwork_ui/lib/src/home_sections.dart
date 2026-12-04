@@ -198,35 +198,81 @@ class AgendaRow extends StatelessWidget {
     ])));
 }
 
-class FloatingPill extends StatelessWidget {
-  const FloatingPill({super.key, required this.selected, required this.onSelect, this.reducedMotion = false});
+class FloatingPill extends StatefulWidget {
+  const FloatingPill({super.key,required this.selected,required this.onSelect,this.reducedMotion=false});
   final int selected;
   final ValueChanged<int> onSelect;
   final bool reducedMotion;
-  static const labels = ['Home', 'Explore', 'My Work', 'Messages', 'Profile'];
-  static const icons = ['home', 'search', 'work', 'chat', 'person'];
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
-    final wide = MediaQuery.sizeOf(context).width >= 720;
-    final showActiveLabel = constraints.maxWidth >= 300 && MediaQuery.textScalerOf(context).scale(12) <= 18;
-    return DecoratedBox(decoration: BoxDecoration(color: CW.white, borderRadius: BorderRadius.circular(40),
-      border: Border.all(color: const Color(0xffcbd9ce)), boxShadow: const [BoxShadow(color: Color(0x10052f31), blurRadius: 9, offset: Offset(0,3)), BoxShadow(color: Color(0x14052f31), blurRadius: 24, offset: Offset(0,10))]),
-      child: Padding(padding: const EdgeInsets.all(6), child: Row(children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(flex: !wide && showActiveLabel && selected == i ? 25 : 10, child: Semantics(
-            selected: selected == i, button: true, label: labels[i], child: Tooltip(message: labels[i], child: InkWell(
-              borderRadius: BorderRadius.circular(32), onTap: () => onSelect(i),
-              child: AnimatedContainer(duration: Duration(milliseconds: reducedMotion ? 0 : 240), curve: Curves.easeOutCubic,
-                height: 48, padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(color: selected == i ? CW.petrol : Colors.transparent, borderRadius: BorderRadius.circular(32)),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  ReferenceIcon(icons[i], size: 22, color: selected == i ? CW.mint : const Color(0xff41655d)),
-                  if (wide || (selected == i && showActiveLabel)) ...[
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: CW.text(11, color: selected == i ? CW.white : CW.jade))),
-                  ],
-                ])))))),
-      ])));
+  static const labels=['Home','Explore','My Work','Messages','Profile'];
+  static const icons=['home','search','work','chat','person'];
+  @override State<FloatingPill> createState()=>_FloatingPillState();
+}
+class _FloatingPillState extends State<FloatingPill> with SingleTickerProviderStateMixin {
+  late final AnimationController flight=AnimationController(vsync:this,duration:ReferenceMotion.pill,value:1);
+  late int previous=widget.selected;
+  @override void didUpdateWidget(covariant FloatingPill oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.selected!=widget.selected){
+      previous=oldWidget.selected;
+      if(widget.reducedMotion){flight.value=1;}else{flight.forward(from:0);}
+    }else if(widget.reducedMotion){flight.value=1;}
+  }
+  @override void dispose(){flight.dispose();super.dispose();}
+  @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,constraints){
+    final device=MediaQuery.sizeOf(context),scale=MediaQuery.textScalerOf(context);
+    final compact=device.width<=340,wide=device.width>=720,large=scale.scale(12)>15&&device.width<=520;
+    final stacked=compact||large;
+    final short=device.height<=500&&device.width>device.height;
+    final height=short?44.0:wide?50.0:large?mathMax(48,scale.scale(10)+30):48.0;
+    final padding=short?4.0:6.0;
+    final width=constraints.maxWidth-2*(padding+1);
+    final equal=stacked||wide;
+    final radius=BorderRadius.circular(stacked?20:28);
+    bool labelVisible(int i,int selected)=>wide||compact&&!large||i==selected;
+    TextStyle labelStyle(int i,int selected)=>CW.text(large?10:compact?9:wide?12:11,
+      color:i==selected?CW.white:const Color(0xff41655d),height:1.1,weight:FontWeight.w600);
+    List<Rect> rects(int selected){
+      final unit=(width-12)/(equal?5:6.5);
+      double x=0;
+      return List.generate(5,(i){
+        final w=unit*(equal||i!=selected?1:2.5);
+        final r=Rect.fromLTWH(x,0,w,height);x+=w+3;return r;
+      });
+    }
+    Offset iconCenter(Rect r,int i,int selected){
+      if(stacked){
+        final labelHeight=labelVisible(i,selected)?scale.scale(large?10:9)*1.1+3:0.0;
+        return Offset(r.center.dx,r.center.dy-labelHeight/2);
+      }
+      if(!labelVisible(i,selected))return r.center;
+      final p=TextPainter(text:TextSpan(text:FloatingPill.labels[i],style:labelStyle(i,selected)),textDirection:TextDirection.ltr,textScaler:scale,maxLines:1)
+        ..layout(maxWidth:mathMax(0,r.width-38));
+      final labelWidth=p.width;p.dispose();
+      return Offset(r.center.dx-(labelWidth+6)/2,r.center.dy);
+    }
+    final target=rects(widget.selected),origin=rects(previous);
+    return DecoratedBox(decoration:BoxDecoration(color:CW.white,borderRadius:BorderRadius.circular(36),
+      border:Border.all(color:const Color(0xffcbd9ce)),boxShadow:const [BoxShadow(color:Color(0x10052f31),blurRadius:9,offset:Offset(0,3)),BoxShadow(color:Color(0x14052f31),blurRadius:24,offset:Offset(0,10))]),
+      child:Padding(padding:EdgeInsets.all(padding+1),child:SizedBox(height:height,child:AnimatedBuilder(animation:flight,builder:(context,child){
+        final progress=widget.reducedMotion?1.0:ReferenceMotion.out.transform(flight.value);
+        return Stack(clipBehavior:Clip.none,children:[
+          Positioned.fromRect(rect:Rect.lerp(origin[previous],target[widget.selected],progress)!,child:DecoratedBox(decoration:BoxDecoration(color:CW.petrol,borderRadius:radius))),
+          for(var i=0;i<5;i++) Positioned.fromRect(rect:target[i],child:Semantics(selected:i==widget.selected,button:true,label:FloatingPill.labels[i],
+            child:Tooltip(message:FloatingPill.labels[i],child:InkWell(borderRadius:radius,onTap:()=>widget.onSelect(i),
+              child:Stack(clipBehavior:Clip.none,children:[
+                if(labelVisible(i,widget.selected)) Positioned.fill(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
+                  child:stacked?Column(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(height:22),const SizedBox(height:3),
+                    Flexible(child:Text(FloatingPill.labels[i],maxLines:2,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:labelStyle(i,widget.selected)))])
+                    :Row(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(width:22),const SizedBox(width:6),
+                      Flexible(child:Text(FloatingPill.labels[i],maxLines:1,overflow:TextOverflow.ellipsis,style:labelStyle(i,widget.selected)))]))),
+                Builder(builder:(context){
+                  final pos=Offset.lerp(iconCenter(origin[i],i,previous),iconCenter(target[i],i,widget.selected),progress)!-target[i].topLeft;
+                  final color=Color.lerp(i==previous?CW.mint:const Color(0xff41655d),i==widget.selected?CW.mint:const Color(0xff41655d),progress)!;
+                  return Positioned(left:pos.dx-11,top:pos.dy-11,child:IgnorePointer(child:ReferenceIcon(FloatingPill.icons[i],size:22,color:color)));
+                }),
+              ]))))),
+        ]);
+      }))));
   });
+  double mathMax(double a,double b)=>a>b?a:b;
 }

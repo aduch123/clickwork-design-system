@@ -23,3 +23,7 @@ V22 app.html, index.html, assets and the QA suites are the authority. No new vis
 Source files inspected: app.html style blocks (base, motion, loading, gesture, splash, responsive/accessibility/localization, craftsmanship), connectionSplash(), splashHandoff(), animateDeck(), switchNav(), showJob(), animateClose(), rankItem(), rankedDeck(), categoryArt(), and qa/splash.py, qa/motion.py, ACCEPTANCE-CHECKLIST.md.
 
 This checkpoint does not claim complete V22 parity. No production changes or edits to the reference.
+
+### Second motion/priority pass
+
+Implemented the V22 340 ms traveling pill and independent icon positions, compact/large-text column layout, exact priority seed and score/tier/tie ordering, 210 ms reverse Reader and sheet dismissal with handle tracking. Added ranking tests. Prior splash/motion checkpoint 5267377 passed full CI (run 47410794171). This pass requires its own CI and rendered comparison. Rapid-interruption morph fidelity, preview clock/priority panel and full dialog content remain pending.

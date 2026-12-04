@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:clickwork_ui/clickwork_ui.dart';
 import 'fixtures.dart';
+import 'priority.dart';
 
 export 'fixtures.dart';
 
@@ -35,6 +36,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   bool landscape = false, showSplash = true, reduced = false, currentWindow = false;
   bool latest = false, confirmed = false, reschedule = false, refreshing = false, offline = false;
   double textScale = 1, dx = 0,_sheetDrag=0;
+  bool _closing=false;
+  late final AnimationController _dismiss=AnimationController(vsync:this,duration:ReferenceMotion.close,value:0);
   String filter = '', location = 'Addis Ababa', scenario = 'Standard', notice = '';
   String? panel;
   int? activeJob;
@@ -43,9 +46,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   Duration motion(int milliseconds) => Duration(milliseconds: isReduced ? 0 : milliseconds);
   List<int> get deckIds {
     if (scenario == 'Empty marketplace') return [];
-    return [for (var i = 0; i < spotlight.length; i++)
-      if (!resolved.contains(i) && !(i == 3 && hidden.contains(3)) && !(i == 4 && hidden.contains(0)) && !(i == 5 && hidden.contains(2))
-        && !(scenario == 'New worker' && i < 3)) i];
+    return rankedPriority(prioritySeed,eligible:(item){final i=item.index;return !resolved.contains(i)&&!(i==3&&hidden.contains(3))&&!(i==4&&hidden.contains(0))&&!(i==5&&hidden.contains(2))&&!(scenario=='New worker'&&i<3);}).map((i)=>i.index).toList();
   }
   List<AgendaEntry> get entries {
     if (scenario == 'New worker') return [];
@@ -61,7 +62,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   @override
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
-    search.dispose(); _nav.dispose(); _deck.dispose(); super.dispose();
+    search.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void replay() {
     if (scrolls[0].hasClients) scrolls[0].jumpTo(0);
@@ -82,7 +83,16 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     navigate(1);
   }
   void openPanel(String value) => setState(() { panel = value; notice = ''; });
-  void closePanel() => setState(() { panel = null; notice = ''; });
+  Future<void> closePanel() async {
+    if(panel==null||_closing)return;
+    if(isReduced){setState((){panel=null;notice='';_sheetDrag=0;});return;}
+    final closingPanel=panel;
+    setState(()=>_closing=true);
+    await _dismiss.forward(from:0);
+    if(!mounted)return;
+    setState((){if(panel==closingPanel){panel=null;notice='';}_closing=false;_sheetDrag=0;});
+    _dismiss.value=0;
+  }
   void openJob(int id) => setState(() { activeJob = id; panel = 'reader'; notice = ''; });
   void actions(int id) => setState(() { activeJob = id; panel = 'actions'; notice = ''; });
   void toggle(int id) => setState(() { if (!saved.add(id)) saved.remove(id); });
@@ -365,11 +375,11 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       Positioned.fill(child:ModalBarrier(dismissible:true,onDismiss:closePanel,color:full?const Color(0x90052f31):const Color(0x77052f31),semanticsLabel:'Close details')),
       Align(alignment:full?Alignment.topCenter:Alignment.bottomCenter,child:TweenAnimationBuilder<double>(
         key:ValueKey(panel),tween:Tween(begin:isReduced?1:0,end:1),duration:isReduced?Duration.zero:full?ReferenceMotion.reader:ReferenceMotion.sheet,curve:ReferenceMotion.out,
-        builder:(context,t,child)=>Transform.translate(offset:Offset(full?(1-t)*width*.25:0,full?0:(1-t)*h),child:Opacity(opacity:full ? .25+.75*t : 1,child:child)),
+        builder:(context,t,child)=>AnimatedBuilder(animation:_dismiss,builder:(context,_){final q=ReferenceMotion.exit.transform(_dismiss.value);return Transform.translate(offset:Offset(full?((1-t)*.25+q*.30)*width:0,full?0:(1-t)*h+_sheetDrag+(h-_sheetDrag)*q),child:Opacity(opacity:full?(.25+.75*t)*(1-q):1,child:child));}),
         child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
           child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:full?h:h*.84),
             child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
-              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>_sheetDrag=0,onVerticalDragUpdate:(d)=>_sheetDrag+=d.delta.dy,onVerticalDragEnd:(_){if(_sheetDrag>72)closePanel();},
+              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
                 child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
               Padding(padding:const EdgeInsets.fromLTRB(20,6,10,6),child:Row(children:[
                 Expanded(child:Semantics(header:true,child:Text(panelTitle,style:CW.role(CwTypeRole.section)))),
