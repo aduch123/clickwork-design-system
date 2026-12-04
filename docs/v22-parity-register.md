@@ -71,3 +71,7 @@ Matched V22 minute-precision local date validation (reject calendar overflow and
 ### Sheet transition and notification correction
 
 Restored V22 sheet widths/heights at the 720px breakpoint, full-width Reader/Recruitment Journey surface with responsive content insets, white sheet surface, handle color, 220ms backdrop entrance and child-relative sheet slide. Replacing content within the same modal geometry no longer restarts entry; a recorded offer response retains its full-screen journey. Restored the V22 1600ms auto-hide toast, 200ms fade/20px movement, 18px bottom offset, pill geometry and noninteractive live-region semantics. Toast remains below the modal layer, matching the frozen HTML's document toast versus native modal top layer; exact in-dialog visibility is not yet browser verified. This is source-level correction; CI, geometry captures and interaction tests remain pending. The dialog chrome/title and Back button still require a dedicated pass.
+
+### Modal chrome and validation repair
+
+CI run 47423946950 failed analysis because the prior date-validation patch corrupted the regex literal. Repaired the source while retaining strict calendar tests. Restored the common ClickWork · Mock preview label, circular 44px soft close control, content-level heading focus and full-width Back dismissal from the frozen dialog. Reader and recruitment content headings are not duplicated. Source changes only; exact text case, modal scrolling and fallback focus when the trigger disappears remain open. New CI required.

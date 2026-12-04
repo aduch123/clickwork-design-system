@@ -488,7 +488,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     ];
     return [
       CwText(journey?'Recruitment journey':'Recruitment update',style:CW.text(11,color:CW.jade,weight:FontWeight.w700)),
-      const SizedBox(height:6),CwText(title,style:CW.text(27,displayFace:true,weight:FontWeight.w700,height:1.1,tracking:-1.1)),const SizedBox(height:5),CwText(role,style:CW.text(13,color:CW.muted)),
+      const SizedBox(height:6),dialogHeading(title,style:CW.text(27,displayFace:true,weight:FontWeight.w700,height:1.1,tracking:-1.1)),const SizedBox(height:5),CwText(role,style:CW.text(13,color:CW.muted)),
       if(isAppointment)fact('calendar','Scheduled interview · EAT',time),
       if(isOffer)fact('work','Proposed compensation','22,000 ETB / month',extra:time),
       if(isInvite)fact('mail','Response window',time),
@@ -521,6 +521,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       if(!journey)recButton('View recruitment journey',()=>openPanel('journey')),
     ];
   }
+  Widget dialogHeading(String label,{TextStyle? style})=>Focus(focusNode:_dialogHeading,child:Semantics(header:true,child:CwText(label,style:style??CW.text(27,displayFace:true,weight:FontWeight.w700,tracking:-1.215))));
   List<Widget> panelBody() {
     final job=activeJob==null?null:displayedJob(activeJob!);
     switch(panel) {
@@ -541,7 +542,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               EmployerIdentity(job:job,saved:saved.contains(activeJob),onSave:()=>toggle(activeJob!),dark:true),
               const SizedBox(height:10),
-              CwText(job.title,style:CW.text(26,displayFace:true,color:CW.ivory,weight:FontWeight.w600,variableWeight:650,height:1.13,tracking:-.91)),
+              dialogHeading(job.title,style:CW.text(26,displayFace:true,color:CW.ivory,weight:FontWeight.w600,variableWeight:650,height:1.13,tracking:-.91)),
               const SizedBox(height:10),
               Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const ReferenceIcon('pin',size:15,color:Color(0xffc6ddd1)),const SizedBox(width:4),Expanded(child:CwText(job.meta,style:CW.text(12,color:const Color(0xffc6ddd1),height:1.4)))]),
               const SizedBox(height:12),
@@ -597,7 +598,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       case 'journey':
         return recruitmentBody(panel=='journey');
       case 'response-recorded':
-        return [CwText('Response recorded',style:CW.text(27,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:12),const CwText('Your sample response has been recorded. The resolved item has left the priority deck.')];
+        return [dialogHeading('Response recorded'),const SizedBox(height:12),const CwText('Your sample response has been recorded. The resolved item has left the priority deck.')];
       case 'notifications':
         return [for(final item in rankedItems.where((e)=>e.kind!='job'))sheetButton('${spotlightFor(item.index).label} · ${spotlightFor(item.index).title}',(){final selected=activeSpot;openSpot(item.index);setState(()=>activeSpot=selected);}),for(final entry in entries.where((e)=>e.id!='interview'))sheetButton('${entry.title} · ${entry.subtitle.split(' · ').first}',()=>openActivity(entry)),if(rankedItems.every((e)=>e.kind=='job')&&entries.isEmpty)const CwText('No new updates.')];
       case 'activity-all':
@@ -649,11 +650,14 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
               if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0.0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
                 child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:const Color(0xffaebdb1),borderRadius:BorderRadius.circular(10))))),
               Padding(padding:EdgeInsets.fromLTRB(horizontal,full?(wide?24:18):(wide?16:12),horizontal,full?10:6),child:Row(children:[
-                Expanded(child:Focus(focusNode:_dialogHeading,child:Semantics(header:true,child:CwText(panelTitle,style:CW.role(CwTypeRole.section))))),
-                IconButton(tooltip:'Close details',onPressed:closePanel,icon:Icon(full?Icons.arrow_back:Icons.close)),
+                Expanded(child:CwText('ClickWork · Mock preview',style:CW.text(10,color:CW.muted,weight:FontWeight.w700,tracking:1.4))),
+                const SizedBox(width:8),
+                IconButton(tooltip:'Close details',onPressed:closePanel,style:IconButton.styleFrom(backgroundColor:CW.soft,foregroundColor:CW.petrol,minimumSize:const Size(44,44),maximumSize:const Size(44,44),padding:EdgeInsets.zero,tapTargetSize:MaterialTapTargetSize.shrinkWrap,shape:const CircleBorder()),icon:const Icon(Icons.close,size:26)),
               ])),
               if(full)Padding(padding:EdgeInsets.symmetric(horizontal:horizontal),child:const Divider(height:1,thickness:1,color:CW.line)),
-              Flexible(child:SingleChildScrollView(padding:EdgeInsets.fromLTRB(horizontal,full?18:12,horizontal,wide?(full?26:24):22),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:panelBody()))),
+              Flexible(child:SingleChildScrollView(padding:EdgeInsets.fromLTRB(horizontal,full?18:12,horizontal,wide?(full?26:24):22),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[if(!['reader','activity','journey','response-recorded'].contains(panel))...[
+                dialogHeading(panelTitle),const SizedBox(height:5),
+              ],...panelBody(),const SizedBox(height:20),FilledButton(onPressed:closePanel,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white,padding:const EdgeInsets.all(12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),child:CwText('Back',style:CW.text(14,color:CW.white))) ]))),
             ]))))))))),
     ]);
   }
