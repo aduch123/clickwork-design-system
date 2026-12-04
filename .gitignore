@@ -16,3 +16,7 @@
 
 # Locally prepared OFL resources (including licenses).
 /packages/clickwork_ui/fonts/
+
+# Local rendered parity evidence and isolated QA environment
+qa-output/
+.qa-venv/

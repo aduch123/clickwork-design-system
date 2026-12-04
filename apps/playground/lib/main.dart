@@ -26,6 +26,25 @@ class Playground extends StatefulWidget {
 
 class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   final _logoKey=GlobalKey(),_wordKey=GlobalKey();
+  // QA-only direct viewport. The default playground and worker UI are unchanged.
+  final _qa=Uri.base.queryParameters;
+  bool get _directCapture=>['home','splash'].contains(_qa['parity']);
+  @override void initState(){
+    super.initState();
+    if(!_directCapture)return;
+    currentWindow=true;showSplash=_qa['parity']=='splash';
+    amharic=_qa['locale']=='am';reduced=_qa['motion']=='reduce';
+    final scale=double.tryParse(_qa['scale']??'1')??1;
+    textScale=[1.0,1.25,1.5,2.0].contains(scale)?scale:1;
+    if(showSplash)return;
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      if(!mounted)return;
+      final state=_qa['scenario'];if(state!=null&&state!='Standard')setScenario(state);
+      final id=_qa['spot'];if(id!=null){final matches=rankedItems.where((item)=>item.id==id);if(matches.isNotEmpty)setState(()=>activeSpot=matches.first.index);}
+      final target=_qa['panel'];if(target=='reader'){openJob(0);}else if(target=='appointment'&&entries.isNotEmpty){openActivity(entries.first);}else if(target=='offer'){openSpot(0);}
+      WidgetsBinding.instance.addPostFrameCallback((_){if(!mounted)return;final y=double.tryParse(_qa['y']??'0')??0;if(scrolls[0].hasClients&&y>0)scrolls[0].jumpTo(y.clamp(0.0,scrolls[0].position.maxScrollExtent).toDouble());});
+    });
+  }
   final _dialogScope=FocusScopeNode(debugLabel:'V22 dialog'),_dialogHeading=FocusNode(debugLabel:'V22 heading',skipTraversal:true);
   FocusNode? _returnFocus;
   bool amharic=false;
@@ -595,7 +614,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,handoff:!failedNetwork,logoTarget:_logoKey,wordTarget:_wordKey,onComplete:(){if(mounted&&!failedNetwork)setState(()=>showSplash=false);}),
     ]))));
   @override
-  Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
+  Widget build(BuildContext context)=>_directCapture?Scaffold(body:LayoutBuilder(builder:(context,c)=>deviceContent(Size(c.maxWidth,c.maxHeight)))):Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
     final raw=sizes[selected];
     final device=currentWindow?Size(math.max(1.0,c.maxWidth-24),math.max(1.0,c.maxHeight-64)):(landscape?Size(raw.height,raw.width):raw);
     final scale=math.min(1.0,math.min((c.maxWidth-24)/device.width,(c.maxHeight-64)/device.height)).clamp(.01,1.0).toDouble();
