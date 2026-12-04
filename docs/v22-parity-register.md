@@ -31,3 +31,7 @@ Implemented the V22 340 ms traveling pill and independent icon positions, compac
 ### Reference data, Organic Fold identity and Focus Reader
 
 Ported the original embedded PNG sample employer portrait byte-for-byte, the original Bright Studio logo path, initial and hidden identity modes, exact recurrence and Project Assistant fixtures, reference latest order, feed title/copy, and the original petrol Reader hero, job copy, timing and single More opportunity actions control. Removed the invented Apply action. Corrected supporting screen status/copy and Saved opportunities placement. Verified prior motion and ranking CI success at 4935b99 (run 47412277432). This source-port batch still needs its own compile, interaction and visual checks.
+
+### Search and Agenda parity
+
+Ported the editable Home searchline, independent search drafts and submit-to-Explore, reference filter ordering, location-aware nearby filter, exact result headings/counts/empty copy, and Clear action. Restored the full sculptural date-first Agenda card in My work, compact Home appointment, and View all activity sheet. Removed the unapproved notification dot. Dock maximum widths follow reference responsive limits. Pending CI and visual verification; remaining localization, loading/scenario coverage, recruitment form/terms fidelity and interaction regression gates remain open.

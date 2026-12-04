@@ -30,7 +30,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   final sizes = const [Size(320,568), Size(390,844), Size(430,932), Size(540,960), Size(768,1024), Size(800,1280)];
   final names = const ['Compact phone','Standard phone','Large phone','Foldable','Tablet','Large tablet'];
   final scrolls = List.generate(5, (_) => ScrollController());
-  final search = TextEditingController();
+  final search = TextEditingController(),homeSearch=TextEditingController();
+  String appliedQuery='';
   final saved = <int>{}, hidden = <int>{}, read = <String>{}, demoted = <String>{}, resolved = <int>{};
   int selected = 1, destination = 0, splashGeneration = 0, activeSpot = 0;
   bool landscape = false, showSplash = true, reduced = false, currentWindow = false;
@@ -62,7 +63,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   @override
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
-    search.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
+    search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void replay() {
     if (scrolls[0].hasClients) scrolls[0].jumpTo(0);
@@ -78,10 +79,13 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       if(isReduced){_nav.value=1;}else{_nav.forward(from:0);}
     }else{setState(()=>panel=null);}
   }
-  void explore([String value = '']) {
-    setState(() { filter = value; });
+  void explore([String value = '',String query='']) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() { filter = value; appliedQuery=query; search.text=query; });
     navigate(1);
+    if(scrolls[1].hasClients)scrolls[1].jumpTo(0);
   }
+  void refine(String value){setState(()=>filter=value);if(scrolls[1].hasClients)scrolls[1].jumpTo(0);}
   void openPanel(String value) => setState(() { panel = value; notice = ''; });
   Future<void> closePanel() async {
     if(panel==null||_closing)return;
@@ -129,7 +133,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   void setScenario(String value) => setState(() {
     scenario = value; offline = value == 'Offline with cache'; saved.clear(); hidden.clear(); read.clear();
     resolved.clear(); demoted.clear(); confirmed = false; reschedule = false; activeSpot = value == 'New worker' ? 3 : 0;
-    latest = false; destination = 0; filter = ''; search.clear(); panel = null; notice = '';
+    latest = false; destination = 0; filter = ''; appliedQuery='';search.clear();homeSearch.clear();location='Addis Ababa'; panel = null; notice = '';
   });
   List<int> listings({bool onlySaved = false, bool applyFilter = false}) {
     if (scenario == 'Empty marketplace' && !onlySaved) return [];
@@ -140,19 +144,20 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       final job = opportunities[i];
       if (onlySaved ? !saved.contains(i) : hidden.contains(i)) continue;
       if (applyFilter) {
-        final query = search.text.trim().toLowerCase();
-        if (query.isNotEmpty && !('${job.title} ${job.employer} ${job.type}'.toLowerCase().contains(query))) continue;
+        final query = appliedQuery.trim().toLowerCase();
+        if (query.isNotEmpty && !('${job.title} ${job.employer} ${job.type} ${job.meta}'.toLowerCase().contains(query))) continue;
         if (filter == 'Daily work' && !job.type.startsWith('Daily')) continue;
         if (filter == 'Regular jobs' && !job.type.startsWith('Regular')) continue;
         if (filter == 'Projects' && !job.type.startsWith('Project')) continue;
         if (filter == 'Recurring' && !job.type.startsWith('Recurring')) continue;
         if (filter == 'Remote' && !job.meta.contains('Remote')) continue;
-        if (filter == 'Nearby' && !job.meta.contains('Addis Ababa')) continue;
+        if (filter == 'Nearby' && ((!['Addis Ababa','Anywhere'].contains(location))||i==2)) continue;
         if (filter == 'Work today') continue;
         if (filter == 'New this week' && i >= 3) continue;
       }
       result.add(i);
     }
+    if(applyFilter)return [for(final id in filter=='New this week'?[0,2,1]:filter=='Nearby'?[0,1,4,3]:[3,0,1,2,4]) if(result.contains(id))id];
     if (latest && !onlySaved && !applyFilter) return [for(final id in [1,2,0]) if(result.contains(id)) id];
     if (!onlySaved && !applyFilter) result.sort((a,b) {
       final x = demoted.contains(opportunities[a].type) ? 1 : 0;
@@ -236,14 +241,14 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
         HomeHeader(hideBrand:showSplash,location:location,logoKey:_logoKey,wordKey:_wordKey,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
-          onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay),
+          onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay,searchController:homeSearch,onSubmitted:(q)=>explore('',q.trim())),
         if(offline) Padding(padding:const EdgeInsets.only(top:8),child:Text('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
         const SizedBox(height:17),
         if(w>=720) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Expanded(child:deckWidget()),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
         ]) else ...[deckWidget(),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
         const SizedBox(height:20),
-        Agenda(entries:entries,onOpen:openActivity,onAll:()=>navigate(2)),
+        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications')),
         const SizedBox(height:21),
       ])),
       SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:126,child:ColoredBox(color:CW.ivory,
@@ -256,18 +261,19 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       Text(id==2?'My work':FloatingPill.labels[id],style:CW.text(30,displayFace:true,weight:FontWeight.w700,color:CW.petrol)),
       const SizedBox(height:6),Text('Supporting screen preview · Not a final design',style:CW.text(12,color:CW.muted)),const SizedBox(height:20),
       if(id==1) ...[
-        TextField(controller:search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Job title or occupation',
-          prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(tooltip:'Clear search',onPressed:()=>setState(()=>search.clear()),icon:const Icon(Icons.close)),
-          filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16)))),
-        const SizedBox(height:12),
-        Wrap(spacing:6,runSpacing:6,children:[for(final f in ['',...OpenDiscovery.types,...OpenDiscovery.filters])
-          ChoiceChip(label:Text(f.isEmpty?'All jobs':f),selected:filter==f,onSelected:(_)=>setState(()=>filter=f))]),
-        const SizedBox(height:15),Text('${listings(applyFilter:true).length} opportunities',style:CW.text(13,color:CW.muted)),const SizedBox(height:10),
-        grid(listings(applyFilter:true),w),
+        ReferenceSearch(controller:search,onSubmitted:(q)=>explore(filter,q.trim()),onFilter:()=>openPanel('filters')),
+        const SizedBox(height:18),
+        Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(appliedQuery.isNotEmpty?'Search: $appliedQuery':filter.isEmpty?'All opportunities':filter,style:CW.text(20,displayFace:true,weight:FontWeight.w600,variableWeight:650)),
+          const SizedBox(height:3),Text('${listings(applyFilter:true).length} sample ${listings(applyFilter:true).length==1?'opportunity':'opportunities'}',style:CW.text(11,color:CW.muted)),
+        ])),if(filter.isNotEmpty||appliedQuery.isNotEmpty)TextButton(onPressed:()=>explore(),child:const Text('Clear'))]),
+        const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[for(final f in ['',...OpenDiscovery.types,...OpenDiscovery.filters])
+          OutlinedButton(onPressed:()=>refine(f),style:OutlinedButton.styleFrom(minimumSize:const Size(0,44),backgroundColor:filter==f?CW.petrol:CW.white,foregroundColor:filter==f?CW.white:CW.ink,side:BorderSide(color:filter==f?CW.petrol:CW.line),padding:const EdgeInsets.symmetric(horizontal:13,vertical:8)),child:Text(f.isEmpty?'All opportunities':f,style:CW.text(12,weight:FontWeight.w600,variableWeight:650,color:filter==f?CW.white:CW.ink)))]),
+        const SizedBox(height:12),if(listings(applyFilter:true).isEmpty)empty('No matching opportunities','Try another work type, location or search. No same-day shifts are included in this sample.',action:()=>explore(),label:'Show all jobs')else grid(listings(applyFilter:true),w),
       ] else if(id==2) ...[
         SectionHeading('Saved opportunities'),
         if(saved.isEmpty) Text('No saved jobs yet. Use the bookmark on any opportunity.',style:CW.text(13,color:CW.muted)) else grid(listings(onlySaved:true),w),
-        const SizedBox(height:22),Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications')),
+        const SizedBox(height:22),Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),fullAppointment:true),
       ] else if(id==3) Text('Messages are not part of this design study. This tab stays selected while you navigate the prototype.',style:CW.text(13,color:CW.muted))
       else ...[
         Text('Selam',style:CW.text(24,weight:FontWeight.w700)),const SizedBox(height:16),
@@ -369,7 +375,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         return [Text(accept?'Confirm acceptance of this sample opportunity?':'Decline this sample opportunity?'),
           actionButton(accept?'Confirm acceptance':'Confirm decline',()=>resolveSpot(accept?'Response accepted':'Response declined'),primary:true)];
       case 'notifications':
-        return [for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
+        return [Text('Recruitment updates · ${entries.where((e)=>e.unread).length} unread',style:CW.text(13,color:CW.muted)),const SizedBox(height:12),if(entries.isEmpty)const Text('No updates.'),for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
       case 'location':
         return [for(final city in ['Addis Ababa','Adama','Hawassa']) actionButton(city,()=>setState((){location=city;panel=null;}))];
       case 'workspace':
@@ -386,7 +392,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   String get panelTitle => switch(panel){
     'reader'=>'Opportunity details','actions'=>'Opportunity actions','activity'=>'Activity details',
     'recruitment'=>'Opportunity response','journey'=>'Recruitment journey','location'=>'Select location',
-    'notifications'=>'Notifications','workspace'=>'Workspace','filters'=>'Discover opportunities',
+    'notifications'=>'Your activity','workspace'=>'Workspace','filters'=>'Discover opportunities',
     'preferences'=>'Discovery preferences','report'=>'Report opportunity','report-confirm'=>'Confirm report',
     'reschedule'=>'Request another time','withdraw'=>'Withdraw request','accept'=>'Confirm response','decline'=>'Confirm response',
     'hide'=>'Hide opportunity',_=>'Details'};
@@ -420,7 +426,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             offset:Offset(i==destination?_direction*device.width*(1-p):i==_previous?-_direction*device.width*p:0,0),
             child:i==0?home(device.width):page(device.width,i))))) ]);
       }))),
-      Positioned(left:10,right:10,bottom:12,child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:760),
+      Positioned(left:10,right:10,bottom:12,child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:device.height<=500&&device.width>device.height?560:device.width>=720?640:device.width>=431?530:device.width),
         child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced)))),
       if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
         child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:Text(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),

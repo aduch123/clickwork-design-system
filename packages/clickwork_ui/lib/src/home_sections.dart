@@ -6,28 +6,20 @@ import 'reference_motion.dart';
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, required this.onWorkspace, required this.onNotifications,
     required this.onLocation, required this.onSearch, required this.onFilter,
-    required this.onReplay, this.hideBrand = false, this.location = 'Addis Ababa',this.logoKey,this.wordKey});
+    required this.onReplay, this.hideBrand = false, this.location = 'Addis Ababa',this.logoKey,this.wordKey,this.searchController,this.onSubmitted});
   final VoidCallback onWorkspace, onNotifications, onLocation, onSearch, onFilter, onReplay;
   final bool hideBrand;
   final GlobalKey? logoKey,wordKey;
   final String location;
+  final TextEditingController? searchController;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final w = MediaQuery.sizeOf(context).width;
     final compact = w < 360;
     final headline = Text('Find your next job.', style: CW.role(CwTypeRole.hero, viewportWidth: w, color: CW.petrol));
-    final search = Material(
-      color: CW.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xffcbd9ce))),
-      child: Row(children: [
-        Expanded(child: InkWell(onTap: onSearch, borderRadius: BorderRadius.circular(16),
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Row(children: [const ReferenceIcon('search', size: 20, color: CW.jade), const SizedBox(width: 9),
-              Expanded(child: Text('Job title or occupation', style: CW.text(14, color: CW.muted), maxLines: 1, overflow: TextOverflow.ellipsis))])))),
-        Padding(padding: const EdgeInsets.all(5), child: IconButton(
-          tooltip: 'Filters', onPressed: onFilter, style: IconButton.styleFrom(fixedSize: const Size(44,44), minimumSize: const Size(44,44), backgroundColor: const Color(0xffe7efe6), foregroundColor: CW.jade,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), icon: const ReferenceIcon('filter', size: 20, color: CW.jade))),
-      ]));
+    final search = ReferenceSearch(controller:searchController,onSubmitted:onSubmitted,onFilter:onFilter,onTap:onSearch);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: 44, child: Row(children: [
         Expanded(child: Opacity(opacity: hideBrand ? 0 : 1, child: Row(children: [
@@ -40,8 +32,7 @@ class HomeHeader extends StatelessWidget {
           side: const BorderSide(color: Color(0xffcbd9ce)), minimumSize: const Size(0,44), padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [Text('Worker', style: CW.text(12, weight: FontWeight.w700)),
             const SizedBox(width: 4), const ReferenceIcon('down', size: 14, color: CW.petrol)])),
-        const SizedBox(width: 7), Stack(children: [IconButton(tooltip: 'Notifications', onPressed: onNotifications, icon: const ReferenceIcon('bell', color: CW.petrol)),
-          const Positioned(right: 10, top: 8, child: DecoratedBox(decoration: BoxDecoration(color: CW.amber, shape: BoxShape.circle), child: SizedBox(width: 7, height: 7)))]),
+        const SizedBox(width: 7), IconButton(tooltip: 'Notifications', onPressed: onNotifications, icon: const ReferenceIcon('bell', color: CW.petrol)),
       ])),
       const SizedBox(height: 7),
       Row(children: [
@@ -162,20 +153,28 @@ class AgendaEntry {
 }
 
 class Agenda extends StatelessWidget {
-  const Agenda({super.key, required this.entries, required this.onOpen, required this.onAll});
+  const Agenda({super.key, required this.entries, required this.onOpen, required this.onAll,this.fullAppointment=false,this.limit,this.moreCount});
   final List<AgendaEntry> entries;
   final ValueChanged<AgendaEntry> onOpen;
   final VoidCallback onAll;
+  final bool fullAppointment;
+  final int? limit,moreCount;
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  Widget build(BuildContext context) => entries.isEmpty?const SizedBox.shrink():Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     SectionHeading('Your activity', action: 'View all', onAction: onAll),
     const SizedBox(height: 8),
-    if (entries.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Text('Your applications and interviews will appear here.', style: CW.text(13, color: CW.muted))),
-    for (final entry in entries.take(3)) ...[
-      AgendaRow(entry: entry, onTap: () => onOpen(entry)),
-      const Divider(height: 1, color: CW.line),
+    for (final entry in entries.take(limit??entries.length)) ...[
+      if(fullAppointment&&entry.id=='interview') AgendaAppointment(entry:entry,onTap:()=>onOpen(entry))
+      else AgendaRow(entry:entry,onTap:()=>onOpen(entry)),
+      const SizedBox(height:7),
     ],
+    if(moreCount!=null) InkWell(onTap:onAll,child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Row(children:[
+      const ReferenceIcon('clock',size:20,color:CW.jade),const SizedBox(width:10),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('View all recruitment activity',style:CW.text(14,weight:FontWeight.w700)),Text('$moreCount updates',style:CW.text(12,color:CW.muted)),
+      ])),const ReferenceIcon('chevron',size:16,color:CW.jade),
+    ]))),
+
   ]);
 }
 
@@ -184,7 +183,7 @@ class AgendaRow extends StatelessWidget {
   final AgendaEntry entry;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => InkWell(onTap: onTap, child: Padding(
+  Widget build(BuildContext context) => ReferencePress(child:InkWell(onTap: onTap, child: Padding(
     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
     child: Row(children: [
       Container(width: 33, height: 33, decoration: BoxDecoration(color: const Color(0xffdce8dc), borderRadius: BorderRadius.circular(11)),
@@ -196,7 +195,7 @@ class AgendaRow extends StatelessWidget {
         const SizedBox(height: 4), Text(entry.subtitle, style: CW.text(12, color: const Color(0xff49665c), height:1.4)),
       ])),
       const SizedBox(width: 4), const ReferenceIcon('chevron', size: 16, color: CW.jade),
-    ])));
+    ]))));
 }
 
 class FloatingPill extends StatefulWidget {
@@ -276,4 +275,50 @@ class _FloatingPillState extends State<FloatingPill> with SingleTickerProviderSt
       }))));
   });
   double mathMax(double a,double b)=>a>b?a:b;
+}
+
+/// The V22 searchline: editable draft, submit-to-Explore, independent filter action.
+class ReferenceSearch extends StatelessWidget {
+  const ReferenceSearch({super.key,this.controller,this.onSubmitted,required this.onFilter,this.onTap});
+  final TextEditingController? controller;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback onFilter;
+  final VoidCallback? onTap;
+  @override Widget build(BuildContext context)=>Material(color:CW.white,
+    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15),side:const BorderSide(color:Color(0xffd8e1d6))),
+    child:Padding(padding:const EdgeInsets.fromLTRB(12,5,5,5),child:Row(children:[
+      const ReferenceIcon('search',size:20,color:CW.jade),const SizedBox(width:9),
+      Expanded(child:TextField(controller:controller,readOnly:controller==null,onTap:controller==null?onTap:null,onSubmitted:onSubmitted,
+        textInputAction:TextInputAction.search,style:CW.text(14),decoration:InputDecoration(
+          hintText:'Job title or occupation',hintStyle:CW.text(14,color:const Color(0xff526e65)),
+          border:InputBorder.none,isDense:true,contentPadding:const EdgeInsets.symmetric(vertical:12)))),
+      const SizedBox(width:9),
+      ReferencePress(child:IconButton(tooltip:'Search filters',onPressed:onFilter,
+        style:IconButton.styleFrom(fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:const Color(0xffe7efe6),foregroundColor:CW.jade,
+          shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11))),icon:const ReferenceIcon('filter',size:20,color:CW.jade))),
+    ])));
+}
+
+/// V22 Agenda's full date-first appointment (My work, not duplicated on Home).
+class AgendaAppointment extends StatelessWidget {
+  const AgendaAppointment({super.key,required this.entry,required this.onTap});
+  final AgendaEntry entry;
+  final VoidCallback onTap;
+  @override Widget build(BuildContext context){
+    final compact=MediaQuery.sizeOf(context).width<=340;
+    final shape=BorderRadius.only(topLeft:const Radius.circular(16),topRight:const Radius.circular(36),bottomLeft:const Radius.circular(16),bottomRight:const Radius.circular(16));
+    return ReferencePress(child:DecoratedBox(decoration:BoxDecoration(borderRadius:shape,boxShadow:const [BoxShadow(color:Color(0x16052f31),blurRadius:12,offset:Offset(0,5))]),
+      child:ClipRRect(borderRadius:shape,child:Material(color:CW.petrol,child:InkWell(onTap:onTap,child:Stack(children:[
+        Positioned(right:-24,top:-36,child:Transform.rotate(angle:.6283185307,child:Container(width:115,height:180,decoration:BoxDecoration(color:CW.jade,borderRadius:BorderRadius.circular(90))))),
+        Padding(padding:EdgeInsets.all(compact?10:12),child:Row(children:[
+          Container(width:compact?44:53,height:66,decoration:const BoxDecoration(color:CW.mint,borderRadius:BorderRadius.only(topLeft:Radius.circular(10),topRight:Radius.circular(19),bottomLeft:Radius.circular(10),bottomRight:Radius.circular(10))),
+            child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('DEC',style:CW.text(10,color:CW.petrol,weight:FontWeight.w700,tracking:.9)),Text('16',style:CW.text(31,displayFace:true,color:CW.petrol,weight:FontWeight.w700,height:1.1,tracking:-.62,numbers:true))])),
+          const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text('UPCOMING INTERVIEW',style:CW.text(10,color:CW.mint,weight:FontWeight.w700,tracking:.6)),
+            const SizedBox(height:3),Text('Customer Support',style:CW.text(16,color:CW.white,weight:FontWeight.w700)),
+            const SizedBox(height:3),Text('Wed, 16 Dec, 10:00 am',style:CW.text(12,color:const Color(0xffd4e5dc))),
+          ])),const SizedBox(width:5),Container(width:compact?30:34,height:compact?30:34,decoration:const BoxDecoration(color:CW.mint,shape:BoxShape.circle),child:const Center(child:ReferenceIcon('arrow',size:17,color:CW.petrol))),
+        ])),
+      ])))));
+  }
 }
