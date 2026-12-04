@@ -4,6 +4,20 @@ import 'package:clickwork_ui/clickwork_ui.dart';
 import 'package:clickwork_playground/main.dart';
 
 void main(){
+  test('Digital Craft roles use package families and reference metrics', () {
+    final title = CW.role(CwTypeRole.jobTitle);
+    expect(title.fontFamily, CW.body);
+    expect(title.fontSize, 19);
+    expect(title.fontFamilyFallback, contains(CW.ethiopic));
+    expect(title.fontVariations!.single.value, 650);
+    expect(CW.role(CwTypeRole.jobTitle, viewportWidth: 320).fontSize, 17);
+    expect(CW.role(CwTypeRole.hero, viewportWidth: 320).fontSize, 27);
+    expect(CW.role(CwTypeRole.hero, viewportWidth: 540).fontSize, 33);
+    final pay = CW.role(CwTypeRole.jobPay);
+    expect(pay.fontFamily, CW.display);
+    expect(pay.fontSize, 23);
+    expect(pay.fontFeatures, hasLength(2));
+  });
   testWidgets('Organic Fold delegates saving and opening to its host',(tester) async{
     var saves=0,opens=0;
     await tester.pumpWidget(MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:356,child:OrganicFold(job:opportunities.first,saved:false,onSave:()=>saves++,onOpen:()=>opens++,onHold:(){}))))));

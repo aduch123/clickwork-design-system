@@ -1,10 +1,12 @@
 # Foundation validation gate
 
-- Check the immutable reference manifest and generated color file.
-- Resolve packages; commit apps/playground/pubspec.lock after successful resolution. Do not upgrade unrelated dependencies.
-- Run `flutter analyze` in both package and playground; run all four patched widget tests in playground.
-- Build with `--no-web-resources-cdn`; confirm brand images render from package asset namespace and splash completes.
-- Compare PoC at 390×844 with original release screenshot; check 320 and tablet orientations and swiping/saving/replay.
-- Confirm no changes to production repo. Run CI on the feature branch once remote exists.
+Initial GitHub Actions run [47403422907](https://github.com/aduch123/clickwork-design-system/actions/runs/47403422907) passed reference integrity, token sync, dependency resolution, both analyzers, four widget tests, release build and artifact upload at commit 925fd58.
 
-These are pending execution gates, not reported passes. This branch should not be called final Flutter Home.
+The typography change is a new verification scope. Required before merge:
+- Rerun the full workflow, including pinned font preparation and role tests.
+- Inspect font rendering and brand assets in the release preview, compare at 390×844, 320×568 and tablet orientations.
+- Check swiping, saving and splash replay with actual fonts.
+- Record package boundaries, remaining limitations and visual differences in PR #1.
+- Pin resolved playground dependencies in a reviewed lockfile.
+
+The preliminary PoC is not final Worker Home or proof of native rendering parity. No production repository changes.

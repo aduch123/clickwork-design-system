@@ -11,3 +11,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - fonts/licenses/
+  fonts:
+    - family: Space Grotesk
+      fonts:
+        - asset: fonts/space-grotesk.ttf
+    - family: DM Sans
+      fonts:
+        - asset: fonts/dm-sans.ttf
+    - family: Noto Sans Ethiopic
+      fonts:
+        - asset: fonts/noto-sans-ethiopic.ttf

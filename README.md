@@ -15,6 +15,7 @@ This is the patched PoC reorganization, not full Worker Home. It retains the thr
 
 ```bash
 python3 tools/generate_tokens.py --check
+python3 tools/prepare_fonts.py
 cd apps/playground
 flutter pub get
 flutter analyze
@@ -25,4 +26,4 @@ python3 -m http.server 8081 --directory build/web
 
 Open http://localhost:8081 in Chrome. Stop the server before restarting. For debug, use `flutter run -d chrome` when the debug service works. No backend/emulator needed.
 
-CI is prepared, not executed; it creates an artifact only, no public hosting. Commit the playground's generated pubspec.lock after the first successful resolution to pin dependencies. A Flutter build/analyzer/test run is required for the new package boundaries. The original patched test output is still unconfirmed. Font binaries are not included. Only color aliases are generated; remaining tokens describe reference targets. The app still has PoC approximations and mock actions, not parity with V22. Do not merge until validated and document the result.
+Initial foundation CI passed (run 47403422907); subsequent changes require their own successful run. CI creates an artifact only, no public hosting. Commit the playground's generated pubspec.lock after the first successful resolution to pin dependencies. A Flutter build/analyzer/test run is required for the new package boundaries. The four patched tests passed in initial foundation CI. Font binaries are not committed: run the pinned font preparation script before pub get/build. Colors and typography role metrics are generated; remaining tokens describe reference targets. The app still has PoC approximations and mock actions, not parity with V22. Do not merge until validated and document the result.

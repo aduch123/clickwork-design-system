@@ -19,6 +19,8 @@ jobs:
         with:
           flutter-version: '3.44.8'
           channel: stable
+      - name: Prepare pinned design fonts
+        run: python3 tools/prepare_fonts.py
       - name: Resolve playground and shared package
         working-directory: apps/playground
         run: flutter pub get
