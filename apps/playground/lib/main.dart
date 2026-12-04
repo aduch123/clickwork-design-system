@@ -379,7 +379,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
           child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:full?h:h*.84),
             child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
-              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
+              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0.0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
                 child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
               Padding(padding:const EdgeInsets.fromLTRB(20,6,10,6),child:Row(children:[
                 Expanded(child:Semantics(header:true,child:Text(panelTitle,style:CW.role(CwTypeRole.section)))),

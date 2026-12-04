@@ -5,8 +5,8 @@ class PriorityItem {
   final String id,kind,status;
   final double hours,impact,relevance,age;
   final bool action;
-  double get urgency=>(1-hours/168).clamp(0.0,1.0)*100;
-  double get freshness=>(1-age/168).clamp(0.0,1.0)*100;
+  double get urgency=>(1-hours/168).clamp(0.0,1.0).toDouble()*100;
+  double get freshness=>(1-age/168).clamp(0.0,1.0).toDouble()*100;
   bool get critical=>kind=='interview'?hours<=6:(kind=='offer'||kind=='invitation')&&action&&hours<=12;
   int get tier=>critical?0:action&&kind!='job'?1:kind=='interview'?2:3;
   double get score=>.35*urgency+.25*(action?100:0)+.20*impact+.15*relevance+.05*freshness;
