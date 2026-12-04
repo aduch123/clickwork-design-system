@@ -136,7 +136,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     if (scenario == 'No personalized matches' && !latest && !applyFilter && !onlySaved) return [];
     final result = <int>[];
     for (var i = 0; i < opportunities.length; i++) {
-      if (i == 3 && !onlySaved && !applyFilter) continue;
+      if (i >= 3 && !onlySaved && !applyFilter) continue;
       final job = opportunities[i];
       if (onlySaved ? !saved.contains(i) : hidden.contains(i)) continue;
       if (applyFilter) {
@@ -149,10 +149,11 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         if (filter == 'Remote' && !job.meta.contains('Remote')) continue;
         if (filter == 'Nearby' && !job.meta.contains('Addis Ababa')) continue;
         if (filter == 'Work today') continue;
+        if (filter == 'New this week' && i >= 3) continue;
       }
       result.add(i);
     }
-    if (latest && !onlySaved) return result.reversed.toList();
+    if (latest && !onlySaved && !applyFilter) return [for(final id in [1,2,0]) if(result.contains(id)) id];
     if (!onlySaved && !applyFilter) result.sort((a,b) {
       final x = demoted.contains(opportunities[a].type) ? 1 : 0;
       final y = demoted.contains(opportunities[b].type) ? 1 : 0;
@@ -162,9 +163,9 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   Opportunity displayedJob(int id) {
     final j = opportunities[id];
-    if (scenario == 'Long content' && id == 0) return Opportunity('Senior Graphic Designer and Visual Communication Specialist for Community Development', j.employer,j.type,j.meta,j.pay,j.unit,j.schedule,j.reason,company:j.company);
-    if (scenario == 'Undisclosed salary') return Opportunity(j.title,j.employer,j.type,j.meta,'Pay not disclosed','',j.schedule,j.reason,company:j.company);
-    if (scenario == 'Private employer') return Opportunity(j.title,'Private employer',j.type,j.meta,j.pay,j.unit,j.schedule,j.reason);
+    if (scenario == 'Long content' && id == 0) return Opportunity('Senior Graphic Designer and Visual Communication Specialist for Community Development', j.employer,j.type,j.meta,j.pay,j.unit,j.schedule,j.reason,company:j.company,photo:j.photo,identityHidden:j.identityHidden);
+    if (scenario == 'Undisclosed salary') return Opportunity(j.title,j.employer,j.type,j.meta,'Compensation not disclosed','',j.schedule,j.reason,company:j.company,photo:j.photo,identityHidden:j.identityHidden);
+    if (scenario == 'Private employer') return Opportunity(j.title,'Employer undisclosed','${j.type.split(' · ').first} · Identity not available',j.meta,j.pay,j.unit,j.schedule,j.reason,identityHidden:true);
     return j;
   }
   Widget jobCard(int id) => OrganicFold(job: displayedJob(id), saved: saved.contains(id),
@@ -208,8 +209,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       if(action!=null) ...[const SizedBox(height:12),OutlinedButton(onPressed:action,child:Text(label))],
     ]));
   Widget feedControls() => Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    SectionHeading('Recommended for you',action:'See all',onAction:()=>explore()),
-    Text('Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),
+    SectionHeading(latest?'Recently posted':'Recommended for you',action:'See all',onAction:()=>explore()),
+    Text(latest?'Newest sample opportunities':scenario=='Incomplete profile'?'Explore opportunities while you build your profile':'Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),
     const SizedBox(height:12),
     Row(children:[
       for(final value in ['For you','Latest']) ...[
@@ -251,8 +252,9 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     ]));
   Widget page(double w,int id) => SingleChildScrollView(controller:scrolls[id],padding:contentPadding(w),child:
     Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text(FloatingPill.labels[id],style:CW.text(30,displayFace:true,weight:FontWeight.w700,color:CW.petrol)),
-      const SizedBox(height:20),
+      Text('ClickWork / Worker',style:CW.text(11,color:CW.jade,weight:FontWeight.w600)),const SizedBox(height:6),
+      Text(id==2?'My work':FloatingPill.labels[id],style:CW.text(30,displayFace:true,weight:FontWeight.w700,color:CW.petrol)),
+      const SizedBox(height:6),Text('Supporting screen preview · Not a final design',style:CW.text(12,color:CW.muted)),const SizedBox(height:20),
       if(id==1) ...[
         TextField(controller:search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Job title or occupation',
           prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(tooltip:'Clear search',onPressed:()=>setState(()=>search.clear()),icon:const Icon(Icons.close)),
@@ -263,10 +265,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         const SizedBox(height:15),Text('${listings(applyFilter:true).length} opportunities',style:CW.text(13,color:CW.muted)),const SizedBox(height:10),
         grid(listings(applyFilter:true),w),
       ] else if(id==2) ...[
-        SectionHeading('Your activity'),
-        for(final entry in entries) ...[AgendaRow(entry:entry,onTap:()=>openActivity(entry)),const Divider(height:1,color:CW.line)],
-        const SizedBox(height:22),SectionHeading('Saved jobs'),grid(listings(onlySaved:true),w),
-      ] else if(id==3) empty('Messages','Your conversations will appear here. This destination is a supporting preview.')
+        SectionHeading('Saved opportunities'),
+        if(saved.isEmpty) Text('No saved jobs yet. Use the bookmark on any opportunity.',style:CW.text(13,color:CW.muted)) else grid(listings(onlySaved:true),w),
+        const SizedBox(height:22),Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications')),
+      ] else if(id==3) Text('Messages are not part of this design study. This tab stays selected while you navigate the prototype.',style:CW.text(13,color:CW.muted))
       else ...[
         Text('Selam',style:CW.text(24,weight:FontWeight.w700)),const SizedBox(height:16),
         ListTile(leading:const Icon(Icons.bookmark_outline),title:const Text('Saved opportunities'),onTap:()=>navigate(2)),
@@ -284,15 +286,38 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     switch(panel) {
       case 'reader':
         if(job==null)return [];
-        return [Text(job.employer,style:CW.text(14,color:CW.jade)),const SizedBox(height:12),
-          Text(job.title,style:CW.text(29,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:10),
-          Text(job.meta,style:CW.text(14,color:CW.muted)),const SizedBox(height:18),
-          Text('${job.pay} ${job.unit}',style:CW.role(CwTypeRole.pay)),Text(job.schedule),const SizedBox(height:22),
-          Text('Opportunity overview',style:CW.role(CwTypeRole.section)),const SizedBox(height:10),
-          Text('Explore the role, schedule and employer information before deciding whether to apply.',style:CW.text(14)),
-          actionButton(saved.contains(activeJob)?'Remove saved job':'Save job',()=>toggle(activeJob!)),
+        final copy=const [
+          'Create visual assets for digital campaigns and support the studio’s design team.',
+          'Assist with event setup, guest coordination and end-of-day breakdown during the scheduled shift.',
+          'Refresh website copy and organize existing content for a defined five-day assignment.',
+          'Coordinate project documentation, schedules and day-to-day administrative tasks.',
+          'Support weekend retail operations and customer assistance on a recurring schedule.',
+        ][activeJob!];
+        final details=CW.text(14,height:1.55);
+        final heading=CW.text(18,displayFace:true,weight:FontWeight.w600,variableWeight:650,height:1.2);
+        return [
+          const SizedBox(height:8),
+          Container(decoration:const BoxDecoration(color:CW.petrol,borderRadius:BorderRadius.only(topLeft:Radius.circular(16),topRight:Radius.circular(38),bottomLeft:Radius.circular(16),bottomRight:Radius.circular(16))),
+            padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              EmployerIdentity(job:job,saved:saved.contains(activeJob),onSave:()=>toggle(activeJob!),dark:true),
+              const SizedBox(height:10),
+              Text(job.title,style:CW.text(26,displayFace:true,color:CW.ivory,weight:FontWeight.w600,variableWeight:650,height:1.13,tracking:-.91)),
+              const SizedBox(height:10),
+              Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const ReferenceIcon('pin',size:15,color:Color(0xffc6ddd1)),const SizedBox(width:4),Expanded(child:Text(job.meta,style:CW.text(12,color:const Color(0xffc6ddd1),height:1.4)))]),
+              const SizedBox(height:12),
+              Wrap(spacing:5,crossAxisAlignment:WrapCrossAlignment.center,children:[
+                Text(job.pay,style:job.unit.isEmpty?CW.text(16,color:CW.mint,weight:FontWeight.w600,variableWeight:650,height:1.35):CW.text(25,displayFace:true,weight:FontWeight.w700,color:CW.mint,height:1.18,numbers:true)),
+                if(job.unit.isNotEmpty)Text(job.unit,style:CW.text(11,color:const Color(0xffc6ddd1))),
+              ]),
+              const SizedBox(height:9),Text(job.schedule,style:CW.text(12,color:const Color(0xffc6ddd1))),
+            ])),
+          const SizedBox(height:18),
+          Text('About the opportunity',style:heading),const SizedBox(height:7),Text(copy,style:details),
+          const SizedBox(height:13),Text('Timing',style:heading),const SizedBox(height:7),Text(job.schedule,style:details),
+          const SizedBox(height:13),Text('Fictional job details for interaction testing. No real application is submitted.',style:CW.text(11,color:CW.muted,height:1.55)),
+          const SizedBox(height:13),
           actionButton('More opportunity actions',()=>openPanel('actions')),
-          actionButton('Apply',()=>openPanel('apply'),primary:true)];
+        ];
       case 'actions':
         if(job==null)return [];
         return [Text(job.title,style:CW.role(CwTypeRole.section)),
@@ -312,9 +337,6 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       case 'report-confirm':
         return [Text('Report reason: $notice'),const Text('Submit a simulated report?'),
           actionButton('Submit report',()=>setState((){panel=null;notice='Sample report recorded';}),primary:true)];
-      case 'apply':
-        return [const Text('Application preview only. No application will be submitted.'),
-          actionButton('Return to details',()=>openPanel('reader'),primary:true)];
       case 'activity':
         if(activeActivity!='interview')return [Text(entries.firstWhere((e)=>e.id==activeActivity,orElse:()=>entries.first).title,style:CW.role(CwTypeRole.section)),
           actionButton('View recruitment progress',()=>openPanel('journey'),primary:true)];
@@ -367,7 +389,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     'notifications'=>'Notifications','workspace'=>'Workspace','filters'=>'Discover opportunities',
     'preferences'=>'Discovery preferences','report'=>'Report opportunity','report-confirm'=>'Confirm report',
     'reschedule'=>'Request another time','withdraw'=>'Withdraw request','accept'=>'Confirm response','decline'=>'Confirm response',
-    'hide'=>'Hide opportunity','apply'=>'Application preview',_=>'Details'};
+    'hide'=>'Hide opportunity',_=>'Details'};
   Widget overlay(double w,double h) {
     final full=['reader','journey','recruitment'].contains(panel);
     final width=math.min(w,full?740.0:560.0);

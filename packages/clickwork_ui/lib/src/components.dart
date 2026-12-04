@@ -6,9 +6,9 @@ import 'dart:math' as math;
 
 class Opportunity {
   const Opportunity(this.title, this.employer, this.type, this.meta, this.pay,
-    this.unit, this.schedule, this.reason, {this.company = false});
+    this.unit, this.schedule, this.reason, {this.company = false,this.photo=false,this.identityHidden=false});
   final String title, employer, type, meta, pay, unit, schedule, reason;
-  final bool company;
+  final bool company,photo,identityHidden;
 }
 
 class OrganicFold extends StatelessWidget {
@@ -23,21 +23,52 @@ class OrganicFold extends StatelessWidget {
       decoration: BoxDecoration(borderRadius: shape, color: CW.white, border: Border.all(color: const Color(0xffd4dfd4)), boxShadow: const [BoxShadow(color: Color(0x08052f31), blurRadius: 5, offset: Offset(0,2)), BoxShadow(color: Color(0x09052f31), blurRadius: 20, offset: Offset(0,8))]),
       child: ClipRRect(borderRadius: shape, child: Material(color: CW.white, child: InkWell(onTap: onOpen, onLongPress: onHold, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.fromLTRB(15,13,15,12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Container(width: 39,height: 39,decoration: BoxDecoration(color: job.company ? CW.jade : CW.soft,borderRadius: BorderRadius.circular(12)),child: job.company ? const CustomPaint(painter: _EmployerMark()) : Center(child: Text(job.employer.isEmpty ? '?' : job.employer[0],style: CW.text(23,weight: FontWeight.w700,color:CW.jade)))), const SizedBox(width:10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(job.employer,style:CW.text(13,weight:FontWeight.w700)),Text(job.type,style:CW.text(11,color:CW.muted))])), IconButton(tooltip:saved?'Remove saved job':'Save job',onPressed:onSave,icon:ReferenceSavePop(saved:saved,child:ReferenceIcon('bookmark',color:CW.jade,size:18,filled:saved)))]),
+          EmployerIdentity(job:job,saved:saved,onSave:onSave),
           const SizedBox(height:10),Text(job.title,style:CW.role(CwTypeRole.jobTitle,viewportWidth:MediaQuery.sizeOf(context).width)), const SizedBox(height:4), Row(crossAxisAlignment: CrossAxisAlignment.start,children:[const ReferenceIcon('pin',size:15,color:CW.muted),const SizedBox(width:4),Expanded(child:Text(job.meta,style:CW.text(12,color:CW.muted)))]),
         ])),
-        ClipRRect(borderRadius: const BorderRadius.only(topRight: Radius.circular(27)), child: ColoredBox(color: const Color(0xffe4eee3), child: Stack(children:[const Positioned.fill(child:CustomPaint(painter:_FoldArt())), Padding(padding:const EdgeInsets.fromLTRB(15,11,15,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:5,children:[Text(job.pay,style:CW.role(CwTypeRole.jobPay,viewportWidth:MediaQuery.sizeOf(context).width)),if(job.unit.isNotEmpty)Text(job.unit,style:CW.text(11,color:CW.muted))]),Text(job.schedule,style:CW.text(12,color:CW.muted))])),_RoundArrow(onTap:onOpen,dark:true)]),const SizedBox(height:7),Row(children:[const ReferenceIcon('check',size:15,color:CW.jade),const SizedBox(width:6),Expanded(child:Text(job.reason,style:CW.text(12,color:CW.jade,weight:FontWeight.w500)))])]))]))),
+        ClipRRect(borderRadius: const BorderRadius.only(topRight: Radius.circular(27)), child: ColoredBox(color: const Color(0xffe4eee3), child: Stack(children:[const Positioned.fill(child:CustomPaint(painter:_FoldArt())), Padding(padding:const EdgeInsets.fromLTRB(15,11,15,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:5,children:[Text(job.pay,style:job.unit.isEmpty?CW.text(16,weight:FontWeight.w600,variableWeight:650,height:1.35):CW.role(CwTypeRole.jobPay,viewportWidth:MediaQuery.sizeOf(context).width)),if(job.unit.isNotEmpty)Text(job.unit,style:CW.text(11,color:CW.muted))]),Text(job.schedule,style:CW.text(12,color:CW.muted))])),_RoundArrow(onTap:onOpen,dark:true)]),const SizedBox(height:7),Row(children:[const ReferenceIcon('check',size:15,color:CW.jade),const SizedBox(width:6),Expanded(child:Text(job.reason,style:CW.text(12,color:CW.jade,weight:FontWeight.w500)))])]))]))),
       ]))))));
+  }
+}
+/// The original V22 identity modes, with the sample portrait supplied by its host.
+class EmployerIdentity extends StatelessWidget {
+  const EmployerIdentity({super.key,required this.job,required this.saved,required this.onSave,this.dark=false});
+  final Opportunity job;
+  final bool saved,dark;
+  final VoidCallback onSave;
+  @override Widget build(BuildContext context) {
+    final size=dark?42.0:39.0;
+    final shape=job.photo?BorderRadius.circular(size/2):job.company||job.identityHidden?BorderRadius.circular(12):const BorderRadius.only(topLeft:Radius.circular(12),topRight:Radius.circular(20),bottomLeft:Radius.circular(12),bottomRight:Radius.circular(12));
+    final foreground=dark?CW.mint:CW.jade;
+    return Row(children:[
+      ClipRRect(borderRadius:shape,child:Container(width:size,height:size,
+        color:job.identityHidden?const Color(0xffe7ebe5):job.company?CW.jade:job.photo?const Color(0xffddd9ce):const Color(0xffe2ece2),
+        child:job.identityHidden?const Icon(Icons.lock_outline,size:22,color:Color(0xff687b73)):
+          job.photo?Image.asset('assets/reference-employer.png',package:'clickwork_ui',fit:BoxFit.cover):
+          job.company?Center(child:SizedBox.square(dimension:dark?29:27,child:const CustomPaint(painter:_EmployerMark()))):
+          Center(child:Text(job.employer.isEmpty?'?':job.employer[0],style:CW.text(23,displayFace:true,weight:FontWeight.w700,color:CW.jade,height:1))))),
+      const SizedBox(width:10),
+      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(job.employer,style:CW.text(13,weight:FontWeight.w700,color:dark?CW.ivory:CW.ink,height:1.3)),
+        Text(job.type,style:CW.text(11,color:dark?const Color(0xffc6ddd1):CW.muted,height:1.3)),
+      ])),
+      IconButton(tooltip:saved?'Remove saved job':'Save job',onPressed:onSave,
+        icon:ReferenceSavePop(saved:saved,child:ReferenceIcon('bookmark',color:foreground,size:18,filled:saved))),
+    ]);
   }
 }
 class _EmployerMark extends CustomPainter {
   const _EmployerMark();
-  @override void paint(Canvas canvas,Size size){canvas.save();canvas.scale(size.width/40,size.height/40);final p=Paint()..color=CW.mint;canvas.drawPath(Path()..moveTo(10,21)..lineTo(19,12)..lineTo(19,21)..lineTo(10,30)..close(),p);canvas.drawPath(Path()..moveTo(20,20)..lineTo(30,10)..lineTo(30,20)..lineTo(20,30)..close(),p);canvas.restore();}
+  @override void paint(Canvas canvas,Size size){
+    canvas.save();canvas.scale(size.width/32,size.height/32);
+    canvas.drawPath(Path()..moveTo(5,26)..lineTo(5,14)..lineTo(16,3)..lineTo(16,14)..lineTo(27,3)..lineTo(27,15)..lineTo(16,26)..lineTo(16,15)..close(),Paint()..color=CW.mint);
+    canvas.restore();
+  }
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 class _FoldArt extends CustomPainter {
   const _FoldArt();
-  @override void paint(Canvas c,Size s){c.drawPath(Path()..moveTo(s.width-110,s.height)..lineTo(s.width-39,0)..lineTo(s.width-13,0)..lineTo(s.width-83,s.height)..close(),Paint()..color=const Color(0x61c7e4d3));}
+  @override void paint(Canvas c,Size s){final d=s.height*.5*math.tan(35*math.pi/180);c.drawPath(Path()..moveTo(s.width-77+d,0)..lineTo(s.width-49+d,0)..lineTo(s.width-49-d,s.height)..lineTo(s.width-77-d,s.height)..close(),Paint()..color=const Color(0x61c7e4d3));c.drawLine(Offset.zero,Offset(s.width,0),Paint()..color=const Color(0x80cbded0)..strokeWidth=1);}
   @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 class _RoundArrow extends StatelessWidget {

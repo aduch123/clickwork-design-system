@@ -27,3 +27,7 @@ This checkpoint does not claim complete V22 parity. No production changes or edi
 ### Second motion/priority pass
 
 Implemented the V22 340 ms traveling pill and independent icon positions, compact/large-text column layout, exact priority seed and score/tier/tie ordering, 210 ms reverse Reader and sheet dismissal with handle tracking. Added ranking tests. Prior splash/motion checkpoint 5267377 passed full CI (run 47410794171). This pass requires its own CI and rendered comparison. Rapid-interruption morph fidelity, preview clock/priority panel and full dialog content remain pending.
+
+### Reference data, Organic Fold identity and Focus Reader
+
+Ported the original embedded PNG sample employer portrait byte-for-byte, the original Bright Studio logo path, initial and hidden identity modes, exact recurrence and Project Assistant fixtures, reference latest order, feed title/copy, and the original petrol Reader hero, job copy, timing and single More opportunity actions control. Removed the invented Apply action. Corrected supporting screen status/copy and Saved opportunities placement. Verified prior motion and ranking CI success at 4935b99 (run 47412277432). This source-port batch still needs its own compile, interaction and visual checks.

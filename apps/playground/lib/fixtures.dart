@@ -2,9 +2,10 @@ import 'package:clickwork_ui/clickwork_ui.dart';
 
 const opportunities=[
   Opportunity('Junior Graphic Designer','Bright Studio','Regular employment · Company','Addis Ababa · Full-time · On-site','15,000–20,000','ETB / month','Closes Dec 18','Matches your occupation',company:true),
-  Opportunity('Event Service Assistant','Selam Tesfaye','Daily work · Individual employer','Addis Ababa · On-site','900','ETB / day','Dec 12 · 8 AM–5 PM','Matches work preference'),
+  Opportunity('Event Service Assistant','Selam Tesfaye','Daily work · Individual employer','Addis Ababa · On-site','900','ETB / day','Dec 12 · 8 AM–5 PM','Matches work preference',photo:true),
   Opportunity('Website Content Update','Selam','Project work · Individual employer','Remote · Addis Ababa','6,000','ETB / project','Starts Dec 14 · 5 days','Matches your occupation'),
-  Opportunity('Project Assistant','Sample employer','Regular employment','Full-time · Addis Ababa','18,000–24,000','ETB / month','Application timing not specified','Matches your occupation'),
+  Opportunity('Project Assistant','Bright Studio','Regular employment · Company','Addis Ababa · Full-time · On-site','18,000–24,000','ETB / month','Closes Dec 15','Matches your occupation',company:true),
+  Opportunity('Weekend Retail Assistant','Selam','Recurring work · Individual employer','Addis Ababa · On-site','800','ETB / day','Every Saturday and Sunday','Matches work preference'),
 ];
 const spotlight=[
   SpotlightItem('Employment offer','Office Administrator','Full-time · Addis Ababa','22,000','ETB / month','Respond · 1 day 6h remaining'),
