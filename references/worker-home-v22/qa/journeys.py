@@ -1,0 +1,27 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]; checks=[]; errors=[]
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']); pg=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce'); pg.on('pageerror',lambda e:errors.append(str(e)));pg.route('https://**/*',lambda r:r.abort());pg.set_default_timeout(3000)
+ pg.set_content((root/'app.html').read_text(),wait_until='domcontentloaded'); pg.wait_for_timeout(2400)
+ def check(n,condition):
+  assert condition,n; checks.append(n); print('PASS',n,flush=True)
+ def click(sel): pg.locator(sel).first.click();pg.wait_for_timeout(60)
+ def close(): click('#detail .close')
+ def cardpoint():
+  c=pg.locator('.screen .unified').first;c.scroll_into_view_if_needed();pg.wait_for_timeout(100);r=c.bounding_box();return c,r['x']+r['width']*.62,r['y']+45
+ def hold():
+  c,x,y=cardpoint();pg.mouse.move(x,y);pg.mouse.down();pg.wait_for_timeout(650);pg.mouse.up();pg.wait_for_timeout(80)
+ check('canonical startup',pg.locator('.spotlight').count()==1 and not pg.locator('.load-lab').is_visible()); check('font declarations',pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--display').includes('Space Grotesk') && getComputedStyle(document.documentElement).getPropertyValue('--body').includes('DM Sans')"));check('section order',pg.evaluate("document.querySelector('.activity').getBoundingClientRect().top < document.querySelector('.recommend').getBoundingClientRect().top"));pg.screenshot(path=str(Path(__file__).resolve().parent/'logs'/'clickwork-v14-home.png'))
+ hold();check('long press',pg.locator('[data-job-share]').count()==1);pg.screenshot(path=str(Path(__file__).resolve().parent/'logs'/'clickwork-v14-actions.png'));click('[data-gesture-save]');check('save',pg.locator('[data-gesture-save]').get_attribute('aria-pressed')=='true');click('[data-job-share]');check('share text',pg.locator('.share-text').input_value().startswith('ClickWork sample'));click('[data-job-menu]');click('[data-job-report]');pg.locator('.v14-report select').select_option(label='Misleading job information');click('.v14-report button[type=submit]');check('sample report','Sample report recorded' in pg.locator('#detail').inner_text());close()
+ hold();click('[data-job-fewer]');check('recommendation preference',pg.evaluate('fewerTypes.size===1'));click('[data-job-hide]');click('[data-job-hide-confirm]');check('hide',pg.evaluate('hiddenJobs.size===1 && !document.querySelector(`.recommend [data-gesture-job="${[...hiddenJobs][0]}"]`)'));click('[data-job-restore]');check('restore',pg.evaluate('hiddenJobs.size===0'));close()
+ c,x,y=cardpoint();pg.mouse.click(x,y);pg.wait_for_timeout(80);check('body tap reader',pg.locator('#detail').get_attribute('data-kind')=='job');click('[data-job-menu]');check('visible menu',pg.locator('[data-job-share]').count()==1);close()
+ pg.evaluate("document.querySelector('.screen').scrollTop=0");pg.wait_for_timeout(100);r=pg.locator('.spotlight').bounding_box();before=pg.locator('.spotlight').get_attribute('data-card-id');pg.mouse.move(r['x']+r['width']*.65,r['y']+65);pg.mouse.down();pg.mouse.move(r['x']+r['width']*.65-100,r['y']+65,steps=8);pg.mouse.up();pg.wait_for_timeout(100);check('deck swipe',before!=pg.locator('.spotlight').get_attribute('data-card-id'))
+ click('.editorial-routes [data-filter="daily"]');check('Direct Explore',pg.locator('[data-nav="Explore"]').get_attribute('aria-current')=='page');click('.screen [data-open]');check('Reader from Explore',pg.locator('#detail').get_attribute('data-kind')=='job');close();check('Explore remains active',pg.locator('[data-nav="Explore"]').get_attribute('aria-current')=='page');click('[data-nav="Home"]')
+ pg.evaluate("document.querySelector('.screen').scrollTop=700");pg.wait_for_timeout(100);y=pg.evaluate("document.querySelector('.screen').scrollTop");click('[data-nav="Profile"]');click('[data-nav="Home"]');check('scroll restoration',abs(pg.evaluate("document.querySelector('.screen').scrollTop")-y)<3)
+ click('[data-nav="Profile"]');click('[data-v14-preview]');click('[data-v14-net="offline"]');click('#detail [data-load-start="refresh"]');pg.wait_for_timeout(2300);check('offline cached retry',pg.locator('[data-load-retry]').count()==1 and pg.locator('.spotlight').count()==1)
+ pg.evaluate("document.getElementById('load-network').value='ok'");click('[data-load-retry]');pg.wait_for_timeout(2400);check('retry',pg.locator('[data-load-retry]').count()==0)
+ for w in (320,360,390,430,768):
+  pg.set_viewport_size({'width':w,'height':844});pg.wait_for_timeout(60);check(f'overflow {w}',pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector('.screen').scrollWidth<=document.querySelector('.screen').clientWidth+1"))
+ pg.set_viewport_size({'width':390,'height':844});pg.locator('.recommend').scroll_into_view_if_needed();pg.wait_for_timeout(100);pg.screenshot(path=str(Path(__file__).resolve().parent/'logs'/'clickwork-v14-jobs.png'));check('no JS errors',not errors);b.close()
+(root/'qa/logs/journeys-report.md').write_text('# Chromium smoke test\n\n'+ '\n'.join('- PASS: '+n for n in checks)+'\n\nDirect HTML injection, reduced-motion enabled, external font requests blocked. Real-device, normal-motion visual regression, full accessibility, localization and backend integration remain pending.\n')

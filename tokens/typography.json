@@ -1,0 +1,32 @@
+{
+  "unit": "CSS px; logical Flutter mapping requires fidelity validation",
+  "display": "Space Grotesk",
+  "body": "DM Sans",
+  "roles": {
+    "hero": {
+      "size": 33,
+      "weight": 700,
+      "trackingEm": -0.035,
+      "lineHeight": 1.07
+    },
+    "section": {
+      "size": 21,
+      "weight": 650,
+      "trackingEm": -0.025
+    },
+    "spotlight": {
+      "size": 29,
+      "weight": 650
+    },
+    "jobTitle": {
+      "size": 19,
+      "weight": 650
+    },
+    "pay": {
+      "size": 25,
+      "weight": 700,
+      "trackingEm": -0.02
+    }
+  },
+  "status": "reference targets, not yet generated into Flutter"
+}

@@ -1,0 +1,16 @@
+PASS all CSS identical to V21
+PASS embedded app equals standalone
+PASS 320 home pixel identical
+PASS 320 activity pixel identical
+PASS 320 feed pixel identical
+PASS 390 home pixel identical
+PASS 390 activity pixel identical
+PASS 390 feed pixel identical
+PASS 768 home pixel identical
+PASS 768 activity pixel identical
+PASS 768 feed pixel identical
+PASS 1280 home pixel identical
+PASS 1280 activity pixel identical
+PASS 1280 feed pixel identical
+PASS visual no JS errors
+15 passed

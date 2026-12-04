@@ -1,0 +1,29 @@
+PASS initial offer priority
+PASS interview uses sheet
+PASS attendance confirmed
+PASS updated dialog has accessible heading
+PASS updated dialog heading focused
+PASS request pending
+PASS original time unchanged
+PASS reschedule dialog named
+PASS withdrawal restores prior confirmed attendance
+PASS original time after withdrawal
+PASS agenda synchronized
+PASS journey opened from sheet
+PASS timeline displayed
+PASS offer uses journey
+PASS confirmation before response
+PASS cancel leaves offer unchanged
+PASS resolved offer removed
+PASS response confirmation named
+PASS response history recorded once
+PASS offer history in agenda
+PASS invitation now selected
+PASS invitation resolved
+PASS routine update marked read
+PASS unread indicator removed
+PASS imminent interview outranks offer
+PASS selected item stable after rerank
+PASS removed selection falls back to top
+PASS no JS errors
+28 passed; 0 failed; []

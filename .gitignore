@@ -1,0 +1,15 @@
+**/.dart_tool/
+**/build/
+**/.flutter-plugins-dependencies
+**/.idea/
+**/__pycache__/
+**/.venv/
+**/.DS_Store
+.env
+.env.*
+*.jks
+*.keystore
+*.ttf
+*.otf
+*.woff
+*.woff2

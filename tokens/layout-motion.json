@@ -1,0 +1,31 @@
+{
+  "unit": "CSS px / ms; validate native mappings",
+  "preview": {
+    "width": 390,
+    "height": 844
+  },
+  "breakpoints": {
+    "compactBelow": 360,
+    "expandedFrom": 431,
+    "tabletFrom": 720,
+    "threeColumnFrom": 1050
+  },
+  "splashMs": {
+    "awakeningEnd": 400,
+    "connectionEnd": 1300,
+    "revealEnd": 1900,
+    "holdEnd": 2500,
+    "handoffEnd": 3200,
+    "reduced": 180
+  },
+  "gestures": {
+    "holdMs": 560,
+    "holdTolerance": 12,
+    "tapMs": 480,
+    "tapTolerance": 10,
+    "deckSwipeDistance": 45,
+    "deckAxisRatio": 1.4,
+    "refreshDistance": 84
+  },
+  "status": "reference targets; PoC does not consume all values yet"
+}
