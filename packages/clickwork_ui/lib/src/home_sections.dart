@@ -319,6 +319,6 @@ class AgendaAppointment extends StatelessWidget {
             const SizedBox(height:3),Text('Wed, 16 Dec, 10:00 am',style:CW.text(12,color:const Color(0xffd4e5dc))),
           ])),const SizedBox(width:5),Container(width:compact?30:34,height:compact?30:34,decoration:const BoxDecoration(color:CW.mint,shape:BoxShape.circle),child:const Center(child:ReferenceIcon('arrow',size:17,color:CW.petrol))),
         ])),
-      ])))));
+      ]))))));
   }
 }

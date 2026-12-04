@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:clickwork_ui/clickwork_ui.dart';
@@ -38,6 +39,14 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   bool latest = false, confirmed = false, reschedule = false, refreshing = false, offline = false;
   double textScale = 1, dx = 0,_sheetDrag=0;
   bool _closing=false;
+  String loadMode='Approved hybrid',network='Connected',loadPhase='ready';
+  String refreshTitle='',refreshSubtitle='';
+  int loadGeneration=0,revealStage=3;
+  double pullDistance=0;
+  final List<Timer> _loadTimers=[];
+  bool get failedNetwork=>network=='Offline'||network=='Request failed';
+  bool get coldFailed=>loadPhase=='cold-failed';
+  int get loadMs=>network=='Slow connection'?4400:2100;
   late final AnimationController _dismiss=AnimationController(vsync:this,duration:ReferenceMotion.close,value:0);
   String filter = '', location = 'Addis Ababa', scenario = 'Standard', notice = '';
   String? panel;
@@ -63,13 +72,38 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   @override
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
+    for(final timer in _loadTimers){timer.cancel();}
     search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
+  void cancelLoad(){
+    for(final timer in _loadTimers){timer.cancel();}
+    _loadTimers.clear();loadGeneration++;
+    if(mounted)setState((){loadPhase='ready';showSplash=false;refreshing=false;refreshTitle='';refreshSubtitle='';revealStage=3;pullDistance=0;});
+  }
+  void later(int milliseconds,VoidCallback fn){
+    final generation=loadGeneration;
+    _loadTimers.add(Timer(Duration(milliseconds:milliseconds),(){if(mounted&&generation==loadGeneration)fn();}));
+  }
   void replay() {
-    if (scrolls[0].hasClients) scrolls[0].jumpTo(0);
-    setState(() { destination = 0; panel = null; showSplash = true; splashGeneration++; });
+    cancelLoad();
+    if(scrolls[0].hasClients)scrolls[0].jumpTo(0);
+    final branded=loadMode=='Approved hybrid'||loadMode=='B — Branded arrival';
+    final minimum=branded?(isReduced?180:3200):0;
+    setState((){destination=0;panel=null;showSplash=branded;splashGeneration++;loadPhase='cold';revealStage=0;});
+    if(failedNetwork){
+      later(math.max(minimum,loadMs),()=>setState((){showSplash=false;loadPhase='cold-failed';}));
+      return;
+    }
+    if(branded||loadMode=='C — Progressive reveal'){
+      for(var i=0;i<3;i++){
+        final stage=i+1;
+        later(ReferenceLoad.revealAt(loadMs,i),()=>setState(()=>revealStage=stage));
+      }
+    }
+    later(math.max(minimum,loadMs),()=>setState((){loadPhase='ready';showSplash=false;revealStage=3;}));
   }
   void navigate(int index) {
+    if(index!=destination&&loadPhase!='ready')cancelLoad();
     if (index == destination && scrolls[index].hasClients) {
       scrolls[index].animateTo(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
     }
@@ -124,17 +158,34 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     panel = null; notice = response;
   });
   Future<void> refresh() async {
-    if (refreshing) return;
-    setState(() { refreshing = true; notice = ''; });
-    await Future<void>.delayed(Duration(milliseconds: offline ? 700 : 400));
-    if (!mounted) return;
-    setState(() { refreshing = false; notice = offline ? 'Offline · showing cached opportunities' : 'Your opportunities are up to date'; });
+    if(refreshing||loadPhase=='cold'||coldFailed)return;
+    cancelLoad();
+    setState((){refreshing=true;loadPhase='refresh';refreshTitle='Refreshing opportunities';refreshSubtitle='Your current view stays available';});
+    later(loadMs,(){
+      setState((){
+        refreshing=false;
+        if(failedNetwork){loadPhase='refresh-failed';refreshTitle=network=='Offline'?'You’re offline':'Refresh failed';refreshSubtitle='Showing your last loaded sample content';}
+        else{loadPhase='refresh-complete';refreshTitle='You’re up to date';refreshSubtitle='Sample refresh completed';}
+      });
+      if(!failedNetwork)later(1500,cancelLoad);
+    });
   }
-  void setScenario(String value) => setState(() {
+  bool handlePull(ScrollNotification n){
+    if(loadPhase!='ready'||destination!=0)return false;
+    if(n is OverscrollNotification&&n.metrics.pixels<=n.metrics.minScrollExtent&&n.overscroll<0){
+      setState(()=>pullDistance=(pullDistance-n.overscroll).clamp(0.0,160.0).toDouble());
+    }
+    if(n is ScrollEndNotification&&pullDistance>0){
+      final go=pullDistance>=ReferenceLoad.pullThreshold;
+      setState(()=>pullDistance=0);if(go)refresh();
+    }
+    return false;
+  }
+  void setScenario(String value) {cancelLoad();setState(() {
     scenario = value; offline = value == 'Offline with cache'; saved.clear(); hidden.clear(); read.clear();
     resolved.clear(); demoted.clear(); confirmed = false; reschedule = false; activeSpot = value == 'New worker' ? 3 : 0;
     latest = false; destination = 0; filter = ''; appliedQuery='';search.clear();homeSearch.clear();location='Addis Ababa'; panel = null; notice = '';
-  });
+  });}
   List<int> listings({bool onlySaved = false, bool applyFilter = false}) {
     if (scenario == 'Empty marketplace' && !onlySaved) return [];
     if (scenario == 'No personalized matches' && !latest && !applyFilter && !onlySaved) return [];
@@ -233,11 +284,11 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     return LayoutBuilder(builder:(context,c){
       final cols=w>=1050?3:w>=720?2:1;
       final cardWidth=(c.maxWidth-(cols-1)*12)/cols;
-      return Wrap(spacing:12,runSpacing:12,children:[for(final id in ids) SizedBox(width:cardWidth,child:jobCard(id))]);
+      return Wrap(spacing:12,runSpacing:12,children:[for(final id in ids) SizedBox(width:cardWidth,child:ReferenceSkeleton(masked:destination==0&&revealStage<3,kind:'card',child:jobCard(id)))]);
     });
   }
   EdgeInsets contentPadding(double w) => EdgeInsets.fromLTRB(w<360?12:17,19,w<360?12:17,105);
-  Widget home(double w) => RefreshIndicator(onRefresh:refresh,color:CW.jade,child:CustomScrollView(
+  Widget home(double w) => NotificationListener<ScrollNotification>(onNotification:handlePull,child:CustomScrollView(
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
         HomeHeader(hideBrand:showSplash,location:location,logoKey:_logoKey,wordKey:_wordKey,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
@@ -245,10 +296,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         if(offline) Padding(padding:const EdgeInsets.only(top:8),child:Text('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
         const SizedBox(height:17),
         if(w>=720) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Expanded(child:deckWidget()),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
-        ]) else ...[deckWidget(),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
+          Expanded(child:ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget())),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
+        ]) else ...[ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget()),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
         const SizedBox(height:20),
-        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications')),
+        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'))),
         const SizedBox(height:21),
       ])),
       SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:126,child:ColoredBox(color:CW.ivory,
@@ -419,7 +470,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   Widget deviceContent(Size device) => MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale),disableAnimations:isReduced),
     child:Material(color:CW.ivory,child:Stack(fit:StackFit.expand,children:[
-      IgnorePointer(ignoring:showSplash||panel!=null,child:ClipRect(child:AnimatedBuilder(animation:_nav,builder:(context,child){
+      IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:ClipRect(child:AnimatedBuilder(animation:_nav,builder:(context,child){
         final p=ReferenceMotion.out.transform(_nav.value);
         return Stack(fit:StackFit.expand,children:[for(var i=0;i<5;i++) Offstage(offstage:i!=destination&&!(i==_previous&&p<1),
           child:ExcludeSemantics(excluding:i!=destination,child:IgnorePointer(ignoring:i!=destination,child:Transform.translate(
@@ -430,8 +481,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced)))),
       if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
         child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:Text(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
+      if(refreshTitle.isNotEmpty||pullDistance>=12)Positioned(top:pullDistance>=12?(pullDistance*.22).clamp(2.0,28.0).toDouble():9,left:12,right:12,child:ReferenceLoadBanner(title:pullDistance>=12?(pullDistance>=84?'Release to refresh':'Pull to refresh'):refreshTitle,subtitle:refreshSubtitle,onRetry:loadPhase=='refresh-failed'?refresh:null,onDismiss:loadPhase=='refresh-failed'?cancelLoad:null)),
       if(panel!=null)overlay(device.width,device.height),
-      if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,logoTarget:_logoKey,wordTarget:_wordKey,onComplete:(){if(mounted)setState(()=>showSplash=false);}),
+      if(coldFailed)ReferenceLoadError(offline:network=='Offline',onRetry:replay,onExit:cancelLoad),
+      if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,handoff:!failedNetwork,logoTarget:_logoKey,wordTarget:_wordKey,onComplete:(){if(mounted&&!failedNetwork)setState(()=>showSplash=false);}),
     ])));
   @override
   Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
@@ -454,6 +507,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           for(final s in [1.0,1.25,1.5,2.0])CheckedPopupMenuItem(value:'text:$s',checked:s==textScale,child:Text('Text size ${(s*100).round()}%')),
           const PopupMenuItem(value:'replay',child:Text('Replay splash animation')),
         ])),
+      Positioned(top:4,right:56,child:PopupMenuButton<String>(tooltip:'Loading simulation',icon:const Icon(Icons.sync,color:CW.petrol),onSelected:(v){if(v=='cold')replay();else if(v=='refresh'){navigate(0);refresh();}else if(v.startsWith('network:'))setState(()=>network=v.substring(8));else setState(()=>loadMode=v.substring(5));},itemBuilder:(context)=>[for(final m in ['Approved hybrid','A — Quiet structure','B — Branded arrival','C — Progressive reveal'])CheckedPopupMenuItem(value:'mode:$m',checked:loadMode==m,child:Text(m)),const PopupMenuDivider(),for(final n in ['Connected','Slow connection','Offline','Request failed'])CheckedPopupMenuItem(value:'network:$n',checked:network==n,child:Text(n)),const PopupMenuDivider(),const PopupMenuItem(value:'cold',child:Text('Replay initial load')),const PopupMenuItem(value:'refresh',child:Text('Refresh existing Home'))])),
       Positioned(top:49,right:8,child:PopupMenuButton<String>(tooltip:'Data scenario',icon:const Icon(Icons.layers_outlined,color:CW.petrol),
         onSelected:setScenario,itemBuilder:(context)=>[for(final s in ['Standard','Long content','Undisclosed salary','Private employer','No personalized matches','Empty marketplace','New worker','Incomplete profile','Offline with cache'])
           CheckedPopupMenuItem(value:s,checked:s==scenario,child:Text(s))])),

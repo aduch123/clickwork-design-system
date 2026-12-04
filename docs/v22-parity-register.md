@@ -35,3 +35,7 @@ Ported the original embedded PNG sample employer portrait byte-for-byte, the ori
 ### Search and Agenda parity
 
 Ported the editable Home searchline, independent search drafts and submit-to-Explore, reference filter ordering, location-aware nearby filter, exact result headings/counts/empty copy, and Clear action. Restored the full sculptural date-first Agenda card in My work, compact Home appointment, and View all activity sheet. Removed the unapproved notification dot. Dock maximum widths follow reference responsive limits. Pending CI and visual verification; remaining localization, loading/scenario coverage, recruitment form/terms fidelity and interaction regression gates remain open.
+
+### Loading simulation pass
+
+Fixed the Agenda syntax regression. Added V22 2100/4400ms connection durations, 3200/180ms branded minimum, .28/.68/.92 section reveal schedule, retained-data refresh, 1500ms success notice, initial offline/error veil and retry/exit, pull threshold 84px, and preview loading mode/network controls. Skeleton blocks currently use relative component geometry rather than measuring each individual text run as the HTML does. Gesture exclusions, exact shimmer/mark animation and visual comparison remain open. Previous employer/Reader CI 47412981318 passed; Agenda CI 47413241324 failed a missing closing parenthesis corrected in this batch.
