@@ -81,6 +81,13 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   late final AnimationController _dismiss=AnimationController(vsync:this,duration:ReferenceMotion.close,value:0);
   String filter = '', location = 'Addis Ababa', scenario = 'Standard', notice = '';
   String? panel;
+  String? reportReason;
+  bool reportRequired=false;
+  final shareController=TextEditingController();
+  final shareFocus=FocusNode();
+  final sampleReports=<({int job,String reason})>[];
+  String workType(int id)=>opportunities[id].type.split(' · ').first;
+  void normalizeSpot(){final ids=deckIds;if(!ids.contains(activeSpot))activeSpot=ids.isEmpty?0:ids.first;}
   int? activeJob;
   String activeActivity = 'interview';
   bool get isReduced => reduced || MediaQuery.of(context).disableAnimations;
@@ -123,7 +130,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
     for(final timer in _loadTimers){timer.cancel();}
-    _dialogScope.dispose();_dialogHeading.dispose();requestedTime.dispose();employerNote.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
+    _dialogScope.dispose();_dialogHeading.dispose();requestedTime.dispose();employerNote.dispose();shareController.dispose();shareFocus.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void cancelLoad(){
     for(final timer in _loadTimers){timer.cancel();}
@@ -188,7 +195,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   void openJob(int id){activeJob=id;openPanel('reader');}
   void actions(int id){activeJob=id;openPanel('actions');}
-  void toggle(int id) => setState(() { if (!saved.add(id)) saved.remove(id); });
+  void toggle(int id) => setState(() { final added=saved.add(id);if(!added)saved.remove(id);notice=added?'Job saved':'Job removed from saved'; });
   void move(int delta) {
     final ids = deckIds;
     if (ids.isEmpty) return;
@@ -240,7 +247,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   void setScenario(String value) {cancelLoad();setState(() {
     scenario = value; offline = value == 'Offline with cache'; saved.clear(); hidden.clear(); read.clear();
-    resolved.clear(); demoted.clear();appointment=const RecruitmentState();history.clear();recruitmentForm='';formError='';network='Connected';activeSpot=['New worker','Long content','Undisclosed salary','Incomplete profile'].contains(value)?3:0;if(value=='Expired opportunity')saved.add(0);
+    resolved.clear(); demoted.clear();sampleReports.clear();reportReason=null;reportRequired=false;appointment=const RecruitmentState();history.clear();recruitmentForm='';formError='';network='Connected';activeSpot=['New worker','Long content','Undisclosed salary','Incomplete profile'].contains(value)?3:0;if(value=='Expired opportunity')saved.add(0);
     latest = false; destination = 0; filter = ''; appliedQuery='';search.clear();homeSearch.clear();location='Addis Ababa'; panel = null; notice = '';
   });if(value=='Offline with cache'||value=='Offline first launch'){setState(()=>network='Offline');if(value=='Offline first launch'){replay();}else{refresh();}}}
   List<int> listings({bool onlySaved = false, bool applyFilter = false}) {
@@ -250,7 +257,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     for (var i = 0; i < opportunities.length; i++) {
       if (i >= 3 && !onlySaved && !applyFilter) continue;
       if(scenario=='Expired opportunity'&&i==0&&!onlySaved)continue;
-      final job = opportunities[i];
+      final job = displayedJob(i);
       if (onlySaved ? !saved.contains(i) : hidden.contains(i)) continue;
       if (applyFilter) {
         final query = appliedQuery.trim().toLowerCase();
@@ -269,8 +276,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     if(applyFilter)return [for(final id in filter=='New this week'?[0,2,1]:filter=='Nearby'?[0,1,4,3]:[3,0,1,2,4]) if(result.contains(id))id];
     if (latest && !onlySaved && !applyFilter) return [for(final id in [1,2,0]) if(result.contains(id)) id];
     if (!onlySaved && !applyFilter) result.sort((a,b) {
-      final x = demoted.contains(opportunities[a].type) ? 1 : 0;
-      final y = demoted.contains(opportunities[b].type) ? 1 : 0;
+      final x = demoted.contains(workType(a)) ? 1 : 0;
+      final y = demoted.contains(workType(b)) ? 1 : 0;
       return x == y ? a.compareTo(b) : x.compareTo(y);
     });
     return result;
@@ -361,7 +368,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         const SizedBox(height:17),
         if(w>=720) LayoutBuilder(builder:(context,c){final gap=ReferenceViewport.featureGap(w),feature=(c.maxWidth-gap)*ReferenceViewport.featureFraction(w);return Row(crossAxisAlignment:CrossAxisAlignment.start,children:[SizedBox(width:feature,child:ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget())),SizedBox(width:gap),Expanded(child:Padding(padding:const EdgeInsets.only(left:5),child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())))]);}) else ...[ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget()),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
         const SizedBox(height:20),
-        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),adaptive:true,limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
+        if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('activity-all'),adaptive:true,limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
         const SizedBox(height:21),
       ])),
       SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>=2?258:textScale>=1.5?205:textScale>1.25?178:amharic?150:126,child:ColoredBox(color:CW.ivory,
@@ -386,14 +393,16 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       ] else if(id==2) ...[
         SectionHeading('Saved opportunities'),
         if(saved.isEmpty) CwText('No saved jobs yet. Use the bookmark on any opportunity.',style:CW.text(13,color:CW.muted)) else grid(listings(onlySaved:true),w),
-        const SizedBox(height:22),Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),fullAppointment:true),
+        const SizedBox(height:22),Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('activity-all'),fullAppointment:true),
       ] else if(id==3) CwText('Messages are not part of this design study. This tab stays selected while you navigate the prototype.',style:CW.text(13,color:CW.muted))
       else ...[
         CwText('Selam',style:CW.text(24,weight:FontWeight.w700)),const SizedBox(height:16),
         ListTile(title:const CwText('Language'),subtitle:CwText(amharic?'አማርኛ':'English',translate:false),onTap:()=>openPanel('language')),
-        ListTile(leading:const Icon(Icons.bookmark_outline),title:const CwText('Saved opportunities'),onTap:()=>navigate(2)),
+        ListTile(title:const CwText('Switch workspace'),onTap:()=>openPanel('workspace')),
+        ListTile(title:const CwText('Job location'),onTap:()=>openPanel('location')),
         ListTile(leading:const Icon(Icons.visibility_outlined),title:const CwText('Job discovery preferences'),subtitle:CwText('${hidden.length} hidden opportunities'),
           onTap:()=>openPanel('preferences')),
+        ListTile(title:const CwText('Preview connection & refresh'),onTap:()=>openPanel('connection')),
         ListTile(leading:const Icon(Icons.replay),title:const CwText('Replay splash animation'),onTap:replay),
         if(scenario=='Incomplete profile') empty('Complete your profile','Add your occupation and preferences to improve matches.',action:()=>openPanel('preferences'),label:'Review preferences'),
       ],
@@ -401,6 +410,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   Widget actionButton(String label,VoidCallback action,{bool primary=false}) => Padding(padding:const EdgeInsets.only(top:8),
     child:primary?FilledButton(onPressed:action,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white),child:CwText(label))
       :OutlinedButton(onPressed:action,child:CwText(label)));
+  Widget sheetButton(String label,VoidCallback action,{String? icon,bool chosen=false})=>Padding(padding:const EdgeInsets.only(top:8),child:ReferencePress(child:OutlinedButton(onPressed:action,style:OutlinedButton.styleFrom(minimumSize:const Size(0,44),backgroundColor:chosen?CW.soft:CW.white,foregroundColor:CW.petrol,side:BorderSide(color:chosen?CW.jade:CW.line),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12)),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10)),child:Row(children:[if(icon!=null)...[ReferenceIcon(icon,size:18,color:CW.jade),const SizedBox(width:8)],Expanded(child:CwText(label,style:CW.text(13,weight:FontWeight.w600,variableWeight:650)))]))));
   Widget recButton(String label,VoidCallback onTap,{bool primary=false})=>Padding(padding:const EdgeInsets.only(top:8),child:ReferencePress(child:OutlinedButton(
     onPressed:onTap,style:OutlinedButton.styleFrom(backgroundColor:primary?CW.petrol:CW.white,foregroundColor:primary?CW.mint:CW.petrol,
       minimumSize:const Size(0,46),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),side:BorderSide(color:primary?CW.petrol:CW.line)),
@@ -528,52 +538,78 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         ];
       case 'actions':
         if(job==null)return [];
-        return [CwText(job.title,style:CW.role(CwTypeRole.section)),
-          actionButton(saved.contains(activeJob)?'Remove saved job':'Save job',()=>toggle(activeJob!)),
-          actionButton('View details',()=>openJob(activeJob!)),
-          actionButton('Share opportunity',() async {await Clipboard.setData(ClipboardData(text:'${job.title} · ${job.employer}'));if(mounted)setState(()=>notice='Sample opportunity copied');}),
-          actionButton('Show fewer jobs like this',()=>setState((){demoted.add(job.type);panel=null;notice='Preference updated';})),
-          actionButton('Hide opportunity',()=>openPanel('hide')),
-          actionButton('Report suspicious vacancy',()=>openPanel('report'))];
+        final id=activeJob!,type=workType(id);
+        return [CwText('Opportunity actions',style:CW.text(13,color:CW.muted)),const SizedBox(height:6),
+          sheetButton(saved.contains(id)?'Remove from saved':'Save opportunity',()=>toggle(id),icon:'bookmark'),
+          sheetButton('Open job details',()=>openJob(id),icon:'arrow'),
+          sheetButton('Share opportunity',(){shareController.text='ClickWork sample opportunity: ${job.title} · ${job.meta} · ${job.pay} ${job.unit}. Fictional vacancy.';openPanel('share');}),
+          sheetButton(demoted.contains(type)?'Restore recommendations like this':'Show fewer jobs like this',()=>setState((){final added=demoted.add(type);if(!added)demoted.remove(type);notice=added?'Preference saved for sample recommendations':'Preference restored';})),
+          sheetButton(hidden.contains(id)?'Restore opportunity':'Hide opportunity',(){if(hidden.contains(id)){setState(()=>hidden.remove(id));}else{openPanel('hide');}}),
+          sheetButton('Report suspicious vacancy',(){reportReason=null;reportRequired=false;openPanel('report');}),
+          const SizedBox(height:12),CwText('Prototype actions only. No real report or preference is sent.',style:CW.text(12,color:CW.muted,height:1.5))];
+      case 'share':
+        return [CwText('Sample text — no live vacancy link is available.',style:CW.text(13,color:CW.muted)),const SizedBox(height:12),
+          TextField(controller:shareController,focusNode:shareFocus,readOnly:true,maxLines:5,decoration:const InputDecoration(labelText:'Share text',border:OutlineInputBorder())),
+          sheetButton('Copy text',()async{try{await Clipboard.setData(ClipboardData(text:shareController.text));if(mounted)setState(()=>notice='Sample text copied');}catch(_){if(!mounted)return;shareFocus.requestFocus();shareController.selection=TextSelection(baseOffset:0,extentOffset:shareController.text.length);setState(()=>notice='Text selected — use Ctrl+C to copy');}}),
+          sheetButton('Back to actions',()=>openPanel('actions'))];
       case 'hide':
-        return [const CwText('Hide this opportunity from your discovery feed? Saved history is retained.'),
-          actionButton('Hide opportunity',()=>setState((){hidden.add(activeJob!);panel=null;notice='Opportunity hidden';}),primary:true)];
+        return [CwText(job?.title??''),const SizedBox(height:12),CwText('It will be removed from discovery and the spotlight. Saved jobs are retained.',style:CW.text(13,color:CW.muted,height:1.5)),
+          sheetButton('Hide opportunity',(){setState((){hidden.add(activeJob!);normalizeSpot();});openPanel('hidden');}),
+          sheetButton('Cancel',()=>openPanel('actions'))];
+      case 'hidden':
+        return [CwText('You can restore it now or through Profile.',style:CW.text(13,color:CW.muted)),
+          sheetButton('Undo hide',(){setState(()=>hidden.remove(activeJob!));openPanel('preferences');setState(()=>notice='Opportunity restored');}),
+          sheetButton('Done',closePanel)];
       case 'report':
-        return [const CwText('This is a simulated report. No report will be sent.'),
-          for(final reason in ['Misleading information','Suspicious payment request','Other concern'])
-            actionButton(reason,()=>setState((){panel='report-confirm';notice=reason;}))];
-      case 'report-confirm':
-        return [CwText('Report reason: $notice'),const CwText('Submit a simulated report?'),
-          actionButton('Submit report',()=>setState((){panel=null;notice='Sample report recorded';}),primary:true)];
+        return [CwText('${job?.title??''} · Simulated report only',style:CW.text(13,color:CW.muted)),const SizedBox(height:15),
+          const CwText('Reason'),const SizedBox(height:6),
+          DropdownButtonFormField<String>(initialValue:reportReason,isExpanded:true,
+            hint:const CwText('Choose a reason'),decoration:InputDecoration(border:const OutlineInputBorder(),errorText:reportRequired?'Choose a reason':null),
+            items:[for(final reason in ['Requests money or sensitive information','Misleading job information','Impersonation or suspicious employer','Other concern'])DropdownMenuItem(value:reason,child:CwText(reason,maxLines:2,overflow:TextOverflow.ellipsis))],
+            onChanged:(value)=>setState((){reportReason=value;reportRequired=false;})),
+          sheetButton('Submit sample report',(){if(reportReason==null){setState(()=>reportRequired=true);return;}sampleReports.add((job:activeJob!,reason:reportReason!));openPanel('report-recorded');}),
+          sheetButton('Cancel',()=>openPanel('actions'))];
+      case 'report-recorded':
+        return [CwText('No real report has been submitted. This demonstrates the reporting flow only.',style:CW.text(13,color:CW.muted,height:1.5)),sheetButton('Done',closePanel)];
       case 'activity':
       case 'journey':
         return recruitmentBody(panel=='journey');
       case 'response-recorded':
         return [CwText('Response recorded',style:CW.text(27,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:12),const CwText('Your sample response has been recorded. The resolved item has left the priority deck.')];
       case 'notifications':
+        return [for(final item in rankedItems.where((e)=>e.kind!='job'))sheetButton('${spotlightFor(item.index).label} · ${spotlightFor(item.index).title}',(){final selected=activeSpot;openSpot(item.index);setState(()=>activeSpot=selected);}),for(final entry in entries.where((e)=>e.id!='interview'))sheetButton('${entry.title} · ${entry.subtitle.split(' · ').first}',()=>openActivity(entry)),if(rankedItems.every((e)=>e.kind=='job')&&entries.isEmpty)const CwText('No new updates.')];
+      case 'activity-all':
         return [CwText('Recruitment updates · ${entries.where((e)=>e.unread).length} unread',style:CW.text(13,color:CW.muted)),const SizedBox(height:12),if(entries.isEmpty)const CwText('No updates.'),for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
       case 'language':
         return [for(final entry in [('English',false),('አማርኛ',true)]) Semantics(selected:amharic==entry.$2,child:OutlinedButton(onPressed:(){setState(()=>amharic=entry.$2);closePanel();},child:CwText(entry.$1,translate:false)))];
       case 'location':
-        return [for(final city in ['Addis Ababa','Adama','Hawassa']) actionButton(city,()=>setState((){location=city;panel=null;}))];
+        return [CwText('Choose a preferred discovery area.',style:CW.text(13,color:CW.muted)),for(final city in ['Addis Ababa','Adama','Hawassa','Anywhere'])sheetButton(city,(){setState(()=>location=city);closePanel();},chosen:location==city)];
       case 'workspace':
-        return [const CwText('Worker workspace is active. Employer workspace will be designed separately.')];
+        return [CwText('One account, multiple workspaces.',style:CW.text(13,color:CW.muted)),
+          sheetButton('Worker · Current',()=>setState(()=>notice='Worker workspace selected'),chosen:true),
+          sheetButton('Hire as an individual',()=>setState(()=>notice='Hiring workspace is outside this design study')),
+          sheetButton('Hire as a company',()=>setState(()=>notice='Company workspace is outside this design study'))];
       case 'filters':
-        return [for(final f in [...OpenDiscovery.types,...OpenDiscovery.filters]) actionButton(f,()=>explore(f))];
+        return [for(final pair in [('', 'All opportunities'),('Regular jobs','Regular employment'),('Daily work','Daily work'),('Projects','Projects'),('Recurring','Recurring work'),...OpenDiscovery.filters.map((s)=>(s,s))])sheetButton(pair.$2,()=>explore(pair.$1))];
+      case 'connection':
+        return [CwText('Test loading and recovery with a simulated connection.',style:CW.text(13,color:CW.muted)),for(final n in [('Connected','Connected'),('Slow connection','Slow'),('Offline','Offline'),('Request failed','Request failed')])sheetButton(n.$2,()=>setState(()=>network=n.$1),chosen:network==n.$1),
+          sheetButton('Replay initial loading',replay),sheetButton('Refresh existing Home',(){navigate(0);refresh();})];
       case 'preferences':
-        return [CwText('${hidden.length} hidden opportunities'),for(final id in hidden.toList())
-          ListTile(title:CwText(opportunities[id].title),trailing:TextButton(onPressed:()=>setState(()=>hidden.remove(id)),child:const CwText('Restore'))),
-          actionButton('Reset work preferences',()=>setState(()=>demoted.clear()))];
+        return [CwText('Local sample preferences. Hidden opportunities are removed from discovery and the spotlight, not from saved jobs.',style:CW.text(13,color:CW.muted,height:1.5)),const SizedBox(height:14),
+          CwText('Hidden opportunities',style:CW.role(CwTypeRole.section)),
+          if(hidden.isEmpty)const CwText('None hidden.') else for(final id in hidden.toList())sheetButton('Restore ${opportunities[id].title}',()=>setState((){hidden.remove(id);notice='Opportunity restored';})),
+          const SizedBox(height:14),CwText('Show fewer',style:CW.role(CwTypeRole.section)),
+          if(demoted.isEmpty)const CwText('No preferences set.') else for(final type in demoted.toList())sheetButton('Restore $type',()=>setState((){demoted.remove(type);notice='Preference restored';}))];
       default:return [];
     }
   }
   String get panelTitle => switch(panel){
-    'reader'=>'Opportunity details','actions'=>'Opportunity actions','activity'=>'Activity details',
-    'response-recorded'=>'Recruitment update','journey'=>'Recruitment journey','location'=>'Select location',
-    'notifications'=>'Your activity','language'=>'Choose language','workspace'=>'Workspace','filters'=>'Discover opportunities',
-    'preferences'=>'Discovery preferences','report'=>'Report opportunity','report-confirm'=>'Confirm report',
+    'reader'=>'Opportunity details','actions'=>activeJob==null?'Opportunity actions':displayedJob(activeJob!).title,'activity'=>'Activity details','share'=>'Share opportunity','hidden'=>'Opportunity hidden',
+    'response-recorded'=>'Recruitment update','journey'=>'Recruitment journey','location'=>'Job location',
+    'notifications'=>'Notifications','activity-all'=>'Your activity','language'=>'Choose language','workspace'=>'Switch workspace','filters'=>'Work type','connection'=>'Prototype connection',
+    'preferences'=>'Discovery preferences','report'=>'Report suspicious vacancy','report-recorded'=>'Sample report recorded',
     
-    'hide'=>'Hide opportunity',_=>'Details'};
+    'hide'=>'Hide this opportunity?',_=>'Details'};
   Widget overlay(double w,double h) {
     final full=['reader','journey'].contains(panel);
     final width=math.min(w,full?740.0:560.0);
@@ -606,7 +642,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       }))))),
       Positioned(left:10,right:10,bottom:ReferenceViewport.dockBottom(device),child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:ReferenceViewport.dockWidth(device)),
         child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced))))))),
-      if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
+      if(notice.isNotEmpty&&!showSplash&&panel==null) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
         child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:CwText(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
       if(refreshTitle.isNotEmpty||pullDistance>=12)Positioned(top:pullDistance>=12?(pullDistance*.22).clamp(2.0,28.0).toDouble():9,left:12,right:12,child:ReferenceLoadBanner(title:pullDistance>=12?(pullDistance>=84?'Release to refresh':'Pull to refresh'):refreshTitle,subtitle:refreshSubtitle,onRetry:loadPhase=='refresh-failed'?refresh:null,onDismiss:loadPhase=='refresh-failed'?cancelLoad:null)),
       if(panel!=null)overlay(device.width,device.height),
