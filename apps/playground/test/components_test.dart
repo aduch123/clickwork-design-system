@@ -61,7 +61,9 @@ void main(){
     await tester.pumpAndSettle();
     expect(find.text('Office Administrator'),findsOneWidget);
     expect(tester.takeException(),isNull,reason:'Compact phone layout');
-    await tester.tap(find.byTooltip('Replay splash animation'));
+    await tester.tap(find.byTooltip('Preview device and orientation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replay splash animation').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds:1500));
     expect(tester.takeException(),isNull,reason:'Compact phone splash midpoint');

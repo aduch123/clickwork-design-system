@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature, FontVariation;
 import 'package:flutter/material.dart';
 import 'generated_colors.dart';
 import 'generated_typography.dart';
@@ -25,7 +24,7 @@ abstract final class CW {
       TextStyle(fontFamily: displayFace ? display : body, fontSize: size,
         fontWeight: weight, color: color, height: height, letterSpacing: tracking,
         fontFamilyFallback: const [ethiopic],
-        fontVariations: [FontVariation('wght', variableWeight ?? (weight.index + 1) * 100.0)],
+        fontVariations: [FontVariation('wght', variableWeight ?? weight.value.toDouble())],
         fontFeatures: numbers ? const [FontFeature.tabularFigures(), FontFeature.liningFigures()] : null);
 
   /// Reference roles for the current port; visual parity is a separate gate.

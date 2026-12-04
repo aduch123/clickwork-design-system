@@ -1,41 +1,415 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:clickwork_ui/clickwork_ui.dart';
 import 'fixtures.dart';
 
 export 'fixtures.dart';
 
-void main()=>runApp(const ClickWorkPoc());
+void main() => runApp(const ClickWorkPoc());
+
 class ClickWorkPoc extends StatelessWidget {
   const ClickWorkPoc({super.key});
-  @override Widget build(BuildContext context)=>MaterialApp(debugShowCheckedModeBanner:false,title:'ClickWork Flutter PoC',theme:CW.theme,home:const Playground());
+  @override
+  Widget build(BuildContext context) => MaterialApp(debugShowCheckedModeBanner: false,
+    title: 'ClickWork Design Playground', theme: CW.theme, home: const Playground());
 }
+
 class Playground extends StatefulWidget {
   const Playground({super.key});
-  @override State<Playground> createState()=>_PlaygroundState();
+  @override
+  State<Playground> createState() => _PlaygroundState();
 }
-class _PlaygroundState extends State<Playground>{
-  final sizes=const [Size(320,568),Size(390,844),Size(430,932),Size(540,960),Size(768,1024),Size(800,1280)];
-  final names=const ['Compact phone','Standard phone','Large phone','Foldable','Tablet','Large tablet'];
-  int selected=1, deck=0, splashGeneration=0;
-  bool landscape=false,showSplash=true,reduced=false;
-  final saved=<String>{};
-  final ScrollController scroll=ScrollController();
-  double dx=0;
-  @override void dispose(){scroll.dispose();super.dispose();}
-  void replay(){if(scroll.hasClients)scroll.jumpTo(0);setState((){showSplash=true;splashGeneration++;});}
-  void move(int delta)=>setState(()=>deck=(deck+delta).clamp(0,spotlight.length-1).toInt());
-  void toggle(String id)=>setState(()=>saved.contains(id)?saved.remove(id):saved.add(id));
-  void detail(String title,String subtitle){showModalBottomSheet<void>(context:context,showDragHandle:true,builder:(context)=>SafeArea(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:CW.text(24,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:12),Text(subtitle),const SizedBox(height:18),const Text('Mock details for the Flutter feasibility experiment.'),const SizedBox(height:12),FilledButton(onPressed:()=>Navigator.pop(context),child:const Text('Close'))]))));}
-  void actions(Opportunity job){showModalBottomSheet<void>(context:context,showDragHandle:true,builder:(context)=>SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[ListTile(title:Text(job.title)),ListTile(leading:const Icon(Icons.bookmark_border),title:Text(saved.contains(job.title)?'Remove saved job':'Save job'),onTap:(){toggle(job.title);Navigator.pop(context);}),ListTile(leading:const Icon(Icons.north_east),title:const Text('View details'),onTap:(){Navigator.pop(context);detail(job.title,job.meta);})])));}
-  Widget jobCard(Opportunity j)=>OrganicFold(job:j,saved:saved.contains(j.title),onSave:()=>toggle(j.title),onOpen:()=>detail(j.title,'${j.meta}\n${j.pay} ${j.unit}'),onHold:()=>actions(j));
-  Widget deckWidget()=>Column(children:[GestureDetector(behavior:HitTestBehavior.translucent,onHorizontalDragStart:(_)=>dx=0,onHorizontalDragUpdate:(d)=>dx+=d.delta.dx,onHorizontalDragEnd:(_){if(dx.abs()>45)move(dx<0?1:-1);},child:Stack(children:[Positioned(left:12,right:12,bottom:0,height:30,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffcbd9ce),borderRadius:BorderRadius.circular(26)))),Positioned(left:6,right:6,bottom:7,height:30,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xff9fc5b0),borderRadius:BorderRadius.circular(26)))),Padding(padding:const EdgeInsets.only(bottom:16),child:AnimatedSwitcher(duration:Duration(milliseconds:reduced?0:220),child:SculpturalSpotlight(key:ValueKey(deck),item:spotlight[deck],onOpen:()=>detail(spotlight[deck].title,spotlight[deck].action))))])),const SizedBox(height:8),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton.outlined(tooltip:'Previous spotlight',onPressed:deck==0?null:()=>move(-1),icon:const Icon(Icons.chevron_left)),Row(children:[for(int i=0;i<spotlight.length;i++)AnimatedContainer(duration:Duration(milliseconds:reduced?0:180),width:i==deck?19:6,height:6,margin:const EdgeInsets.symmetric(horizontal:3),decoration:BoxDecoration(color:i==deck?CW.jade:CW.line,borderRadius:BorderRadius.circular(10))),const SizedBox(width:8),Text('${deck+1} of ${spotlight.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600))]),IconButton.outlined(tooltip:'Next spotlight',onPressed:deck==spotlight.length-1?null:()=>move(1),icon:const Icon(Icons.chevron_right))])]);
-  Widget content(double w){final tablet=w>=720;return ColoredBox(color:CW.ivory,child:SingleChildScrollView(controller:scroll,padding:const EdgeInsets.fromLTRB(17,16,17,30),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-    SizedBox(height:48,child:Row(children:[Opacity(opacity:showSplash?0:1,child:Image.asset('assets/clickwork-symbol.png',package:'clickwork_ui',width:28,height:28)),const SizedBox(width:7),Expanded(child:Opacity(opacity:showSplash?0:1,child:Text('ClickWork',maxLines:1,overflow:TextOverflow.ellipsis,style:CW.text(23,displayFace:true,weight:FontWeight.w700,color:CW.petrol,tracking:-1)))),const SizedBox(width:8),IconButton.outlined(tooltip:'Replay splash animation',onPressed:replay,icon:const Icon(Icons.replay,color:CW.jade))])),const SizedBox(height:14),Text('Good afternoon, Selam',style:CW.text(14,color:CW.muted)),const SizedBox(height:8),Text('Find your next job.',style:CW.role(CwTypeRole.hero,viewportWidth:w,color:CW.petrol)),const SizedBox(height:14),Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:CW.white,border:Border.all(color:CW.line),borderRadius:BorderRadius.circular(15)),child:Row(children:[const Icon(Icons.search,color:CW.jade,size:20),const SizedBox(width:12),Expanded(child:Text('Job title or occupation',style:CW.text(14,color:CW.muted))),const Icon(Icons.tune,color:CW.jade)])),const SizedBox(height:16),
-    if(tablet)Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:deckWidget()),const SizedBox(width:22),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Recommended for you',style:CW.role(CwTypeRole.section,viewportWidth:w)),const SizedBox(height:12),jobCard(opportunities[0])]))])else deckWidget(),
-    const SizedBox(height:24),Text('Recommended for you',style:CW.role(CwTypeRole.section,viewportWidth:w)),const SizedBox(height:9),Text('Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),const SizedBox(height:14),
-    LayoutBuilder(builder:(context,c){final cols=w>=1050?3:w>=720?2:1;final cardWidth=(c.maxWidth-(cols-1)*12)/cols;return Wrap(spacing:12,runSpacing:12,children:[for(final j in opportunities)SizedBox(width:cardWidth,child:jobCard(j))]);}),
-    const SizedBox(height:20),Text('Component feasibility preview • mock data',style:CW.text(11,color:CW.muted)),
-  ])));}
-  @override Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){final raw=sizes[selected];final device=landscape?Size(raw.height,raw.width):raw;final scale=math.min(1.0,math.min((c.maxWidth-24)/device.width,(c.maxHeight-64)/device.height)).clamp(.01,1.0).toDouble();return Stack(children:[Center(child:Padding(padding:const EdgeInsets.only(top:50),child:Container(width:device.width*scale,height:device.height*scale,decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),boxShadow:const [BoxShadow(color:Color(0x22052f31),blurRadius:24)]),child:ClipRRect(borderRadius:BorderRadius.circular(18),child:FittedBox(fit:BoxFit.contain,child:SizedBox(width:device.width,height:device.height,child:MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.noScaling),child:Stack(fit:StackFit.expand,children:[IgnorePointer(ignoring:showSplash,child:content(device.width)),if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:reduced||MediaQuery.of(context).disableAnimations,onComplete:(){if(mounted)setState(()=>showSplash=false);})])))))))),Positioned(top:4,right:8,child:PopupMenuButton<String>(tooltip:'Preview device and orientation',icon:const Icon(Icons.phone_android,color:CW.petrol),onSelected:(v){if(v=='rotate')setState(()=>landscape=!landscape);else if(v=='reduced')setState(()=>reduced=!reduced);else if(v=='replay')replay();else setState(()=>selected=int.parse(v));},itemBuilder:(context)=>[for(int i=0;i<sizes.length;i++)CheckedPopupMenuItem(value:'$i',checked:i==selected,child:Text('${names[i]} · ${sizes[i].width.toInt()} × ${sizes[i].height.toInt()}')),const PopupMenuDivider(),CheckedPopupMenuItem(value:'rotate',checked:landscape,child:const Text('Landscape')),CheckedPopupMenuItem(value:'reduced',checked:reduced,child:const Text('Reduce motion')),const PopupMenuItem(value:'replay',child:Text('Replay splash'))])),Positioned(left:12,top:16,child:Text('${device.width.toInt()} × ${device.height.toInt()} · ${(scale*100).round()}%',style:CW.text(12,color:CW.jade))) ]);}))); 
+
+class _PlaygroundState extends State<Playground> {
+  final sizes = const [Size(320,568), Size(390,844), Size(430,932), Size(540,960), Size(768,1024), Size(800,1280)];
+  final names = const ['Compact phone','Standard phone','Large phone','Foldable','Tablet','Large tablet'];
+  final scrolls = List.generate(5, (_) => ScrollController());
+  final search = TextEditingController();
+  final saved = <int>{}, hidden = <int>{}, read = <String>{}, demoted = <String>{}, resolved = <int>{};
+  int selected = 1, destination = 0, splashGeneration = 0, activeSpot = 0;
+  bool landscape = false, showSplash = true, reduced = false, currentWindow = false;
+  bool latest = false, confirmed = false, reschedule = false, refreshing = false, offline = false;
+  double textScale = 1, dx = 0;
+  String filter = '', location = 'Addis Ababa', scenario = 'Standard', notice = '';
+  String? panel;
+  int? activeJob;
+  String activeActivity = 'interview';
+  bool get isReduced => reduced || MediaQuery.of(context).disableAnimations;
+  Duration motion(int milliseconds) => Duration(milliseconds: isReduced ? 0 : milliseconds);
+  List<int> get deckIds {
+    if (scenario == 'Empty marketplace') return [];
+    return [for (var i = 0; i < spotlight.length; i++)
+      if (!resolved.contains(i) && !(i == 4 && hidden.contains(0)) && !(i == 5 && hidden.contains(2))
+        && !(scenario == 'New worker' && i < 3)) i];
+  }
+  List<AgendaEntry> get entries {
+    if (scenario == 'New worker') return [];
+    return [
+      AgendaEntry(id:'interview',title:reschedule?'Reschedule requested':confirmed?'Attendance confirmed':'Interview scheduled',
+        subtitle:'Customer Support · Wed 16 Dec, 10:00 am',icon:Icons.calendar_today_outlined,unread:!read.contains('interview')),
+      AgendaEntry(id:'review',title:'Application under review',subtitle:'Marketing Assistant · 2 hours ago',icon:Icons.schedule,unread:!read.contains('review')),
+      AgendaEntry(id:'submitted',title:'Application submitted',subtitle:'Office Administrator · Dec 2',icon:Icons.check,unread:!read.contains('submitted')),
+      if (resolved.contains(0)) const AgendaEntry(id:'offer',title:'Offer response recorded',subtitle:'Office Administrator',icon:Icons.check_circle_outline,unread:false),
+      if (resolved.contains(1)) const AgendaEntry(id:'invite',title:'Invitation response recorded',subtitle:'Customer Support',icon:Icons.check_circle_outline,unread:false),
+    ];
+  }
+  @override
+  void dispose() {
+    for (final controller in scrolls) { controller.dispose(); }
+    search.dispose(); super.dispose();
+  }
+  void replay() {
+    if (scrolls[0].hasClients) scrolls[0].jumpTo(0);
+    setState(() { destination = 0; panel = null; showSplash = true; splashGeneration++; });
+  }
+  void navigate(int index) {
+    if (index == destination && scrolls[index].hasClients) {
+      scrolls[index].animateTo(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+    }
+    setState(() { destination = index; panel = null; });
+  }
+  void explore([String value = '']) {
+    setState(() { filter = value; destination = 1; panel = null; });
+  }
+  void openPanel(String value) => setState(() { panel = value; notice = ''; });
+  void closePanel() => setState(() { panel = null; notice = ''; });
+  void openJob(int id) => setState(() { activeJob = id; panel = 'reader'; notice = ''; });
+  void actions(int id) => setState(() { activeJob = id; panel = 'actions'; notice = ''; });
+  void toggle(int id) => setState(() { if (!saved.add(id)) saved.remove(id); });
+  void move(int delta) {
+    final ids = deckIds;
+    if (ids.isEmpty) return;
+    final index = math.max(0, ids.indexOf(activeSpot));
+    setState(() { activeSpot = ids[(index + delta).clamp(0, ids.length - 1).toInt()]; });
+  }
+  void openSpot(int id) {
+    if (id == 4) { openJob(0); return; }
+    if (id == 5) { openJob(2); return; }
+    setState(() { activeSpot = id; panel = id == 2 ? 'activity' : 'recruitment'; activeActivity = 'interview'; });
+  }
+  void openActivity(AgendaEntry item) {
+    setState(() { read.add(item.id); activeActivity = item.id; panel = 'activity'; });
+  }
+  void resolveSpot(String response) => setState(() {
+    resolved.add(activeSpot); final ids = deckIds; activeSpot = ids.isEmpty ? 0 : ids.first;
+    panel = null; notice = response;
+  });
+  Future<void> refresh() async {
+    if (refreshing) return;
+    setState(() { refreshing = true; notice = ''; });
+    await Future<void>.delayed(Duration(milliseconds: offline ? 700 : 400));
+    if (!mounted) return;
+    setState(() { refreshing = false; notice = offline ? 'Offline · showing cached opportunities' : 'Your opportunities are up to date'; });
+  }
+  void setScenario(String value) => setState(() {
+    scenario = value; offline = value == 'Offline with cache'; saved.clear(); hidden.clear(); read.clear();
+    resolved.clear(); demoted.clear(); confirmed = false; reschedule = false; activeSpot = value == 'New worker' ? 3 : 0;
+    latest = false; destination = 0; filter = ''; search.clear(); panel = null; notice = '';
+  });
+  List<int> listings({bool onlySaved = false, bool applyFilter = false}) {
+    if (scenario == 'Empty marketplace' && !onlySaved) return [];
+    if (scenario == 'No personalized matches' && !latest && !applyFilter && !onlySaved) return [];
+    final result = <int>[];
+    for (var i = 0; i < opportunities.length; i++) {
+      final job = opportunities[i];
+      if (onlySaved ? !saved.contains(i) : hidden.contains(i)) continue;
+      if (applyFilter) {
+        final query = search.text.trim().toLowerCase();
+        if (query.isNotEmpty && !('${job.title} ${job.employer} ${job.type}'.toLowerCase().contains(query))) continue;
+        if (filter == 'Daily work' && !job.type.startsWith('Daily')) continue;
+        if (filter == 'Regular jobs' && !job.type.startsWith('Regular')) continue;
+        if (filter == 'Projects' && !job.type.startsWith('Project')) continue;
+        if (filter == 'Recurring' && !job.type.startsWith('Recurring')) continue;
+        if (filter == 'Remote' && !job.meta.contains('Remote')) continue;
+        if (filter == 'Nearby' && !job.meta.contains('Addis Ababa')) continue;
+        if (filter == 'Work today') continue;
+      }
+      result.add(i);
+    }
+    if (latest && !onlySaved) return result.reversed.toList();
+    if (!onlySaved && !applyFilter) result.sort((a,b) {
+      final x = demoted.contains(opportunities[a].type) ? 1 : 0;
+      final y = demoted.contains(opportunities[b].type) ? 1 : 0;
+      return x == y ? a.compareTo(b) : x.compareTo(y);
+    });
+    return result;
+  }
+  Opportunity displayedJob(int id) {
+    final j = opportunities[id];
+    if (scenario == 'Long content' && id == 0) return Opportunity('Senior Graphic Designer and Visual Communication Specialist for Community Development', j.employer,j.type,j.meta,j.pay,j.unit,j.schedule,j.reason,company:j.company);
+    if (scenario == 'Undisclosed salary') return Opportunity(j.title,j.employer,j.type,j.meta,'Pay not disclosed','',j.schedule,j.reason,company:j.company);
+    if (scenario == 'Private employer') return Opportunity(j.title,'Private employer',j.type,j.meta,j.pay,j.unit,j.schedule,j.reason);
+    return j;
+  }
+  Widget jobCard(int id) => OrganicFold(job: displayedJob(id), saved: saved.contains(id),
+    onSave: () => toggle(id), onOpen: () => openJob(id), onHold: () => actions(id));
+
+  Widget deckWidget() {
+    final ids = deckIds;
+    if (ids.isEmpty) return empty('Nothing urgent right now', 'New opportunities and recruitment updates will appear here.');
+    final index = math.max(0, ids.indexOf(activeSpot));
+    final id = ids[index];
+    return Column(children: [
+      GestureDetector(behavior: HitTestBehavior.translucent,
+        onHorizontalDragStart: (_) => dx = 0, onHorizontalDragUpdate: (d) => dx += d.delta.dx,
+        onHorizontalDragEnd: (_) { if (dx.abs() > 45) move(dx < 0 ? 1 : -1); },
+        child: Stack(children: [
+          if (ids.length > 2) Positioned(left:12,right:12,bottom:0,height:30,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffcbd9ce),borderRadius:BorderRadius.circular(26)))),
+          if (ids.length > 1) Positioned(left:6,right:6,bottom:7,height:30,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xff9fc5b0),borderRadius:BorderRadius.circular(26)))),
+          Padding(padding:EdgeInsets.only(bottom:ids.length > 1 ? 16 : 0),child:AnimatedSwitcher(duration:motion(220),
+            child:SculpturalSpotlight(key:ValueKey(id),item:spotlight[id],onOpen:()=>openSpot(id)))),
+        ])),
+      const SizedBox(height:8),
+      Row(children: [
+        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),icon:const Icon(Icons.chevron_left)),
+        Expanded(child: Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+          Flexible(child: Wrap(spacing:4,runSpacing:4,alignment:WrapAlignment.center,children:[
+            for(var i=0;i<ids.length;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
+              decoration:BoxDecoration(color:i==index?CW.jade:CW.line,borderRadius:BorderRadius.circular(10))),
+          ])),
+          const SizedBox(width:8),Text('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
+        ])),
+        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),icon:const Icon(Icons.chevron_right)),
+      ]),
+    ]);
+  }
+  Widget empty(String title, String body, {VoidCallback? action, String label = 'Explore'}) => Container(
+    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color:CW.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:CW.line)),
+    child: Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(title,style:CW.text(18,weight:FontWeight.w700,displayFace:true)),const SizedBox(height:8),
+      Text(body,style:CW.text(13,color:CW.muted)),
+      if(action!=null) ...[const SizedBox(height:12),OutlinedButton(onPressed:action,child:Text(label))],
+    ]));
+  Widget feedControls() => Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    SectionHeading('Recommended for you',action:'See all',onAction:()=>explore()),
+    Text('Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),
+    const SizedBox(height:12),
+    Row(children:[
+      for(final value in ['For you','Latest']) ...[
+        ChoiceChip(label:Text(value),selected:latest==(value=='Latest'),onSelected:(_)=>setState(()=>latest=value=='Latest'),
+          selectedColor:CW.petrol,backgroundColor:CW.ivory,showCheckmark:false,
+          labelStyle:CW.text(12,color:latest==(value=='Latest')?CW.white:CW.ink,weight:FontWeight.w600),
+          side:const BorderSide(color:CW.line),shape:const StadiumBorder()),
+        const SizedBox(width:7),
+      ],
+    ]),
+    const SizedBox(height:8),
+  ]);
+  Widget grid(List<int> ids,double w) {
+    if(ids.isEmpty) return empty('No opportunities to show', 'Try changing your filters or check the latest opportunities.',action:()=>setState((){latest=true;filter='';search.clear();}),label:'Clear filters');
+    return LayoutBuilder(builder:(context,c){
+      final cols=w>=1050?3:w>=720?2:1;
+      final cardWidth=(c.maxWidth-(cols-1)*12)/cols;
+      return Wrap(spacing:12,runSpacing:12,children:[for(final id in ids) SizedBox(width:cardWidth,child:jobCard(id))]);
+    });
+  }
+  EdgeInsets contentPadding(double w) => EdgeInsets.fromLTRB(w<360?14:17,16,w<360?14:17,105);
+  Widget home(double w) => RefreshIndicator(onRefresh:refresh,color:CW.jade,child:CustomScrollView(
+    controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
+      SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
+        HomeHeader(hideBrand:showSplash,location:location,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
+          onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay),
+        if(offline) Padding(padding:const EdgeInsets.only(top:8),child:Text('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
+        const SizedBox(height:17),
+        if(w>=720) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Expanded(child:deckWidget()),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
+        ]) else ...[deckWidget(),const SizedBox(height:14),OpenDiscovery(onSelect:explore,onExplore:()=>explore())],
+        const SizedBox(height:20),
+        Agenda(entries:entries,onOpen:openActivity,onAll:()=>navigate(2)),
+        const SizedBox(height:21),
+      ])),
+      SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:126,child:ColoredBox(color:CW.ivory,
+        child:Padding(padding:EdgeInsets.symmetric(horizontal:w<360?14:17),child:feedControls())))),
+      SliverPadding(padding:contentPadding(w).copyWith(top:6),sliver:SliverToBoxAdapter(child:grid(listings(),w))),
+    ]));
+  Widget page(double w,int id) => SingleChildScrollView(controller:scrolls[id],padding:contentPadding(w),child:
+    Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Text(FloatingPill.labels[id],style:CW.text(30,displayFace:true,weight:FontWeight.w700,color:CW.petrol)),
+      const SizedBox(height:20),
+      if(id==1) ...[
+        TextField(controller:search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Job title or occupation',
+          prefixIcon:const Icon(Icons.search),suffixIcon:IconButton(tooltip:'Clear search',onPressed:()=>setState(()=>search.clear()),icon:const Icon(Icons.close)),
+          filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(16)))),
+        const SizedBox(height:12),
+        Wrap(spacing:6,runSpacing:6,children:[for(final f in ['',...OpenDiscovery.types,...OpenDiscovery.filters])
+          ChoiceChip(label:Text(f.isEmpty?'All jobs':f),selected:filter==f,onSelected:(_)=>setState(()=>filter=f))]),
+        const SizedBox(height:15),Text('${listings(applyFilter:true).length} opportunities',style:CW.text(13,color:CW.muted)),const SizedBox(height:10),
+        grid(listings(applyFilter:true),w),
+      ] else if(id==2) ...[
+        SectionHeading('Your activity'),
+        for(final entry in entries) ...[AgendaRow(entry:entry,onTap:()=>openActivity(entry)),const Divider(height:1,color:CW.line)],
+        const SizedBox(height:22),SectionHeading('Saved jobs'),grid(listings(onlySaved:true),w),
+      ] else if(id==3) empty('Messages','Your conversations will appear here. This destination is a supporting preview.')
+      else ...[
+        Text('Selam',style:CW.text(24,weight:FontWeight.w700)),const SizedBox(height:16),
+        ListTile(leading:const Icon(Icons.bookmark_outline),title:const Text('Saved opportunities'),onTap:()=>navigate(2)),
+        ListTile(leading:const Icon(Icons.visibility_outlined),title:const Text('Job discovery preferences'),subtitle:Text('${hidden.length} hidden opportunities'),
+          onTap:()=>openPanel('preferences')),
+        ListTile(leading:const Icon(Icons.replay),title:const Text('Replay splash animation'),onTap:replay),
+        if(scenario=='Incomplete profile') empty('Complete your profile','Add your occupation and preferences to improve matches.',action:()=>openPanel('preferences'),label:'Review preferences'),
+      ],
+    ]));
+  Widget actionButton(String label,VoidCallback action,{bool primary=false}) => Padding(padding:const EdgeInsets.only(top:8),
+    child:primary?FilledButton(onPressed:action,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white),child:Text(label))
+      :OutlinedButton(onPressed:action,child:Text(label)));
+  List<Widget> panelBody() {
+    final job=activeJob==null?null:displayedJob(activeJob!);
+    switch(panel) {
+      case 'reader':
+        if(job==null)return [];
+        return [Text(job.employer,style:CW.text(14,color:CW.jade)),const SizedBox(height:12),
+          Text(job.title,style:CW.text(29,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:10),
+          Text(job.meta,style:CW.text(14,color:CW.muted)),const SizedBox(height:18),
+          Text('${job.pay} ${job.unit}',style:CW.role(CwTypeRole.pay)),Text(job.schedule),const SizedBox(height:22),
+          Text('Opportunity overview',style:CW.role(CwTypeRole.section)),const SizedBox(height:10),
+          Text('Explore the role, schedule and employer information before deciding whether to apply.',style:CW.text(14)),
+          actionButton(saved.contains(activeJob)?'Remove saved job':'Save job',()=>toggle(activeJob!)),
+          actionButton('More opportunity actions',()=>openPanel('actions')),
+          actionButton('Apply',()=>openPanel('apply'),primary:true)];
+      case 'actions':
+        if(job==null)return [];
+        return [Text(job.title,style:CW.role(CwTypeRole.section)),
+          actionButton(saved.contains(activeJob)?'Remove saved job':'Save job',()=>toggle(activeJob!)),
+          actionButton('View details',()=>openJob(activeJob!)),
+          actionButton('Share opportunity',() async {await Clipboard.setData(ClipboardData(text:'${job.title} · ${job.employer}'));if(mounted)setState(()=>notice='Sample opportunity copied');}),
+          actionButton('Show fewer jobs like this',()=>setState((){demoted.add(job.type);panel=null;notice='Preference updated';})),
+          actionButton('Hide opportunity',()=>openPanel('hide')),
+          actionButton('Report suspicious vacancy',()=>openPanel('report'))];
+      case 'hide':
+        return [const Text('Hide this opportunity from your discovery feed? Saved history is retained.'),
+          actionButton('Hide opportunity',()=>setState((){hidden.add(activeJob!);panel=null;notice='Opportunity hidden';}),primary:true)];
+      case 'report':
+        return [const Text('This is a simulated report. No report will be sent.'),
+          for(final reason in ['Misleading information','Suspicious payment request','Other concern'])
+            actionButton(reason,()=>setState((){panel='report-confirm';notice=reason;}))];
+      case 'report-confirm':
+        return [Text('Report reason: $notice'),const Text('Submit a simulated report?'),
+          actionButton('Submit report',()=>setState((){panel=null;notice='Sample report recorded';}),primary:true)];
+      case 'apply':
+        return [const Text('Application preview only. No application will be submitted.'),
+          actionButton('Return to details',()=>openPanel('reader'),primary:true)];
+      case 'activity':
+        if(activeActivity!='interview')return [Text(entries.firstWhere((e)=>e.id==activeActivity,orElse:()=>entries.first).title,style:CW.role(CwTypeRole.section)),
+          actionButton('View recruitment progress',()=>openPanel('journey'),primary:true)];
+        return [Text('Customer Support',style:CW.role(CwTypeRole.section)),const SizedBox(height:8),
+          const Text('Wednesday, 16 December · 10:00 am'),const SizedBox(height:16),
+          Text(reschedule?'Reschedule request pending. Original appointment remains confirmed.':confirmed?'Attendance confirmed':'Confirm your availability.'),
+          if(!reschedule) actionButton(confirmed?'Attendance confirmed':'Confirm attendance',()=>setState(()=>confirmed=true),primary:true),
+          actionButton(reschedule?'Withdraw reschedule request':'Request another time',()=>openPanel(reschedule?'withdraw':'reschedule')),
+          actionButton('View recruitment progress',()=>openPanel('journey'))];
+      case 'reschedule':
+        return [const Text('Request a new interview time? Your original appointment remains unchanged until confirmed.'),
+          actionButton('Send request',()=>setState((){reschedule=true;panel='activity';}),primary:true)];
+      case 'withdraw':
+        return [const Text('Withdraw your request and keep the original appointment?'),
+          actionButton('Withdraw request',()=>setState((){reschedule=false;panel='activity';}),primary:true)];
+      case 'journey':
+        return [Text('Recruitment journey',style:CW.role(CwTypeRole.section)),const SizedBox(height:18),
+          for(final step in ['Application submitted','Application under review','Interview scheduled',confirmed?'Attendance confirmed':'Attendance pending'])
+            ListTile(leading:const Icon(Icons.check_circle_outline,color:CW.jade),title:Text(step))];
+      case 'recruitment':
+        final item=spotlight[activeSpot];
+        return [Text(item.label.toUpperCase(),style:CW.text(12,color:CW.jade,weight:FontWeight.w700)),const SizedBox(height:10),
+          Text(item.title,style:CW.text(29,displayFace:true,weight:FontWeight.w700)),Text(item.meta),const SizedBox(height:18),
+          Text('${item.pay} ${item.unit}',style:CW.role(CwTypeRole.pay)),Text(item.action),
+          if(activeSpot<2) ...[actionButton(activeSpot==0?'Accept offer':'Accept invitation',()=>openPanel('accept'),primary:true),
+            actionButton('Decline',()=>openPanel('decline'))] else actionButton('Browse related roles',()=>explore(),primary:true)];
+      case 'accept':
+      case 'decline':
+        final accept=panel=='accept';
+        return [Text(accept?'Confirm acceptance of this sample opportunity?':'Decline this sample opportunity?'),
+          actionButton(accept?'Confirm acceptance':'Confirm decline',()=>resolveSpot(accept?'Response accepted':'Response declined'),primary:true)];
+      case 'notifications':
+        return [for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
+      case 'location':
+        return [for(final city in ['Addis Ababa','Adama','Hawassa']) actionButton(city,()=>setState((){location=city;panel=null;}))];
+      case 'workspace':
+        return [const Text('Worker workspace is active. Employer workspace will be designed separately.')];
+      case 'filters':
+        return [for(final f in [...OpenDiscovery.types,...OpenDiscovery.filters]) actionButton(f,()=>explore(f))];
+      case 'preferences':
+        return [Text('${hidden.length} hidden opportunities'),for(final id in hidden.toList())
+          ListTile(title:Text(opportunities[id].title),trailing:TextButton(onPressed:()=>setState(()=>hidden.remove(id)),child:const Text('Restore'))),
+          actionButton('Reset work preferences',()=>setState(()=>demoted.clear()))];
+      default:return [];
+    }
+  }
+  String get panelTitle => switch(panel){
+    'reader'=>'Opportunity details','actions'=>'Opportunity actions','activity'=>'Activity details',
+    'recruitment'=>'Opportunity response','journey'=>'Recruitment journey','location'=>'Select location',
+    'notifications'=>'Notifications','workspace'=>'Workspace','filters'=>'Discover opportunities',
+    'preferences'=>'Discovery preferences','report'=>'Report opportunity','report-confirm'=>'Confirm report',
+    'reschedule'=>'Request another time','withdraw'=>'Withdraw request','accept'=>'Confirm response','decline'=>'Confirm response',
+    'hide'=>'Hide opportunity','apply'=>'Application preview',_=>'Details'};
+  Widget overlay(double w,double h) {
+    final full=['reader','journey','recruitment'].contains(panel);
+    final width=math.min(w,full?740.0:560.0);
+    return Stack(children:[
+      Positioned.fill(child:ModalBarrier(dismissible:true,onDismiss:closePanel,color:full?CW.ivory:const Color(0x66052f31),semanticsLabel:'Close details')),
+      Align(alignment:full?Alignment.topCenter:Alignment.bottomCenter,child:TweenAnimationBuilder<double>(
+        key:ValueKey(panel),tween:Tween(begin:isReduced?1:0,end:1),duration:motion(240),curve:Curves.easeOutCubic,
+        builder:(context,t,child)=>Transform.translate(offset:Offset(full?(1-t)*28:0,full?0:(1-t)*45),child:Opacity(opacity:t,child:child)),
+        child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.vertical(top:Radius.circular(28)),
+          child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:full?h:h*.84),
+            child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
+              if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragEnd:(d){if((d.primaryVelocity??0)>100)closePanel();},
+                child:Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Container(width:36,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
+              Padding(padding:const EdgeInsets.fromLTRB(20,6,10,6),child:Row(children:[
+                Expanded(child:Semantics(header:true,child:Text(panelTitle,style:CW.role(CwTypeRole.section)))),
+                IconButton(tooltip:'Close details',onPressed:closePanel,icon:Icon(full?Icons.arrow_back:Icons.close)),
+              ])),
+              Flexible(child:SingleChildScrollView(padding:const EdgeInsets.fromLTRB(20,12,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:panelBody()))),
+            ])))))),
+    ]);
+  }
+  Widget deviceContent(Size device) => MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale)),
+    child:Material(color:CW.ivory,child:Stack(fit:StackFit.expand,children:[
+      IgnorePointer(ignoring:showSplash||panel!=null,child:IndexedStack(index:destination,children:[
+        home(device.width),for(var i=1;i<5;i++)page(device.width,i),
+      ])),
+      Positioned(left:10,right:10,bottom:12,child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:760),
+        child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced)))),
+      if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
+        child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:Text(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
+      if(panel!=null)overlay(device.width,device.height),
+      if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,onComplete:(){if(mounted)setState(()=>showSplash=false);}),
+    ])));
+  @override
+  Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
+    final raw=sizes[selected];
+    final device=currentWindow?Size(math.max(1.0,c.maxWidth-24),math.max(1.0,c.maxHeight-64)):(landscape?Size(raw.height,raw.width):raw);
+    final scale=math.min(1.0,math.min((c.maxWidth-24)/device.width,(c.maxHeight-64)/device.height)).clamp(.01,1.0).toDouble();
+    return Stack(children:[
+      Center(child:Padding(padding:const EdgeInsets.only(top:50),child:Container(width:device.width*scale,height:device.height*scale,
+        decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),boxShadow:const [BoxShadow(color:Color(0x22052f31),blurRadius:24)]),
+        child:ClipRRect(borderRadius:BorderRadius.circular(18),child:FittedBox(fit:BoxFit.contain,child:SizedBox(width:device.width,height:device.height,child:deviceContent(device))))))),
+      Positioned(top:4,right:8,child:PopupMenuButton<String>(tooltip:'Preview device and orientation',icon:const Icon(Icons.phone_android,color:CW.petrol),
+        onSelected:(v){if(v=='rotate')setState(()=>landscape=!landscape);else if(v=='reduced')setState(()=>reduced=!reduced);else if(v=='replay')replay();
+          else if(v=='window')setState(()=>currentWindow=true);else if(v.startsWith('text:'))setState(()=>textScale=double.parse(v.substring(5)));
+          else setState((){selected=int.parse(v);currentWindow=false;});},
+        itemBuilder:(context)=>[
+          for(var i=0;i<sizes.length;i++)CheckedPopupMenuItem(value:'$i',checked:i==selected&&!currentWindow,child:Text('${names[i]} · ${sizes[i].width.toInt()} × ${sizes[i].height.toInt()}')),
+          CheckedPopupMenuItem(value:'window',checked:currentWindow,child:const Text('Current window')),const PopupMenuDivider(),
+          CheckedPopupMenuItem(value:'rotate',checked:landscape,child:const Text('Landscape')),
+          CheckedPopupMenuItem(value:'reduced',checked:reduced,child:const Text('Reduce motion')),
+          for(final s in [1.0,1.25,1.5,2.0])CheckedPopupMenuItem(value:'text:$s',checked:s==textScale,child:Text('Text size ${(s*100).round()}%')),
+          const PopupMenuItem(value:'replay',child:Text('Replay splash animation')),
+        ])),
+      Positioned(top:49,right:8,child:PopupMenuButton<String>(tooltip:'Data scenario',icon:const Icon(Icons.layers_outlined,color:CW.petrol),
+        onSelected:setScenario,itemBuilder:(context)=>[for(final s in ['Standard','Long content','Undisclosed salary','Private employer','No personalized matches','Empty marketplace','New worker','Incomplete profile','Offline with cache'])
+          CheckedPopupMenuItem(value:s,checked:s==scenario,child:Text(s))])),
+      Positioned(left:12,top:16,child:Text('${device.width.toInt()} × ${device.height.toInt()} · ${(scale*100).round()}%',style:CW.text(12,color:CW.jade))),
+    ]);
+  })));
+}
+
+class _FeedHeader extends SliverPersistentHeaderDelegate {
+  const _FeedHeader({required this.height,required this.child});
+  final double height;
+  final Widget child;
+  @override double get minExtent=>height;
+  @override double get maxExtent=>height;
+  @override Widget build(BuildContext context,double shrinkOffset,bool overlapsContent)=>child;
+  @override bool shouldRebuild(covariant _FeedHeader oldDelegate)=>true;
 }
