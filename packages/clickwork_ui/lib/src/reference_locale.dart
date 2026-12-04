@@ -1855,19 +1855,18 @@ String referenceTranslate(String raw,{required bool amharic}){
     if(v.contains(separator))return wrap(v.split(separator).map((x)=>referenceTranslate(x,amharic:true)).join(separator));
   }
   if(v.startsWith('Search: '))return wrap('ፍለጋ፦ '+v.substring(8));
-  RegExpMatch? m;
-  if((m=RegExp(r'^(\d+) of (\d+)$').firstMatch(v))!=null)return wrap('${m[2]} ውስጥ ${m[1]}');
-  if((m=RegExp(r'^(\d+) sample opportunit(?:y|ies)$').firstMatch(v))!=null)return wrap('${m[1]} የሙከራ የሥራ ዕድሎች');
-  if((m=RegExp(r'^(\d+) unread$').firstMatch(v))!=null)return wrap('${m[1]} ያልተነበቡ');
-  if((m=RegExp(r'^(\d+) updates$').firstMatch(v))!=null)return wrap('${m[1]} አዲስ መረጃዎች');
-  if((m=RegExp(r'^(\d+) hours? ago$').firstMatch(v))!=null)return wrap('ከ${m[1]} ሰዓት በፊት');
-  if((m=RegExp(r'^(\d+) days?(?: (\d+)h)?( remaining)?$').firstMatch(v))!=null)return wrap('${m[1]} ቀን${m[2]!=null?' ${m[2]} ሰዓት':''}${m[3]!=null?' ቀርቷል':''}');
-  if((m=RegExp(r'^(\d+) hours?( remaining)?$').firstMatch(v))!=null)return wrap('${m[1]} ሰዓት${m[2]!=null?' ቀርቷል':''}');
-  if((m=RegExp(r'^(Save|Remove saved|View|Restore) (.+)$').firstMatch(v))!=null){
+  if(RegExp(r'^(\d+) of (\d+)$').firstMatch(v) case final RegExpMatch m)return wrap('${m[2]} ውስጥ ${m[1]}');
+  if(RegExp(r'^(\d+) sample opportunit(?:y|ies)$').firstMatch(v) case final RegExpMatch m)return wrap('${m[1]} የሙከራ የሥራ ዕድሎች');
+  if(RegExp(r'^(\d+) unread$').firstMatch(v) case final RegExpMatch m)return wrap('${m[1]} ያልተነበቡ');
+  if(RegExp(r'^(\d+) updates$').firstMatch(v) case final RegExpMatch m)return wrap('${m[1]} አዲስ መረጃዎች');
+  if(RegExp(r'^(\d+) hours? ago$').firstMatch(v) case final RegExpMatch m)return wrap('ከ${m[1]} ሰዓት በፊት');
+  if(RegExp(r'^(\d+) days?(?: (\d+)h)?( remaining)?$').firstMatch(v) case final RegExpMatch m)return wrap('${m[1]} ቀን${m[2]!=null?' ${m[2]} ሰዓት':''}${m[3]!=null?' ቀርቷል':''}');
+  if(RegExp(r'^(\d+) hours?( remaining)?$').firstMatch(v) case final RegExpMatch m)return wrap('${m[1]} ሰዓት${m[2]!=null?' ቀርቷል':''}');
+  if(RegExp(r'^(Save|Remove saved|View|Restore) (.+)$').firstMatch(v) case final RegExpMatch m){
     final translated=referenceTranslate(m[2]!,amharic:true);
     if(translated!=m[2])return wrap('$translated ${const {'Save':'ያስቀምጡ','Remove saved':'ከተቀመጡት ያስወግዱ','View':'ይመልከቱ','Restore':'ይመልሱ'}[m[1]]}');
   }
-  if((m=RegExp(r'^([\d,–]+) ETB$').firstMatch(v))!=null)return wrap('${m[1]} ብር');
+  if(RegExp(r'^([\d,–]+) ETB$').firstMatch(v) case final RegExpMatch m)return wrap('${m[1]} ብር');
   final datePattern=RegExp(r'\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b',caseSensitive:false);
   if(datePattern.hasMatch(v)&&(RegExp(r'\d').hasMatch(v)||RegExp(r'^[A-Z]{3}$').hasMatch(v))){
     return wrap(v.replaceAllMapped(datePattern,(match){final value=match[0]!;return _dates[value[0].toUpperCase()+value.substring(1).toLowerCase()]??value;}).replaceFirst(RegExp(r'^Closes\b'),'የመጨረሻ ቀን፦').replaceFirst(RegExp(r'^Starts\b'),'የመጀመሪያ ቀን፦'));

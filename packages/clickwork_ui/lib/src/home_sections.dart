@@ -22,7 +22,7 @@ class HomeHeader extends StatelessWidget {
     final headline = CwText('Find your next job.', style: CW.role(CwTypeRole.hero, viewportWidth: w, color: CW.petrol));
     final search = ReferenceSearch(controller:searchController,onSubmitted:onSubmitted,onFilter:onFilter,onTap:onSearch);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SizedBox(height: 44, child: Row(children: [
+      ConstrainedBox(constraints:const BoxConstraints(minHeight:44), child: Row(children: [
         Expanded(child: Opacity(opacity: hideBrand ? 0 : 1, child: Row(children: [
           Image.asset('assets/clickwork-symbol.png', key:logoKey,package: 'clickwork_ui', width: compact ? 25 : 30, height: compact ? 25 : 30),
           const SizedBox(width: 5),

@@ -49,7 +49,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   final List<AgendaEntry> history=[];
   static const busyRoles=['Retail Assistant','Project Assistant','Marketing Assistant','Office Administrator','Event Service Assistant','Warehouse Coordinator'];
   static const busyUpdates=['Warehouse Coordinator','Customer Support','Retail Assistant','Junior Graphic Designer','Office Administrator','Event Service Assistant'];
-  double textScale = 1, dx = 0,_sheetDrag=0;
+  double textScale = 1,_sheetDrag=0;
   bool _closing=false;
   String loadMode='Approved hybrid',network='Connected',loadPhase='ready';
   String refreshTitle='',refreshSubtitle='';
@@ -135,8 +135,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   void navigate(int index) {
     if(index!=destination&&loadPhase!='ready')cancelLoad();
-    if (index == destination && scrolls[index].hasClients) {
-      scrolls[index].animateTo(0, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+    if (index == 0 && destination==0 && scrolls[0].hasClients) {
+      if(isReduced){scrolls[0].jumpTo(0);}else{scrolls[0].animateTo(0,duration:const Duration(milliseconds:220),curve:ReferenceMotion.out);}
     }
     if(index!=destination){
       _previous=destination;_direction=index>destination?1:-1;
@@ -274,13 +274,11 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
 
   Widget deckWidget() {
     final ids = deckIds;
-    if (ids.isEmpty) return empty('Nothing urgent right now', 'New opportunities and recruitment updates will appear here.');
+    if(ids.isEmpty)return scenario=='Empty marketplace'?empty('Nothing new just yet','New opportunities and recruitment actions will appear here when available.'):const CwText('No featured opportunities or actions right now. Explore jobs below.');
     final index = math.max(0, ids.indexOf(activeSpot));
     final id = ids[index];
     return Column(children: [
-      GestureDetector(behavior: HitTestBehavior.translucent,
-        onHorizontalDragStart: (_) => dx = 0, onHorizontalDragUpdate: (d) => dx += d.delta.dx,
-        onHorizontalDragEnd: (_) { if (dx.abs() > 45) move(dx < 0 ? 1 : -1); },
+      ReferenceDeckSwipe(enabled:ids.length>1&&loadPhase=='ready'&&panel==null,reducedMotion:isReduced,onStep:move,
         child: Stack(children: [
           if (ids.length > 2) Positioned(left:18,right:18,bottom:0,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffd3dfcf),borderRadius:BorderRadius.circular(22)))),
           if (ids.length > 1) Positioned(left:9,right:9,bottom:7,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffaacdb7),borderRadius:BorderRadius.circular(22)))),
@@ -288,6 +286,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             child:AnimatedBuilder(animation:_deck,builder:(context,child){final p=ReferenceMotion.out.transform(_deck.value);return Opacity(opacity:.55+.45*p,child:Transform.translate(offset:Offset(_deckStep*22*(1-p),0),child:Transform.rotate(angle:_deckStep*math.pi/120*(1-p),child:Transform.scale(scale:.96+.04*p,child:child))));},
             child:SculpturalSpotlight(key:ValueKey(id),item:spotlightFor(id),onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3&&id<=5?()=>toggle(id==4?0:id==5?2:3):null)))),
         ])),
+      if(ids.length>1)...[
       const SizedBox(height:8),
       Row(children: [
         IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
@@ -300,6 +299,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         ])),
         IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
       ]),
+      ],
     ]);
   }
   Widget empty(String title, String body, {VoidCallback? action, String label = 'Explore'}) => Container(
@@ -313,19 +313,18 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     SectionHeading(latest?'Recently posted':'Recommended for you',action:'See all',onAction:()=>explore()),
     CwText(latest?'Newest sample opportunities':scenario=='Incomplete profile'?'Explore opportunities while you build your profile':'Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),
     const SizedBox(height:12),
-    Row(children:[
+    Wrap(spacing:7,runSpacing:4,children:[
       for(final value in ['For you','Latest']) ...[
         ChoiceChip(label:CwText(value),selected:latest==(value=='Latest'),onSelected:(_)=>setState(()=>latest=value=='Latest'),
           selectedColor:CW.petrol,backgroundColor:CW.ivory,showCheckmark:false,
           labelStyle:CW.text(12,color:latest==(value=='Latest')?CW.white:CW.ink,weight:FontWeight.w600),
           side:const BorderSide(color:CW.line),shape:const StadiumBorder()),
-        const SizedBox(width:7),
       ],
     ]),
     const SizedBox(height:8),
   ]);
   Widget grid(List<int> ids,double w) {
-    if(ids.isEmpty) return empty('No opportunities to show', 'Try changing your filters or check the latest opportunities.',action:()=>setState((){latest=true;filter='';search.clear();}),label:'Clear filters');
+    if(ids.isEmpty){if(scenario=='Empty marketplace')return empty('No open opportunities right now','Check again later or refresh the feed. Your saved items and activity are still available.',action:refresh,label:'Refresh opportunities');if(scenario=='No personalized matches'&&!latest&&destination==0)return empty('No personalized matches yet','There are still jobs to explore. Browse all opportunities or try a different work type.',action:()=>explore(),label:'Explore opportunities');return empty('No opportunities to show','Try changing your filters or check the latest opportunities.',action:()=>setState((){latest=true;filter='';search.clear();}),label:'Clear filters');}
     return LayoutBuilder(builder:(context,c){
       final cols=w>=1050?3:w>=720?2:1;
       final cardWidth=(c.maxWidth-(cols-1)*12)/cols;
@@ -347,7 +346,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
         const SizedBox(height:21),
       ])),
-      SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:amharic?150:126,child:ColoredBox(color:CW.ivory,
+      SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>=2?258:textScale>=1.5?205:textScale>1.25?178:amharic?150:126,child:ColoredBox(color:CW.ivory,
         child:Padding(padding:EdgeInsets.symmetric(horizontal:w<360?14:17),child:feedControls())))),
       SliverPadding(padding:contentPadding(w).copyWith(top:6),sliver:SliverToBoxAdapter(child:grid(listings(),w))),
     ]));

@@ -47,3 +47,7 @@ Ported V22 recruitment update versus full journey, exact fact/status/timeline co
 ### Localization and focus pass
 
 Generated the Amharic dictionary and Gregorian month/day names from the frozen V22 source, including its V20 additions; ported counts, relative dates, currency and action translation rules. Added inherited locale with reversible language choice, localized text and primary controls, Ethiopic font/line-height handling, measured localized dock labels, and tests. User-entered search drafts and reschedule note remain untouched. Added modal focus scope, heading focus, Escape dismissal, background focus/semantics isolation and focus return. Source translation gaps for strings that previously diverged from V22, native assistive technology validation, large-text bounds, and exact visual comparison remain open. Recruitment CI 47414771512 passed. This batch awaits CI.
+
+### Swipe and responsive correction
+
+Corrected the localization compiler errors with non-null Dart pattern matches. V22 swipe now locks at 12 logical pixels, uses a 1.4 horizontal dominance ratio, 24% resistance capped at 34px, commits above 45px and excludes action-button starts; cancellation resets the offset. Added pure and widget gesture regression tests. Restored single-card controls suppression, Home-only active-tab scroll reset, original empty-state copy, wrapping feed chips and larger sticky header allowance at high text scales. Responsive geometry remains an interim correction rather than measured HTML parity. CI for this revision is pending.
