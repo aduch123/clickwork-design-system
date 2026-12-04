@@ -427,12 +427,19 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       SizedBox(width:27,child:Stack(alignment:Alignment.topCenter,children:[
         if(i<data.length-1)Positioned(top:24,bottom:0,width:1,child:const ColoredBox(color:CW.line)),
         Container(width:27,height:27,decoration:BoxDecoration(shape:BoxShape.circle,color:data[i][0]=='current'?CW.petrol:data[i][0]=='future'?CW.ivory:CW.soft,border:data[i][0]=='future'?Border.all(color:CW.line):null),
-          child:Center(child:ReferenceIcon(data[i][0]=='done'?'check':data[i][0]=='current'?'clock':'calendar',size:15,color:data[i][0]=='current'?CW.mint:CW.jade))),
+          child:Center(child:ReferenceIcon(data[i][0]=='done'?'check':data[i][0]=='current'?'clock':'calendar',size:15,color:data[i][0]=='current'?CW.mint:data[i][0]=='future'?CW.muted:CW.jade))),
       ])),const SizedBox(width:11),Expanded(child:Padding(padding:const EdgeInsets.only(bottom:20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         CwText(data[i][1],style:CW.text(14,weight:FontWeight.w700,height:1.3)),const SizedBox(height:3),CwText(data[i][2],style:CW.text(12,color:CW.muted,height:1.4)),
       ]))),
     ])),
   ]);
+  InputDecoration recruitmentField({String? hint,String? error})=>InputDecoration(
+    hintText:hint,errorText:error,counterText:'',isDense:true,filled:true,fillColor:CW.white,
+    contentPadding:const EdgeInsets.all(12),
+    constraints:const BoxConstraints(minHeight:44),
+    border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)),
+    enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(10),borderSide:const BorderSide(color:CW.line)),
+  );
   void beginResponse(String type)=>setState((){recruitmentForm=type;formError='';if(type=='reschedule'){requestedTime.clear();employerNote.clear();}});
   void sendRequest(){
     final when=RecruitmentState.parseRequestedTime(requestedTime.text);
@@ -486,9 +493,9 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       ],
       if(recruitmentForm=='reschedule')...[
         const SizedBox(height:12),CwText('Preferred new time',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
-        TextField(controller:requestedTime,autofocus:true,decoration:InputDecoration(hintText:'YYYY-MM-DD HH:MM',errorText:formError.isEmpty?null:referenceTranslate(formError,amharic:amharic),filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
+        TextField(controller:requestedTime,autofocus:true,style:CW.text(12,weight:FontWeight.w600),decoration:recruitmentField(hint:'YYYY-MM-DD HH:MM',error:formError.isEmpty?null:referenceTranslate(formError,amharic:amharic))),
         const SizedBox(height:12),CwText('Note to employer (optional)',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
-        TextField(controller:employerNote,maxLength:240,minLines:3,maxLines:5,decoration:InputDecoration(hintText:referenceTranslate('Explain your availability',amharic:amharic),filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
+        TextField(controller:employerNote,maxLength:240,minLines:3,maxLines:5,style:CW.text(12,weight:FontWeight.w600),decoration:recruitmentField(hint:referenceTranslate('Explain your availability',amharic:amharic))),
         CwText('The existing interview stays scheduled until the employer confirms a change.',style:CW.text(11,color:CW.muted,height:1.5)),
         recButton('Send sample request',sendRequest,primary:true),recButton('Cancel',()=>beginResponse('')),
       ]else if(recruitmentForm.isNotEmpty)Container(margin:const EdgeInsets.only(top:12),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:CW.soft,borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[

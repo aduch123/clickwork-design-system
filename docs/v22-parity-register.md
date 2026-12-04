@@ -63,3 +63,7 @@ Latest previous combined CI run 47416804506 passed analysis, widget tests and re
 ### Action sheets and preferences source correction
 
 Restored the original long-press action menu labels and selected-state behavior, read-only share preview with copy/fallback selection, reversible type preference, hide confirmation/Undo/Done, four exact report reasons with required selection and sample-only completion, and separate Notifications versus Your activity routes. Restored all four location choices, workspace choices, full filter labels and Profile connection controls. No real report or hiring action is sent. These changes are source-grounded; visual comparison artifact from the preceding revision was not yet available. The new revision requires CI and rendered review. In-sheet toast layering and exact report/dropdown rendering remain to verify.
+
+### Recruitment form fidelity correction
+
+Matched V22 minute-precision local date validation (reject calendar overflow and timezone/seconds input), fixed input border, padding, minimum height and inherited text weight, removed the unapproved visible character counter while retaining the 240-character limit, and restored muted future-stage icons. Added invalid-calendar regression tests. The native/browser datetime picker is still not ported; the Flutter text input remains an acknowledged mismatch. Source-only changes; CI and rendered verification pending.
