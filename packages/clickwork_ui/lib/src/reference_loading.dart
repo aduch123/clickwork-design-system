@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'foundations.dart';
+import 'reference_locale.dart';
 import 'reference_icons.dart';
 
 /// Preview loading schedule transcribed from V22 beginLoad/runConnectionSplash.
@@ -60,10 +61,10 @@ class ReferenceLoadError extends StatelessWidget {
   final VoidCallback onRetry,onExit;
   @override Widget build(BuildContext context)=>Material(color:CW.ivory,child:Semantics(label:'Connection problem',container:true,child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(32),child:Column(mainAxisSize:MainAxisSize.min,children:[
     Container(width:80,height:80,decoration:const BoxDecoration(color:CW.soft,borderRadius:BorderRadius.only(topLeft:Radius.circular(24),topRight:Radius.circular(42),bottomLeft:Radius.circular(24),bottomRight:Radius.circular(24))),child:const Center(child:Icon(Icons.repeat,size:35,color:CW.jade))),
-    const SizedBox(height:18),Text(offline?'You’re offline.':'Couldn’t load Home.',textAlign:TextAlign.center,style:CW.text(27,displayFace:true,weight:FontWeight.w700,tracking:-1.215,height:1.1)),
-    const SizedBox(height:10),ConstrainedBox(constraints:const BoxConstraints(maxWidth:270),child:Text(offline?'Check your connection and try again. No cached Home is shown in this initial-load simulation.':'Something interrupted the request. Try again to get back to your opportunities.',textAlign:TextAlign.center,style:CW.text(13,color:CW.muted,height:1.5))),
-    const SizedBox(height:22),FilledButton(autofocus:true,onPressed:onRetry,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.ivory,minimumSize:const Size(0,46),padding:const EdgeInsets.symmetric(horizontal:25)),child:const Text('Try again')),
-    const SizedBox(height:4),TextButton(onPressed:onExit,child:const Text('Exit simulation')),
+    const SizedBox(height:18),CwText(offline?'You’re offline.':'Couldn’t load Home.',textAlign:TextAlign.center,style:CW.text(27,displayFace:true,weight:FontWeight.w700,tracking:-1.215,height:1.1)),
+    const SizedBox(height:10),ConstrainedBox(constraints:const BoxConstraints(maxWidth:270),child:CwText(offline?'Check your connection and try again. No cached Home is shown in this initial-load simulation.':'Something interrupted the request. Try again to get back to your opportunities.',textAlign:TextAlign.center,style:CW.text(13,color:CW.muted,height:1.5))),
+    const SizedBox(height:22),FilledButton(autofocus:true,onPressed:onRetry,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.ivory,minimumSize:const Size(0,46),padding:const EdgeInsets.symmetric(horizontal:25)),child:const CwText('Try again')),
+    const SizedBox(height:4),TextButton(onPressed:onExit,child:const CwText('Exit simulation')),
   ])))));
 }
 class ReferenceLoadBanner extends StatelessWidget {
@@ -72,8 +73,8 @@ class ReferenceLoadBanner extends StatelessWidget {
   final VoidCallback? onRetry,onDismiss;
   @override Widget build(BuildContext context)=>Semantics(liveRegion:true,child:Material(color:CW.white,shape:const RoundedRectangleBorder(borderRadius:BorderRadius.only(topLeft:Radius.circular(16),topRight:Radius.circular(25),bottomLeft:Radius.circular(16),bottomRight:Radius.circular(16)),side:BorderSide(color:Color(0xffccdacf))),elevation:3,shadowColor:const Color(0x1f052f31),child:Padding(padding:const EdgeInsets.fromLTRB(12,7,9,7),child:Row(children:[
     Image.asset('assets/clickwork-symbol.png',package:'clickwork_ui',width:27,height:27),const SizedBox(width:10),
-    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[Text(title,style:CW.text(11,weight:FontWeight.w700,color:CW.petrol)),if(subtitle.isNotEmpty)Text(subtitle,style:CW.text(10,color:CW.muted,height:1.3))])),
-    if(onRetry!=null)TextButton(onPressed:onRetry,child:const Text('Retry')),
+    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[CwText(title,style:CW.text(11,weight:FontWeight.w700,color:CW.petrol)),if(subtitle.isNotEmpty)CwText(subtitle,style:CW.text(10,color:CW.muted,height:1.3))])),
+    if(onRetry!=null)TextButton(onPressed:onRetry,child:const CwText('Retry')),
     if(onDismiss!=null)IconButton(tooltip:'Dismiss',onPressed:onDismiss,icon:const ReferenceIcon('close',size:18,color:CW.jade)),
   ]))));
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'foundations.dart';
+import 'reference_locale.dart';
 import 'reference_icons.dart';
 import 'reference_motion.dart';
 
@@ -18,28 +19,28 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final w = MediaQuery.sizeOf(context).width;
     final compact = w < 360;
-    final headline = Text('Find your next job.', style: CW.role(CwTypeRole.hero, viewportWidth: w, color: CW.petrol));
+    final headline = CwText('Find your next job.', style: CW.role(CwTypeRole.hero, viewportWidth: w, color: CW.petrol));
     final search = ReferenceSearch(controller:searchController,onSubmitted:onSubmitted,onFilter:onFilter,onTap:onSearch);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: 44, child: Row(children: [
         Expanded(child: Opacity(opacity: hideBrand ? 0 : 1, child: Row(children: [
           Image.asset('assets/clickwork-symbol.png', key:logoKey,package: 'clickwork_ui', width: compact ? 25 : 30, height: compact ? 25 : 30),
           const SizedBox(width: 5),
-          Expanded(child: Text('ClickWork', key:wordKey,maxLines: 1, overflow: TextOverflow.ellipsis,
+          Expanded(child: CwText('ClickWork', key:wordKey,maxLines: 1, overflow: TextOverflow.ellipsis,
             style: CW.text(compact ? 19 : 23, displayFace: true, weight: FontWeight.w700, color: CW.petrol, tracking: -1.5))),
         ]))),
         OutlinedButton(onPressed: onWorkspace, style: OutlinedButton.styleFrom(foregroundColor: CW.petrol,
           side: const BorderSide(color: Color(0xffcbd9ce)), minimumSize: const Size(0,44), padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Text('Worker', style: CW.text(12, weight: FontWeight.w700)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [CwText('Worker', style: CW.text(12, weight: FontWeight.w700)),
             const SizedBox(width: 4), const ReferenceIcon('down', size: 14, color: CW.petrol)])),
-        const SizedBox(width: 7), IconButton(tooltip: 'Notifications', onPressed: onNotifications, icon: const ReferenceIcon('bell', color: CW.petrol)),
+        const SizedBox(width: 7), IconButton(tooltip: CwLocale.tr(context,'Notifications'), onPressed: onNotifications, icon: const ReferenceIcon('bell', color: CW.petrol)),
       ])),
       const SizedBox(height: 7),
       Row(children: [
-        Expanded(child: Text('Good afternoon, Selam', style: CW.text(14, color: CW.muted))),
+        Expanded(child: CwText('Good afternoon, Selam', style: CW.text(14, color: CW.muted))),
         TextButton(onPressed: onLocation, style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [const ReferenceIcon('pin', size: 14, color: CW.jade),
-            const SizedBox(width: 4), Text(location, style: CW.text(12, color: CW.jade, weight: FontWeight.w700)),
+            const SizedBox(width: 4), CwText(location, style: CW.text(12, color: CW.jade, weight: FontWeight.w700)),
             const ReferenceIcon('down', size: 14, color: CW.jade)])),
       ]),
       if (w >= 960) Row(children: [Expanded(child: headline), const SizedBox(width: 24), Expanded(child: search)])
@@ -55,9 +56,9 @@ class SectionHeading extends StatelessWidget {
   final VoidCallback? onAction;
   @override
   Widget build(BuildContext context) => Row(children: [
-    Expanded(child: Text(title, style: CW.role(CwTypeRole.section))),
+    Expanded(child: CwText(title, style: CW.role(CwTypeRole.section))),
     if (action != null) TextButton(onPressed: onAction, child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Text(action!, style: CW.text(12, color: CW.jade, weight: FontWeight.w600, variableWeight: 650)),
+      CwText(action!, style: CW.text(12, color: CW.jade, weight: FontWeight.w600, variableWeight: 650)),
       const SizedBox(width: 6), const ReferenceIcon('arrow', size: 15, color: CW.jade)])),
   ]);
 }
@@ -81,7 +82,7 @@ class OpenDiscovery extends StatelessWidget {
             child: Padding(padding: EdgeInsets.fromLTRB(j.isEven ? 0 : 4, 7.5, 5, 7.5), child: Row(children: [
               SizedBox(width: 29, height: 29, child: CustomPaint(painter: DiscoveryGlyph(j))),
               const SizedBox(width: 9),
-              Expanded(child: Text(types[j], style: CW.text(13, weight: FontWeight.w600, variableWeight: 650))),
+              Expanded(child: CwText(types[j], style: CW.text(13, weight: FontWeight.w600, variableWeight: 650))),
               const ReferenceIcon('arrow', color: CW.jade, size: 15),
             ])))),
         ],
@@ -96,7 +97,7 @@ class OpenDiscovery extends StatelessWidget {
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: CW.petrol,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9), side: const BorderSide(color: Color(0xffcbd9ce))),
           child: Row(children: [ReferenceIcon(filterIcons[j], size: 15, color: CW.petrol), const SizedBox(width: 7),
-            Expanded(child: Text(filters[j], style: CW.text(12, color: CW.petrol, weight: FontWeight.w600)))]))),
+            Expanded(child: CwText(filters[j], style: CW.text(12, color: CW.petrol, weight: FontWeight.w600)))]))),
       ]]),
       const SizedBox(height: 6),
     ],
@@ -171,7 +172,7 @@ class Agenda extends StatelessWidget {
     if(moreCount!=null) InkWell(onTap:onAll,child:Padding(padding:const EdgeInsets.symmetric(vertical:10),child:Row(children:[
       const ReferenceIcon('clock',size:20,color:CW.jade),const SizedBox(width:10),
       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text('View all recruitment activity',style:CW.text(14,weight:FontWeight.w700)),Text('$moreCount updates',style:CW.text(12,color:CW.muted)),
+        CwText('View all recruitment activity',style:CW.text(14,weight:FontWeight.w700)),CwText('$moreCount updates',style:CW.text(12,color:CW.muted)),
       ])),const ReferenceIcon('chevron',size:16,color:CW.jade),
     ]))),
 
@@ -190,9 +191,9 @@ class AgendaRow extends StatelessWidget {
         child: Center(child: ReferenceIcon(entry.icon == Icons.calendar_today_outlined ? 'calendar' : entry.icon == Icons.schedule ? 'clock' : 'check', size: 16, color: CW.jade))),
       const SizedBox(width: 11),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Flexible(child: Text(entry.title, style: CW.text(14, weight: FontWeight.w600, variableWeight: 650, height: 1.3, tracking: -.14))),
+        Row(children: [Flexible(child: CwText(entry.title, style: CW.text(14, weight: FontWeight.w600, variableWeight: 650, height: 1.3, tracking: -.14))),
           if (entry.unread) ...[const SizedBox(width: 6), const DecoratedBox(decoration: BoxDecoration(color: CW.jade, shape: BoxShape.circle), child: SizedBox(width: 6, height: 6))]]),
-        const SizedBox(height: 4), Text(entry.subtitle, style: CW.text(12, color: const Color(0xff49665c), height:1.4)),
+        const SizedBox(height: 4), CwText(entry.subtitle, style: CW.text(12, color: const Color(0xff49665c), height:1.4)),
       ])),
       const SizedBox(width: 4), const ReferenceIcon('chevron', size: 16, color: CW.jade),
     ]))));
@@ -245,7 +246,8 @@ class _FloatingPillState extends State<FloatingPill> with SingleTickerProviderSt
         return Offset(r.center.dx,r.center.dy-labelHeight/2);
       }
       if(!labelVisible(i,selected))return r.center;
-      final p=TextPainter(text:TextSpan(text:FloatingPill.labels[i],style:labelStyle(i,selected)),textDirection:TextDirection.ltr,textScaler:scale,maxLines:1)
+      final label=CwLocale.tr(context,FloatingPill.labels[i]);
+      final p=TextPainter(text:TextSpan(text:label,style:CwLocale.localizedStyle(context,label,labelStyle(i,selected))),textDirection:TextDirection.ltr,textScaler:scale,maxLines:1)
         ..layout(maxWidth:mathMax(0,r.width-38));
       final labelWidth=p.width;p.dispose();
       return Offset(r.center.dx-(labelWidth+6)/2,r.center.dy);
@@ -257,14 +259,14 @@ class _FloatingPillState extends State<FloatingPill> with SingleTickerProviderSt
         final progress=widget.reducedMotion?1.0:ReferenceMotion.out.transform(flight.value);
         return Stack(clipBehavior:Clip.none,children:[
           Positioned.fromRect(rect:Rect.lerp(origin[previous],target[widget.selected],progress)!,child:DecoratedBox(decoration:BoxDecoration(color:CW.petrol,borderRadius:radius))),
-          for(var i=0;i<5;i++) Positioned.fromRect(rect:target[i],child:Semantics(selected:i==widget.selected,button:true,label:FloatingPill.labels[i],
-            child:Tooltip(message:FloatingPill.labels[i],child:InkWell(borderRadius:radius,onTap:()=>widget.onSelect(i),
+          for(var i=0;i<5;i++) Positioned.fromRect(rect:target[i],child:Semantics(selected:i==widget.selected,button:true,label:CwLocale.tr(context,FloatingPill.labels[i]),
+            child:Tooltip(message:CwLocale.tr(context,FloatingPill.labels[i]),child:InkWell(borderRadius:radius,onTap:()=>widget.onSelect(i),
               child:Stack(clipBehavior:Clip.none,children:[
                 if(labelVisible(i,widget.selected)) Positioned.fill(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
                   child:stacked?Column(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(height:22),const SizedBox(height:3),
-                    Flexible(child:Text(FloatingPill.labels[i],maxLines:2,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:labelStyle(i,widget.selected)))])
+                    Flexible(child:CwText(FloatingPill.labels[i],maxLines:2,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center,style:labelStyle(i,widget.selected)))])
                     :Row(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(width:22),const SizedBox(width:6),
-                      Flexible(child:Text(FloatingPill.labels[i],maxLines:1,overflow:TextOverflow.ellipsis,style:labelStyle(i,widget.selected)))]))),
+                      Flexible(child:CwText(FloatingPill.labels[i],maxLines:1,overflow:TextOverflow.ellipsis,style:labelStyle(i,widget.selected)))]))),
                 Builder(builder:(context){
                   final pos=Offset.lerp(iconCenter(origin[i],i,previous),iconCenter(target[i],i,widget.selected),progress)!-target[i].topLeft;
                   final color=Color.lerp(i==previous?CW.mint:const Color(0xff41655d),i==widget.selected?CW.mint:const Color(0xff41655d),progress)!;
@@ -290,10 +292,10 @@ class ReferenceSearch extends StatelessWidget {
       const ReferenceIcon('search',size:20,color:CW.jade),const SizedBox(width:9),
       Expanded(child:TextField(controller:controller,readOnly:controller==null,onTap:controller==null?onTap:null,onSubmitted:onSubmitted,
         textInputAction:TextInputAction.search,style:CW.text(14),decoration:InputDecoration(
-          hintText:'Job title or occupation',hintStyle:CW.text(14,color:const Color(0xff526e65)),
+          hintText:CwLocale.tr(context,'Job title or occupation'),hintStyle:CW.text(14,color:const Color(0xff526e65)),
           border:InputBorder.none,isDense:true,contentPadding:const EdgeInsets.symmetric(vertical:12)))),
       const SizedBox(width:9),
-      ReferencePress(child:IconButton(tooltip:'Search filters',onPressed:onFilter,
+      ReferencePress(child:IconButton(tooltip:CwLocale.tr(context,'Search filters'),onPressed:onFilter,
         style:IconButton.styleFrom(fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:const Color(0xffe7efe6),foregroundColor:CW.jade,
           shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11))),icon:const ReferenceIcon('filter',size:20,color:CW.jade))),
     ])));
@@ -312,11 +314,11 @@ class AgendaAppointment extends StatelessWidget {
         Positioned(right:-24,top:-36,child:Transform.rotate(angle:.6283185307,child:Container(width:115,height:180,decoration:BoxDecoration(color:CW.jade,borderRadius:BorderRadius.circular(90))))),
         Padding(padding:EdgeInsets.all(compact?10:12),child:Row(children:[
           Container(width:compact?44:53,height:66,decoration:const BoxDecoration(color:CW.mint,borderRadius:BorderRadius.only(topLeft:Radius.circular(10),topRight:Radius.circular(19),bottomLeft:Radius.circular(10),bottomRight:Radius.circular(10))),
-            child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text('DEC',style:CW.text(10,color:CW.petrol,weight:FontWeight.w700,tracking:.9)),Text('16',style:CW.text(31,displayFace:true,color:CW.petrol,weight:FontWeight.w700,height:1.1,tracking:-.62,numbers:true))])),
+            child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[CwText('DEC',style:CW.text(10,color:CW.petrol,weight:FontWeight.w700,tracking:.9)),CwText('16',style:CW.text(31,displayFace:true,color:CW.petrol,weight:FontWeight.w700,height:1.1,tracking:-.62,numbers:true))])),
           const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('UPCOMING INTERVIEW',style:CW.text(10,color:CW.mint,weight:FontWeight.w700,tracking:.6)),
-            const SizedBox(height:3),Text('Customer Support',style:CW.text(16,color:CW.white,weight:FontWeight.w700)),
-            const SizedBox(height:3),Text('Wed, 16 Dec, 10:00 am',style:CW.text(12,color:const Color(0xffd4e5dc))),
+            CwText('UPCOMING INTERVIEW',style:CW.text(10,color:CW.mint,weight:FontWeight.w700,tracking:.6)),
+            const SizedBox(height:3),CwText('Customer Support',style:CW.text(16,color:CW.white,weight:FontWeight.w700)),
+            const SizedBox(height:3),CwText('Wed, 16 Dec, 10:00 am',style:CW.text(12,color:const Color(0xffd4e5dc))),
           ])),const SizedBox(width:5),Container(width:compact?30:34,height:compact?30:34,decoration:const BoxDecoration(color:CW.mint,shape:BoxShape.circle),child:const Center(child:ReferenceIcon('arrow',size:17,color:CW.petrol))),
         ])),
       ]))))));

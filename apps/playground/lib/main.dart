@@ -26,6 +26,9 @@ class Playground extends StatefulWidget {
 
 class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   final _logoKey=GlobalKey(),_wordKey=GlobalKey();
+  final _dialogScope=FocusScopeNode(debugLabel:'V22 dialog'),_dialogHeading=FocusNode(debugLabel:'V22 heading',skipTraversal:true);
+  FocusNode? _returnFocus;
+  bool amharic=false;
   late final AnimationController _nav=AnimationController(vsync:this,duration:ReferenceMotion.navigation,value:1);
   late final AnimationController _deck=AnimationController(vsync:this,duration:ReferenceMotion.deck,value:1);
   int _previous=0,_direction=1,_deckStep=0;
@@ -101,7 +104,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   void dispose() {
     for (final controller in scrolls) { controller.dispose(); }
     for(final timer in _loadTimers){timer.cancel();}
-    requestedTime.dispose();employerNote.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
+    _dialogScope.dispose();_dialogHeading.dispose();requestedTime.dispose();employerNote.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void cancelLoad(){
     for(final timer in _loadTimers){timer.cancel();}
@@ -148,19 +151,24 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     if(scrolls[1].hasClients)scrolls[1].jumpTo(0);
   }
   void refine(String value){setState(()=>filter=value);if(scrolls[1].hasClients)scrolls[1].jumpTo(0);}
-  void openPanel(String value) => setState(() { panel = value; notice = ''; });
+  void focusDialog(){
+    if(panel==null)_returnFocus=FocusManager.instance.primaryFocus;
+    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&panel!=null)_dialogHeading.requestFocus();});
+  }
+  void restoreFocus(){final previous=_returnFocus;_returnFocus=null;WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&previous?.context!=null&&previous!.canRequestFocus)previous.requestFocus();});}
+  void openPanel(String value){focusDialog();setState((){panel=value;notice='';});}
   Future<void> closePanel() async {
     if(panel==null||_closing)return;
-    if(isReduced){setState((){panel=null;notice='';_sheetDrag=0;});return;}
+    if(isReduced){setState((){panel=null;notice='';_sheetDrag=0;});restoreFocus();return;}
     final closingPanel=panel;
     setState(()=>_closing=true);
     await _dismiss.forward(from:0);
     if(!mounted)return;
     setState((){if(panel==closingPanel){panel=null;notice='';}_closing=false;_sheetDrag=0;});
-    _dismiss.value=0;
+    _dismiss.value=0;restoreFocus();
   }
-  void openJob(int id) => setState(() { activeJob = id; panel = 'reader'; notice = ''; });
-  void actions(int id) => setState(() { activeJob = id; panel = 'actions'; notice = ''; });
+  void openJob(int id){activeJob=id;openPanel('reader');}
+  void actions(int id){activeJob=id;openPanel('actions');}
   void toggle(int id) => setState(() { if (!saved.add(id)) saved.remove(id); });
   void move(int delta) {
     final ids = deckIds;
@@ -176,10 +184,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     if (id == 3) { openJob(3); return; }
     if (id == 4) { openJob(0); return; }
     if (id == 5) { openJob(2); return; }
-    setState(() { activeSpot=id;activeActivity=id==2?'interview':'spot-$id';read.add(activeActivity);recruitmentForm='';formError='';panel=id==0?'journey':'activity'; });
+    focusDialog();setState(() { activeSpot=id;activeActivity=id==2?'interview':'spot-$id';read.add(activeActivity);recruitmentForm='';formError='';panel=id==0?'journey':'activity'; });
   }
   void openActivity(AgendaEntry item) {
-    setState(() { read.add(item.id); activeActivity = item.id; recruitmentForm='';formError='';panel = 'activity'; });
+    focusDialog();setState(() { read.add(item.id); activeActivity = item.id; recruitmentForm='';formError='';panel = 'activity'; });
   }
   void resolveSpot(String response) => setState(() {
     final id=int.parse(activeActivity.substring(5));final item=spotlightFor(id);
@@ -288,7 +296,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             for(var i=0;i<ids.length&&ids.length<=7;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
               decoration:BoxDecoration(color:i==index?CW.jade:const Color(0xffbbc9be),borderRadius:BorderRadius.circular(10))),
           ])),
-          const SizedBox(width:8),Text('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
+          const SizedBox(width:8),CwText('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
         ])),
         IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
       ]),
@@ -297,17 +305,17 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   Widget empty(String title, String body, {VoidCallback? action, String label = 'Explore'}) => Container(
     padding: const EdgeInsets.all(20), decoration: BoxDecoration(color:CW.white,borderRadius:BorderRadius.circular(22),border:Border.all(color:CW.line)),
     child: Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(title,style:CW.text(18,weight:FontWeight.w700,displayFace:true)),const SizedBox(height:8),
-      Text(body,style:CW.text(13,color:CW.muted)),
-      if(action!=null) ...[const SizedBox(height:12),OutlinedButton(onPressed:action,child:Text(label))],
+      CwText(title,style:CW.text(18,weight:FontWeight.w700,displayFace:true)),const SizedBox(height:8),
+      CwText(body,style:CW.text(13,color:CW.muted)),
+      if(action!=null) ...[const SizedBox(height:12),OutlinedButton(onPressed:action,child:CwText(label))],
     ]));
   Widget feedControls() => Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     SectionHeading(latest?'Recently posted':'Recommended for you',action:'See all',onAction:()=>explore()),
-    Text(latest?'Newest sample opportunities':scenario=='Incomplete profile'?'Explore opportunities while you build your profile':'Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),
+    CwText(latest?'Newest sample opportunities':scenario=='Incomplete profile'?'Explore opportunities while you build your profile':'Based on your profile and work preferences',style:CW.text(12,color:CW.muted)),
     const SizedBox(height:12),
     Row(children:[
       for(final value in ['For you','Latest']) ...[
-        ChoiceChip(label:Text(value),selected:latest==(value=='Latest'),onSelected:(_)=>setState(()=>latest=value=='Latest'),
+        ChoiceChip(label:CwText(value),selected:latest==(value=='Latest'),onSelected:(_)=>setState(()=>latest=value=='Latest'),
           selectedColor:CW.petrol,backgroundColor:CW.ivory,showCheckmark:false,
           labelStyle:CW.text(12,color:latest==(value=='Latest')?CW.white:CW.ink,weight:FontWeight.w600),
           side:const BorderSide(color:CW.line),shape:const StadiumBorder()),
@@ -330,7 +338,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
         HomeHeader(hideBrand:showSplash,location:location,logoKey:_logoKey,wordKey:_wordKey,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
           onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay,searchController:homeSearch,onSubmitted:(q)=>explore('',q.trim())),
-        if(offline) Padding(padding:const EdgeInsets.only(top:8),child:Text('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
+        if(offline) Padding(padding:const EdgeInsets.only(top:8),child:CwText('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
         const SizedBox(height:17),
         if(w>=720) Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Expanded(child:ReferenceSkeleton(masked:revealStage<1,kind:'spot',child:deckWidget())),const SizedBox(width:22),Expanded(child:OpenDiscovery(onSelect:explore,onExplore:()=>explore())),
@@ -339,61 +347,62 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         if(scenario=='New worker')empty('Your activity starts here','Follow applications, interviews and offers in one place when you start applying.',action:()=>explore(),label:'Explore opportunities') else ReferenceSkeleton(masked:revealStage<2,kind:'activity',child:Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),limit:scenario=='Busy recruitment'?3:null,moreCount:scenario=='Busy recruitment'?entries.length:null)),
         const SizedBox(height:21),
       ])),
-      SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:126,child:ColoredBox(color:CW.ivory,
+      SliverPersistentHeader(pinned:true,delegate:_FeedHeader(height:textScale>1.25?178:amharic?150:126,child:ColoredBox(color:CW.ivory,
         child:Padding(padding:EdgeInsets.symmetric(horizontal:w<360?14:17),child:feedControls())))),
       SliverPadding(padding:contentPadding(w).copyWith(top:6),sliver:SliverToBoxAdapter(child:grid(listings(),w))),
     ]));
   Widget page(double w,int id) => SingleChildScrollView(controller:scrolls[id],padding:contentPadding(w),child:
     Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text('ClickWork / Worker',style:CW.text(11,color:CW.jade,weight:FontWeight.w600)),const SizedBox(height:6),
-      Text(id==2?'My work':FloatingPill.labels[id],style:CW.text(30,displayFace:true,weight:FontWeight.w700,color:CW.petrol)),
-      const SizedBox(height:6),Text('Supporting screen preview · Not a final design',style:CW.text(12,color:CW.muted)),const SizedBox(height:20),
+      CwText('ClickWork / Worker',style:CW.text(11,color:CW.jade,weight:FontWeight.w600)),const SizedBox(height:6),
+      CwText(id==2?'My work':FloatingPill.labels[id],style:CW.text(30,displayFace:true,weight:FontWeight.w700,color:CW.petrol)),
+      const SizedBox(height:6),CwText('Supporting screen preview · Not a final design',style:CW.text(12,color:CW.muted)),const SizedBox(height:20),
       if(id==1) ...[
         ReferenceSearch(controller:search,onSubmitted:(q)=>explore(filter,q.trim()),onFilter:()=>openPanel('filters')),
         const SizedBox(height:18),
         Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(appliedQuery.isNotEmpty?'Search: $appliedQuery':filter.isEmpty?'All opportunities':filter,style:CW.text(20,displayFace:true,weight:FontWeight.w600,variableWeight:650)),
-          const SizedBox(height:3),Text('${listings(applyFilter:true).length} sample ${listings(applyFilter:true).length==1?'opportunity':'opportunities'}',style:CW.text(11,color:CW.muted)),
-        ])),if(filter.isNotEmpty||appliedQuery.isNotEmpty)TextButton(onPressed:()=>explore(),child:const Text('Clear'))]),
+          CwText(appliedQuery.isNotEmpty?'Search: $appliedQuery':filter.isEmpty?'All opportunities':filter,style:CW.text(20,displayFace:true,weight:FontWeight.w600,variableWeight:650)),
+          const SizedBox(height:3),CwText('${listings(applyFilter:true).length} sample ${listings(applyFilter:true).length==1?'opportunity':'opportunities'}',style:CW.text(11,color:CW.muted)),
+        ])),if(filter.isNotEmpty||appliedQuery.isNotEmpty)TextButton(onPressed:()=>explore(),child:const CwText('Clear'))]),
         const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[for(final f in ['',...OpenDiscovery.types,...OpenDiscovery.filters])
-          OutlinedButton(onPressed:()=>refine(f),style:OutlinedButton.styleFrom(minimumSize:const Size(0,44),backgroundColor:filter==f?CW.petrol:CW.white,foregroundColor:filter==f?CW.white:CW.ink,side:BorderSide(color:filter==f?CW.petrol:CW.line),padding:const EdgeInsets.symmetric(horizontal:13,vertical:8)),child:Text(f.isEmpty?'All opportunities':f,style:CW.text(12,weight:FontWeight.w600,variableWeight:650,color:filter==f?CW.white:CW.ink)))]),
+          OutlinedButton(onPressed:()=>refine(f),style:OutlinedButton.styleFrom(minimumSize:const Size(0,44),backgroundColor:filter==f?CW.petrol:CW.white,foregroundColor:filter==f?CW.white:CW.ink,side:BorderSide(color:filter==f?CW.petrol:CW.line),padding:const EdgeInsets.symmetric(horizontal:13,vertical:8)),child:CwText(f.isEmpty?'All opportunities':f,style:CW.text(12,weight:FontWeight.w600,variableWeight:650,color:filter==f?CW.white:CW.ink)))]),
         const SizedBox(height:12),if(listings(applyFilter:true).isEmpty)empty('No matching opportunities','Try another work type, location or search. No same-day shifts are included in this sample.',action:()=>explore(),label:'Show all jobs')else grid(listings(applyFilter:true),w),
       ] else if(id==2) ...[
         SectionHeading('Saved opportunities'),
-        if(saved.isEmpty) Text('No saved jobs yet. Use the bookmark on any opportunity.',style:CW.text(13,color:CW.muted)) else grid(listings(onlySaved:true),w),
+        if(saved.isEmpty) CwText('No saved jobs yet. Use the bookmark on any opportunity.',style:CW.text(13,color:CW.muted)) else grid(listings(onlySaved:true),w),
         const SizedBox(height:22),Agenda(entries:entries,onOpen:openActivity,onAll:()=>openPanel('notifications'),fullAppointment:true),
-      ] else if(id==3) Text('Messages are not part of this design study. This tab stays selected while you navigate the prototype.',style:CW.text(13,color:CW.muted))
+      ] else if(id==3) CwText('Messages are not part of this design study. This tab stays selected while you navigate the prototype.',style:CW.text(13,color:CW.muted))
       else ...[
-        Text('Selam',style:CW.text(24,weight:FontWeight.w700)),const SizedBox(height:16),
-        ListTile(leading:const Icon(Icons.bookmark_outline),title:const Text('Saved opportunities'),onTap:()=>navigate(2)),
-        ListTile(leading:const Icon(Icons.visibility_outlined),title:const Text('Job discovery preferences'),subtitle:Text('${hidden.length} hidden opportunities'),
+        CwText('Selam',style:CW.text(24,weight:FontWeight.w700)),const SizedBox(height:16),
+        ListTile(title:const CwText('Language'),subtitle:CwText(amharic?'አማርኛ':'English',translate:false),onTap:()=>openPanel('language')),
+        ListTile(leading:const Icon(Icons.bookmark_outline),title:const CwText('Saved opportunities'),onTap:()=>navigate(2)),
+        ListTile(leading:const Icon(Icons.visibility_outlined),title:const CwText('Job discovery preferences'),subtitle:CwText('${hidden.length} hidden opportunities'),
           onTap:()=>openPanel('preferences')),
-        ListTile(leading:const Icon(Icons.replay),title:const Text('Replay splash animation'),onTap:replay),
+        ListTile(leading:const Icon(Icons.replay),title:const CwText('Replay splash animation'),onTap:replay),
         if(scenario=='Incomplete profile') empty('Complete your profile','Add your occupation and preferences to improve matches.',action:()=>openPanel('preferences'),label:'Review preferences'),
       ],
     ]));
   Widget actionButton(String label,VoidCallback action,{bool primary=false}) => Padding(padding:const EdgeInsets.only(top:8),
-    child:primary?FilledButton(onPressed:action,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white),child:Text(label))
-      :OutlinedButton(onPressed:action,child:Text(label)));
+    child:primary?FilledButton(onPressed:action,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white),child:CwText(label))
+      :OutlinedButton(onPressed:action,child:CwText(label)));
   Widget recButton(String label,VoidCallback onTap,{bool primary=false})=>Padding(padding:const EdgeInsets.only(top:8),child:ReferencePress(child:OutlinedButton(
     onPressed:onTap,style:OutlinedButton.styleFrom(backgroundColor:primary?CW.petrol:CW.white,foregroundColor:primary?CW.mint:CW.petrol,
       minimumSize:const Size(0,46),padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),side:BorderSide(color:primary?CW.petrol:CW.line)),
-    child:Row(children:[Expanded(child:Text(label,style:CW.text(13,weight:FontWeight.w600,variableWeight:650,color:primary?CW.mint:CW.petrol))),ReferenceIcon('chevron',size:16,color:primary?CW.mint:CW.jade)]))));
+    child:Row(children:[Expanded(child:CwText(label,style:CW.text(13,weight:FontWeight.w600,variableWeight:650,color:primary?CW.mint:CW.petrol))),ReferenceIcon('chevron',size:16,color:primary?CW.mint:CW.jade)]))));
   Widget fact(String icon,String label,String value,{String extra=''})=>Container(margin:const EdgeInsets.symmetric(vertical:16),padding:const EdgeInsets.all(15),
     decoration:const BoxDecoration(color:CW.petrol,borderRadius:BorderRadius.only(topLeft:Radius.circular(15),topRight:Radius.circular(36),bottomLeft:Radius.circular(15),bottomRight:Radius.circular(15))),
     child:Row(children:[ReferenceIcon(icon,size:25,color:CW.mint),const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(label,style:CW.text(11,color:CW.mint)),const SizedBox(height:4),Text(value,style:CW.text(19,displayFace:true,weight:FontWeight.w700,color:CW.ivory,height:1.2)),
-      if(extra.isNotEmpty)...[const SizedBox(height:5),Text(extra,style:CW.text(11,color:CW.mint))],
+      CwText(label,style:CW.text(11,color:CW.mint)),const SizedBox(height:4),CwText(value,style:CW.text(19,displayFace:true,weight:FontWeight.w700,color:CW.ivory,height:1.2)),
+      if(extra.isNotEmpty)...[const SizedBox(height:5),CwText(extra,style:CW.text(11,color:CW.mint))],
     ]))]));
   Widget stages(List<List<String>> data)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    const SizedBox(height:19),Text('Recruitment progress',style:CW.text(19,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:14),
+    const SizedBox(height:19),CwText('Recruitment progress',style:CW.text(19,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:14),
     for(var i=0;i<data.length;i++)IntrinsicHeight(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       SizedBox(width:27,child:Stack(alignment:Alignment.topCenter,children:[
         if(i<data.length-1)Positioned(top:24,bottom:0,width:1,child:const ColoredBox(color:CW.line)),
         Container(width:27,height:27,decoration:BoxDecoration(shape:BoxShape.circle,color:data[i][0]=='current'?CW.petrol:data[i][0]=='future'?CW.ivory:CW.soft,border:data[i][0]=='future'?Border.all(color:CW.line):null),
           child:Center(child:ReferenceIcon(data[i][0]=='done'?'check':data[i][0]=='current'?'clock':'calendar',size:15,color:data[i][0]=='current'?CW.mint:CW.jade))),
       ])),const SizedBox(width:11),Expanded(child:Padding(padding:const EdgeInsets.only(bottom:20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(data[i][1],style:CW.text(14,weight:FontWeight.w700,height:1.3)),const SizedBox(height:3),Text(data[i][2],style:CW.text(12,color:CW.muted,height:1.4)),
+        CwText(data[i][1],style:CW.text(14,weight:FontWeight.w700,height:1.3)),const SizedBox(height:3),CwText(data[i][2],style:CW.text(12,color:CW.muted,height:1.4)),
       ]))),
     ])),
   ]);
@@ -429,16 +438,16 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       ['current','Application submitted','Your application was received.'],['future','Employer review','Not confirmed yet.'],
     ];
     return [
-      Text(journey?'Recruitment journey':'Recruitment update',style:CW.text(11,color:CW.jade,weight:FontWeight.w700)),
-      const SizedBox(height:6),Text(title,style:CW.text(27,displayFace:true,weight:FontWeight.w700,height:1.1,tracking:-1.1)),const SizedBox(height:5),Text(role,style:CW.text(13,color:CW.muted)),
+      CwText(journey?'Recruitment journey':'Recruitment update',style:CW.text(11,color:CW.jade,weight:FontWeight.w700)),
+      const SizedBox(height:6),CwText(title,style:CW.text(27,displayFace:true,weight:FontWeight.w700,height:1.1,tracking:-1.1)),const SizedBox(height:5),CwText(role,style:CW.text(13,color:CW.muted)),
       if(isAppointment)fact('calendar','Scheduled interview · EAT',time),
       if(isOffer)fact('work','Proposed compensation','22,000 ETB / month',extra:time),
       if(isInvite)fact('mail','Response window',time),
       if(status.isNotEmpty)Container(padding:const EdgeInsets.fromLTRB(13,11,13,11),decoration:BoxDecoration(color:CW.soft,borderRadius:BorderRadius.circular(12)),child:Row(children:[
-        const ReferenceIcon('check',size:16,color:CW.jade),const SizedBox(width:7),Expanded(child:Text(status,style:CW.text(12,color:CW.jade))),
+        const ReferenceIcon('check',size:16,color:CW.jade),const SizedBox(width:7),Expanded(child:CwText(status,style:CW.text(12,color:CW.jade))),
       ])),
-      if(reschedule&&isAppointment)Padding(padding:const EdgeInsets.only(top:12),child:Text('Requested: ${appointment.request} · ${appointment.note.isEmpty?'No additional note':appointment.note}',style:CW.text(13,color:CW.muted,height:1.6))),
-      const SizedBox(height:12),Text(isAppointment?'Review your appointment and let the employer know if you can attend.':isOffer?'${item!.meta}. Review the employment terms before responding.':isInvite?'${item!.meta}. Review the invitation before deciding whether to express interest.':isHistory?'Sample response recorded. No real response was sent.':isReview?'Employer is reviewing your application. No action is needed right now.':'Your application was received. We’ll show updates when available in the real app.',style:CW.text(13,color:CW.muted,height:1.6)),
+      if(reschedule&&isAppointment)Padding(padding:const EdgeInsets.only(top:12),child:CwText('Requested: ${appointment.request} · ${appointment.note.isEmpty?'No additional note':appointment.note}',style:CW.text(13,color:CW.muted,height:1.6),translate:false)),
+      const SizedBox(height:12),CwText(isAppointment?'Review your appointment and let the employer know if you can attend.':isOffer?'${item!.meta}. Review the employment terms before responding.':isInvite?'${item!.meta}. Review the invitation before deciding whether to express interest.':isHistory?'Sample response recorded. No real response was sent.':isReview?'Employer is reviewing your application. No action is needed right now.':'Your application was received. We’ll show updates when available in the real app.',style:CW.text(13,color:CW.muted,height:1.6)),
       if(journey)stages(timeline),
       if(isAppointment)...[
         if(!confirmed)recButton('Confirm attendance',()=>setState((){appointment=appointment.confirm();recruitmentForm='';notice='Sample attendance confirmed';}),primary:true),
@@ -449,17 +458,17 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         recButton(isOffer?'Decline offer':'Decline invitation',()=>beginResponse('decline')),
       ],
       if(recruitmentForm=='reschedule')...[
-        const SizedBox(height:12),Text('Preferred new time',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
-        TextField(controller:requestedTime,autofocus:true,decoration:InputDecoration(hintText:'YYYY-MM-DD HH:MM',errorText:formError.isEmpty?null:formError,filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
-        const SizedBox(height:12),Text('Note to employer (optional)',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
-        TextField(controller:employerNote,maxLength:240,minLines:3,maxLines:5,decoration:InputDecoration(hintText:'Explain your availability',filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
-        Text('The existing interview stays scheduled until the employer confirms a change.',style:CW.text(11,color:CW.muted,height:1.5)),
+        const SizedBox(height:12),CwText('Preferred new time',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
+        TextField(controller:requestedTime,autofocus:true,decoration:InputDecoration(hintText:'YYYY-MM-DD HH:MM',errorText:formError.isEmpty?null:referenceTranslate(formError,amharic:amharic),filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
+        const SizedBox(height:12),CwText('Note to employer (optional)',style:CW.text(12,weight:FontWeight.w600)),const SizedBox(height:6),
+        TextField(controller:employerNote,maxLength:240,minLines:3,maxLines:5,decoration:InputDecoration(hintText:referenceTranslate('Explain your availability',amharic:amharic),filled:true,fillColor:CW.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(10)))),
+        CwText('The existing interview stays scheduled until the employer confirms a change.',style:CW.text(11,color:CW.muted,height:1.5)),
         recButton('Send sample request',sendRequest,primary:true),recButton('Cancel',()=>beginResponse('')),
       ]else if(recruitmentForm.isNotEmpty)Container(margin:const EdgeInsets.only(top:12),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:CW.soft,borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Text('Confirm ${recruitmentForm=='accept'?'accepting this sample offer':recruitmentForm=='interested'?'expressing interest':'declining this sample ${isOffer?'offer':'invitation'}'}?',style:CW.text(13)),
+        CwText('Confirm ${recruitmentForm=='accept'?'accepting this sample offer':recruitmentForm=='interested'?'expressing interest':'declining this sample ${isOffer?'offer':'invitation'}'}?',style:CW.text(13)),
         recButton('Confirm response',()=>resolveSpot(recruitmentForm=='accept'?'Offer accepted':recruitmentForm=='interested'?'Interest expressed':isOffer?'Offer declined':'Invitation declined'),primary:true),recButton('Cancel',()=>beginResponse('')),
       ])),
-      const SizedBox(height:14),Text('Demo only · No real message, appointment change or employment decision is sent.',style:CW.text(11,color:CW.muted,height:1.5)),
+      const SizedBox(height:14),CwText('Demo only · No real message, appointment change or employment decision is sent.',style:CW.text(11,color:CW.muted,height:1.5)),
       if(!journey)recButton('View recruitment journey',()=>openPanel('journey')),
     ];
   }
@@ -483,26 +492,26 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               EmployerIdentity(job:job,saved:saved.contains(activeJob),onSave:()=>toggle(activeJob!),dark:true),
               const SizedBox(height:10),
-              Text(job.title,style:CW.text(26,displayFace:true,color:CW.ivory,weight:FontWeight.w600,variableWeight:650,height:1.13,tracking:-.91)),
+              CwText(job.title,style:CW.text(26,displayFace:true,color:CW.ivory,weight:FontWeight.w600,variableWeight:650,height:1.13,tracking:-.91)),
               const SizedBox(height:10),
-              Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const ReferenceIcon('pin',size:15,color:Color(0xffc6ddd1)),const SizedBox(width:4),Expanded(child:Text(job.meta,style:CW.text(12,color:const Color(0xffc6ddd1),height:1.4)))]),
+              Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const ReferenceIcon('pin',size:15,color:Color(0xffc6ddd1)),const SizedBox(width:4),Expanded(child:CwText(job.meta,style:CW.text(12,color:const Color(0xffc6ddd1),height:1.4)))]),
               const SizedBox(height:12),
               Wrap(spacing:5,crossAxisAlignment:WrapCrossAlignment.center,children:[
-                Text(job.pay,style:job.unit.isEmpty?CW.text(16,color:CW.mint,weight:FontWeight.w600,variableWeight:650,height:1.35):CW.text(25,displayFace:true,weight:FontWeight.w700,color:CW.mint,height:1.18,numbers:true)),
-                if(job.unit.isNotEmpty)Text(job.unit,style:CW.text(11,color:const Color(0xffc6ddd1))),
+                CwText(job.pay,style:job.unit.isEmpty?CW.text(16,color:CW.mint,weight:FontWeight.w600,variableWeight:650,height:1.35):CW.text(25,displayFace:true,weight:FontWeight.w700,color:CW.mint,height:1.18,numbers:true)),
+                if(job.unit.isNotEmpty)CwText(job.unit,style:CW.text(11,color:const Color(0xffc6ddd1))),
               ]),
-              const SizedBox(height:9),Text(job.schedule,style:CW.text(12,color:const Color(0xffc6ddd1))),
+              const SizedBox(height:9),CwText(job.schedule,style:CW.text(12,color:const Color(0xffc6ddd1))),
             ])),
           const SizedBox(height:18),
-          Text('About the opportunity',style:heading),const SizedBox(height:7),Text(copy,style:details),
-          const SizedBox(height:13),Text('Timing',style:heading),const SizedBox(height:7),Text(job.schedule,style:details),
-          const SizedBox(height:13),Text('Fictional job details for interaction testing. No real application is submitted.',style:CW.text(11,color:CW.muted,height:1.55)),
+          CwText('About the opportunity',style:heading),const SizedBox(height:7),CwText(copy,style:details),
+          const SizedBox(height:13),CwText('Timing',style:heading),const SizedBox(height:7),CwText(job.schedule,style:details),
+          const SizedBox(height:13),CwText('Fictional job details for interaction testing. No real application is submitted.',style:CW.text(11,color:CW.muted,height:1.55)),
           const SizedBox(height:13),
           actionButton('More opportunity actions',()=>openPanel('actions')),
         ];
       case 'actions':
         if(job==null)return [];
-        return [Text(job.title,style:CW.role(CwTypeRole.section)),
+        return [CwText(job.title,style:CW.role(CwTypeRole.section)),
           actionButton(saved.contains(activeJob)?'Remove saved job':'Save job',()=>toggle(activeJob!)),
           actionButton('View details',()=>openJob(activeJob!)),
           actionButton('Share opportunity',() async {await Clipboard.setData(ClipboardData(text:'${job.title} · ${job.employer}'));if(mounted)setState(()=>notice='Sample opportunity copied');}),
@@ -510,31 +519,33 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           actionButton('Hide opportunity',()=>openPanel('hide')),
           actionButton('Report suspicious vacancy',()=>openPanel('report'))];
       case 'hide':
-        return [const Text('Hide this opportunity from your discovery feed? Saved history is retained.'),
+        return [const CwText('Hide this opportunity from your discovery feed? Saved history is retained.'),
           actionButton('Hide opportunity',()=>setState((){hidden.add(activeJob!);panel=null;notice='Opportunity hidden';}),primary:true)];
       case 'report':
-        return [const Text('This is a simulated report. No report will be sent.'),
+        return [const CwText('This is a simulated report. No report will be sent.'),
           for(final reason in ['Misleading information','Suspicious payment request','Other concern'])
             actionButton(reason,()=>setState((){panel='report-confirm';notice=reason;}))];
       case 'report-confirm':
-        return [Text('Report reason: $notice'),const Text('Submit a simulated report?'),
+        return [CwText('Report reason: $notice'),const CwText('Submit a simulated report?'),
           actionButton('Submit report',()=>setState((){panel=null;notice='Sample report recorded';}),primary:true)];
       case 'activity':
       case 'journey':
         return recruitmentBody(panel=='journey');
       case 'response-recorded':
-        return [Text('Response recorded',style:CW.text(27,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:12),const Text('Your sample response has been recorded. The resolved item has left the priority deck.')];
+        return [CwText('Response recorded',style:CW.text(27,displayFace:true,weight:FontWeight.w700)),const SizedBox(height:12),const CwText('Your sample response has been recorded. The resolved item has left the priority deck.')];
       case 'notifications':
-        return [Text('Recruitment updates · ${entries.where((e)=>e.unread).length} unread',style:CW.text(13,color:CW.muted)),const SizedBox(height:12),if(entries.isEmpty)const Text('No updates.'),for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
+        return [CwText('Recruitment updates · ${entries.where((e)=>e.unread).length} unread',style:CW.text(13,color:CW.muted)),const SizedBox(height:12),if(entries.isEmpty)const CwText('No updates.'),for(final item in entries) AgendaRow(entry:item,onTap:()=>openActivity(item))];
+      case 'language':
+        return [for(final entry in [('English',false),('አማርኛ',true)]) Semantics(selected:amharic==entry.$2,child:OutlinedButton(onPressed:(){setState(()=>amharic=entry.$2);closePanel();},child:CwText(entry.$1,translate:false)))];
       case 'location':
         return [for(final city in ['Addis Ababa','Adama','Hawassa']) actionButton(city,()=>setState((){location=city;panel=null;}))];
       case 'workspace':
-        return [const Text('Worker workspace is active. Employer workspace will be designed separately.')];
+        return [const CwText('Worker workspace is active. Employer workspace will be designed separately.')];
       case 'filters':
         return [for(final f in [...OpenDiscovery.types,...OpenDiscovery.filters]) actionButton(f,()=>explore(f))];
       case 'preferences':
-        return [Text('${hidden.length} hidden opportunities'),for(final id in hidden.toList())
-          ListTile(title:Text(opportunities[id].title),trailing:TextButton(onPressed:()=>setState(()=>hidden.remove(id)),child:const Text('Restore'))),
+        return [CwText('${hidden.length} hidden opportunities'),for(final id in hidden.toList())
+          ListTile(title:CwText(opportunities[id].title),trailing:TextButton(onPressed:()=>setState(()=>hidden.remove(id)),child:const CwText('Restore'))),
           actionButton('Reset work preferences',()=>setState(()=>demoted.clear()))];
       default:return [];
     }
@@ -542,7 +553,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   String get panelTitle => switch(panel){
     'reader'=>'Opportunity details','actions'=>'Opportunity actions','activity'=>'Activity details',
     'response-recorded'=>'Recruitment update','journey'=>'Recruitment journey','location'=>'Select location',
-    'notifications'=>'Your activity','workspace'=>'Workspace','filters'=>'Discover opportunities',
+    'notifications'=>'Your activity','language'=>'Choose language','workspace'=>'Workspace','filters'=>'Discover opportunities',
     'preferences'=>'Discovery preferences','report'=>'Report opportunity','report-confirm'=>'Confirm report',
     
     'hide'=>'Hide opportunity',_=>'Details'};
@@ -554,37 +565,37 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       Align(alignment:full?Alignment.topCenter:Alignment.bottomCenter,child:TweenAnimationBuilder<double>(
         key:ValueKey(panel),tween:Tween(begin:isReduced?1:0,end:1),duration:isReduced?Duration.zero:full?ReferenceMotion.reader:ReferenceMotion.sheet,curve:ReferenceMotion.out,
         builder:(context,t,child)=>AnimatedBuilder(animation:_dismiss,builder:(context,_){final q=ReferenceMotion.exit.transform(_dismiss.value);return Transform.translate(offset:Offset(full?((1-t)*.25+q*.30)*width:0,full?0:(1-t)*h+_sheetDrag+(h-_sheetDrag)*q),child:Opacity(opacity:full?(.25+.75*t)*(1-q):1,child:child));}),
-        child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
+        child:FocusScope(node:_dialogScope,traversalEdgeBehavior:TraversalEdgeBehavior.closedLoop,child:Shortcuts(shortcuts:const {SingleActivator(LogicalKeyboardKey.escape):DismissIntent()},child:Actions(actions:{DismissIntent:CallbackAction<DismissIntent>(onInvoke:(_){closePanel();return null;})},child:Material(color:CW.ivory,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
           child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:full?h:h*.84),
             child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
               if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0.0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
                 child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:CW.line,borderRadius:BorderRadius.circular(4))))),
               Padding(padding:const EdgeInsets.fromLTRB(20,6,10,6),child:Row(children:[
-                Expanded(child:Semantics(header:true,child:Text(panelTitle,style:CW.role(CwTypeRole.section)))),
+                Expanded(child:Focus(focusNode:_dialogHeading,child:Semantics(header:true,child:CwText(panelTitle,style:CW.role(CwTypeRole.section))))),
                 IconButton(tooltip:'Close details',onPressed:closePanel,icon:Icon(full?Icons.arrow_back:Icons.close)),
               ])),
               Flexible(child:SingleChildScrollView(padding:const EdgeInsets.fromLTRB(20,12,20,24),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:panelBody()))),
-            ])))))),
+            ]))))))))),
     ]);
   }
-  Widget deviceContent(Size device) => MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale),disableAnimations:isReduced),
+  Widget deviceContent(Size device) => CwLocale(amharic:amharic,child:MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale),disableAnimations:isReduced),
     child:Material(color:CW.ivory,child:Stack(fit:StackFit.expand,children:[
-      IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:ClipRect(child:AnimatedBuilder(animation:_nav,builder:(context,child){
+      ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:ClipRect(child:AnimatedBuilder(animation:_nav,builder:(context,child){
         final p=ReferenceMotion.out.transform(_nav.value);
         return Stack(fit:StackFit.expand,children:[for(var i=0;i<5;i++) Offstage(offstage:i!=destination&&!(i==_previous&&p<1),
           child:ExcludeSemantics(excluding:i!=destination,child:IgnorePointer(ignoring:i!=destination,child:Transform.translate(
             offset:Offset(i==destination?_direction*device.width*(1-p):i==_previous?-_direction*device.width*p:0,0),
             child:i==0?home(device.width):page(device.width,i))))) ]);
-      }))),
+      }))))),
       Positioned(left:10,right:10,bottom:12,child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:device.height<=500&&device.width>device.height?560:device.width>=720?640:device.width>=431?530:device.width),
-        child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced)))),
+        child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced))))))),
       if(notice.isNotEmpty&&panel==null&&!showSplash) Positioned(left:18,right:18,bottom:82,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(14),
-        child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:Text(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
+        child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[Expanded(child:CwText(notice,style:CW.text(12,color:CW.white))),IconButton(tooltip:'Dismiss message',onPressed:()=>setState(()=>notice=''),icon:const Icon(Icons.close,color:CW.white,size:18))])))),
       if(refreshTitle.isNotEmpty||pullDistance>=12)Positioned(top:pullDistance>=12?(pullDistance*.22).clamp(2.0,28.0).toDouble():9,left:12,right:12,child:ReferenceLoadBanner(title:pullDistance>=12?(pullDistance>=84?'Release to refresh':'Pull to refresh'):refreshTitle,subtitle:refreshSubtitle,onRetry:loadPhase=='refresh-failed'?refresh:null,onDismiss:loadPhase=='refresh-failed'?cancelLoad:null)),
       if(panel!=null)overlay(device.width,device.height),
       if(coldFailed)ReferenceLoadError(offline:network=='Offline',onRetry:replay,onExit:cancelLoad),
       if(showSplash)ConnectionSplash(key:ValueKey(splashGeneration),reducedMotion:isReduced,handoff:!failedNetwork,logoTarget:_logoKey,wordTarget:_wordKey,onComplete:(){if(mounted&&!failedNetwork)setState(()=>showSplash=false);}),
-    ])));
+    ]))));
   @override
   Widget build(BuildContext context)=>Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
     final raw=sizes[selected];
@@ -595,22 +606,23 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),boxShadow:const [BoxShadow(color:Color(0x22052f31),blurRadius:24)]),
         child:ClipRRect(borderRadius:BorderRadius.circular(18),child:FittedBox(fit:BoxFit.contain,child:SizedBox(width:device.width,height:device.height,child:deviceContent(device))))))),
       Positioned(top:4,right:8,child:PopupMenuButton<String>(tooltip:'Preview device and orientation',icon:const Icon(Icons.phone_android,color:CW.petrol),
-        onSelected:(v){if(v=='rotate')setState(()=>landscape=!landscape);else if(v=='reduced')setState(()=>reduced=!reduced);else if(v=='replay')replay();
+        onSelected:(v){if(v=='rotate')setState(()=>landscape=!landscape);else if(v=='reduced')setState(()=>reduced=!reduced);else if(v=='replay')replay();else if(v=='locale')setState(()=>amharic=!amharic);
           else if(v=='window')setState(()=>currentWindow=true);else if(v.startsWith('text:'))setState(()=>textScale=double.parse(v.substring(5)));
           else setState((){selected=int.parse(v);currentWindow=false;});},
         itemBuilder:(context)=>[
-          for(var i=0;i<sizes.length;i++)CheckedPopupMenuItem(value:'$i',checked:i==selected&&!currentWindow,child:Text('${names[i]} · ${sizes[i].width.toInt()} × ${sizes[i].height.toInt()}')),
-          CheckedPopupMenuItem(value:'window',checked:currentWindow,child:const Text('Current window')),const PopupMenuDivider(),
-          CheckedPopupMenuItem(value:'rotate',checked:landscape,child:const Text('Landscape')),
-          CheckedPopupMenuItem(value:'reduced',checked:reduced,child:const Text('Reduce motion')),
-          for(final s in [1.0,1.25,1.5,2.0])CheckedPopupMenuItem(value:'text:$s',checked:s==textScale,child:Text('Text size ${(s*100).round()}%')),
-          const PopupMenuItem(value:'replay',child:Text('Replay splash animation')),
+          for(var i=0;i<sizes.length;i++)CheckedPopupMenuItem(value:'$i',checked:i==selected&&!currentWindow,child:CwText('${names[i]} · ${sizes[i].width.toInt()} × ${sizes[i].height.toInt()}')),
+          CheckedPopupMenuItem(value:'window',checked:currentWindow,child:const CwText('Current window')),const PopupMenuDivider(),
+          CheckedPopupMenuItem(value:'rotate',checked:landscape,child:const CwText('Landscape')),
+          CheckedPopupMenuItem(value:'reduced',checked:reduced,child:const CwText('Reduce motion')),
+          CheckedPopupMenuItem(value:'locale',checked:amharic,child:const CwText('አማርኛ')),
+          for(final s in [1.0,1.25,1.5,2.0])CheckedPopupMenuItem(value:'text:$s',checked:s==textScale,child:CwText('Text size ${(s*100).round()}%')),
+          const PopupMenuItem(value:'replay',child:CwText('Replay splash animation')),
         ])),
-      Positioned(top:4,right:56,child:PopupMenuButton<String>(tooltip:'Loading simulation',icon:const Icon(Icons.sync,color:CW.petrol),onSelected:(v){if(v=='cold')replay();else if(v=='refresh'){navigate(0);refresh();}else if(v.startsWith('network:'))setState(()=>network=v.substring(8));else setState(()=>loadMode=v.substring(5));},itemBuilder:(context)=>[for(final m in ['Approved hybrid','A — Quiet structure','B — Branded arrival','C — Progressive reveal'])CheckedPopupMenuItem(value:'mode:$m',checked:loadMode==m,child:Text(m)),const PopupMenuDivider(),for(final n in ['Connected','Slow connection','Offline','Request failed'])CheckedPopupMenuItem(value:'network:$n',checked:network==n,child:Text(n)),const PopupMenuDivider(),const PopupMenuItem(value:'cold',child:Text('Replay initial load')),const PopupMenuItem(value:'refresh',child:Text('Refresh existing Home'))])),
+      Positioned(top:4,right:56,child:PopupMenuButton<String>(tooltip:'Loading simulation',icon:const Icon(Icons.sync,color:CW.petrol),onSelected:(v){if(v=='cold')replay();else if(v=='refresh'){navigate(0);refresh();}else if(v.startsWith('network:'))setState(()=>network=v.substring(8));else setState(()=>loadMode=v.substring(5));},itemBuilder:(context)=>[for(final m in ['Approved hybrid','A — Quiet structure','B — Branded arrival','C — Progressive reveal'])CheckedPopupMenuItem(value:'mode:$m',checked:loadMode==m,child:CwText(m)),const PopupMenuDivider(),for(final n in ['Connected','Slow connection','Offline','Request failed'])CheckedPopupMenuItem(value:'network:$n',checked:network==n,child:CwText(n)),const PopupMenuDivider(),const PopupMenuItem(value:'cold',child:CwText('Replay initial load')),const PopupMenuItem(value:'refresh',child:CwText('Refresh existing Home'))])),
       Positioned(top:49,right:8,child:PopupMenuButton<String>(tooltip:'Data scenario',icon:const Icon(Icons.layers_outlined,color:CW.petrol),
         onSelected:setScenario,itemBuilder:(context)=>[for(final s in ['Standard','Long content','Undisclosed salary','Private employer','No personalized matches','Empty marketplace','New worker','Incomplete profile','Offline with cache','Expired opportunity','Busy recruitment','Offline first launch'])
-          CheckedPopupMenuItem(value:s,checked:s==scenario,child:Text(s))])),
-      Positioned(left:12,top:16,child:Text('${device.width.toInt()} × ${device.height.toInt()} · ${(scale*100).round()}%',style:CW.text(12,color:CW.jade))),
+          CheckedPopupMenuItem(value:s,checked:s==scenario,child:CwText(s))])),
+      Positioned(left:12,top:16,child:CwText('${device.width.toInt()} × ${device.height.toInt()} · ${(scale*100).round()}%',style:CW.text(12,color:CW.jade))),
     ]);
   })));
 }

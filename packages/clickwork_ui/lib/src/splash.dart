@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'foundations.dart';
+import 'reference_locale.dart';
 import 'reference_motion.dart';
 
 /// V22 connection sequence. The supplied keys refer to the actual Home header.
@@ -51,7 +52,8 @@ class _ConnectionSplashState extends State<ConnectionSplash> with SingleTickerPr
     final tagStyle=CW.text(13,color:const Color(0xffbbd9cf),height:1.45,tracking:.13);
     final nameMeasure=_measure('ClickWork',nameStyle,scaler,w-16);
     final tagWidth=math.min(260.0,w*.85);
-    final tagMeasure=_measure('Where people and opportunity meet.',tagStyle,scaler,tagWidth);
+    final tag=CwLocale.tr(context,'Where people and opportunity meet.');
+    final tagMeasure=_measure(tag,CwLocale.localizedStyle(context,tag,tagStyle),scaler,tagWidth);
     final stageGap=landscape?9.0:short?12.0:22.0,tagGap=short?4.0:10.0;
     final coreHeight=stage+stageGap+nameMeasure.height+tagGap+tagMeasure.height;
     final stageTop=(h-coreHeight)/2-(short?0:h*.03);
@@ -84,14 +86,14 @@ class _ConnectionSplashState extends State<ConnectionSplash> with SingleTickerPr
           child:Transform.rotate(angle:sign*math.pi/20*(1-p),child:Transform.scale(scale:.9+.1*p,child:_asset(asset)))));
       }
       final bridge=_phase(t,1.22,.65,const Cubic(.23,.76,.23,1));
-      final word=_copy(t,1.31,.57,Text('ClickWork',style:nameStyle,maxLines:1),curve:const Cubic(.2,.75,.22,1));
+      final word=_copy(t,1.31,.57,CwText('ClickWork',style:nameStyle,maxLines:1),curve:const Cubic(.2,.75,.22,1));
       return Semantics(label:'ClickWork is preparing your workspace',liveRegion:true,child:ExcludeSemantics(child:Stack(fit:StackFit.expand,children:[
         Opacity(opacity:scene,child:ColoredBox(color:CW.petrol,child:Stack(fit:StackFit.expand,children:[
           Opacity(opacity:decorations,child:CustomPaint(painter:SplashArt(time:t))),
           Positioned(top:topInset,left:side,right:side,child:Opacity(opacity:decorations,child:_copy(t,.15,.65,
-            Row(children:[Expanded(child:Text('WORK & OPPORTUNITY',style:CW.text(10,weight:FontWeight.w600,color:CW.mint,height:1.2,tracking:1.7))),
+            Row(children:[Expanded(child:CwText('WORK & OPPORTUNITY',style:CW.text(10,weight:FontWeight.w600,color:CW.mint,height:1.2,tracking:1.7))),
               const SizedBox(width:10),Container(width:6,height:6,decoration:const BoxDecoration(color:CW.amber,shape:BoxShape.circle)),const SizedBox(width:5),
-              Text('ETHIOPIA',style:CW.text(10,weight:FontWeight.w600,color:CW.mint,height:1.2,tracking:1.2))])))),
+              CwText('ETHIOPIA',style:CW.text(10,weight:FontWeight.w600,color:CW.mint,height:1.2,tracking:1.2))])))),
           Positioned(left:(w-stage)/2-10,top:stageTop-10,width:stage+20,height:stage+20,child:Opacity(opacity:orbitPhase*decorations,
             child:Transform.rotate(angle:(-50+32*orbitPhase)*math.pi/180,child:Transform.scale(scale:.8+.2*orbitPhase,
               child:const CustomPaint(painter:_StageArt(orbit:true)))))),
@@ -104,7 +106,7 @@ class _ConnectionSplashState extends State<ConnectionSplash> with SingleTickerPr
           ])),
           if(!leaving) Positioned.fromRect(rect:nameRect,child:word),
           Positioned(top:nameRect.bottom+tagGap,left:(w-tagWidth)/2,width:tagWidth,child:Opacity(opacity:decorations,
-            child:_copy(t,1.48,.45,Text('Where people and opportunity meet.',textAlign:TextAlign.center,style:tagStyle)))),
+            child:_copy(t,1.48,.45,CwText('Where people and opportunity meet.',textAlign:TextAlign.center,style:tagStyle)))),
           Positioned(bottom:footer,left:12,right:12,child:Opacity(opacity:decorations,child:_copy(t,.6,.5,
             Column(mainAxisSize:MainAxisSize.min,children:[
               Row(mainAxisAlignment:MainAxisAlignment.center,children:[for(var i=0;i<3;i++)...[
@@ -112,12 +114,12 @@ class _ConnectionSplashState extends State<ConnectionSplash> with SingleTickerPr
                 Opacity(opacity:.18+.82*_phase(t,[.45,1.1,1.8][i],.45),child:Transform.scale(scaleX:.5+.5*_phase(t,[.45,1.1,1.8][i],.45),scaleY:1,
                   child:Container(width:17,height:3,decoration:BoxDecoration(color:i==2?CW.amber:CW.mint,borderRadius:BorderRadius.circular(4))))),
               ]]),
-              const SizedBox(height:11),Text('Preparing your workspace',textAlign:TextAlign.center,style:CW.text(10,color:const Color(0xffd6e8df),weight:FontWeight.w500,height:1.3,tracking:.65)),
+              const SizedBox(height:11),CwText('Preparing your workspace',textAlign:TextAlign.center,style:CW.text(10,color:const Color(0xffd6e8df),weight:FontWeight.w500,height:1.3,tracking:.65)),
             ])))),
         ]))),
         if(leaving) Positioned.fromRect(rect:flyLogo,child:_asset('clickwork-symbol')),
         if(leaving) Positioned(left:wordOrigin.dx,top:wordOrigin.dy,width:nameRect.width,height:nameRect.height,
-          child:Transform.scale(alignment:Alignment.topLeft,scale:wordScale,child:Text('ClickWork',maxLines:1,style:nameStyle.copyWith(color:color)))),
+          child:Transform.scale(alignment:Alignment.topLeft,scale:wordScale,child:CwText('ClickWork',maxLines:1,style:nameStyle.copyWith(color:color)))),
       ])));
     }));
   });
