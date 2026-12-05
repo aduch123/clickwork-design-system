@@ -22,3 +22,7 @@ Eligible active items with positive time remaining. Exclude locally hidden job i
 Save/unsave, share sample text (clipboard or manual copy), lower the rank of the corresponding job type in For you, hide with explicit confirmation, restore through Profile, report with reason and explicit submission. Hide excludes the listing from discovery and spotlight, but retains saved jobs. Latest is not demoted by the preference. All actions are session-local; no live links or reports, and no real recruitment requests. These specific mechanics are implementation decisions to review. Production persistence, recommendation feedback, reports, trust and authorization require backend integration.
 
 V22 fixes: restore dialog heading and focus on content updates. Withdrawing a reschedule restores prior confirmed attendance; the original appointment remains unchanged. Production ranking policy and backend implementation remain provisional.
+
+## Current implementation and complete flow contracts
+
+See [interaction-contracts.md](interaction-contracts.md) for trigger/action/state/feedback/recovery matrix, form/modal details and toast. Shared ReferenceMotion and ReferenceSwipe implement reference timings and resisted swipe (axis lock12px, ratio1.4, commit >45px, resistance .24, max travel34px); physical-device verification remains open. Prototype uses session-local data and not the real business contract. Never equate mocked flow with production eligibility or authorization.

@@ -1,0 +1,36 @@
+# Current project state — December 5, 2026
+
+## Active branch and evidence
+- Repository: aduch123/clickwork-design-system; active branch feat/flutter-foundation. Main at af0236148a4b48bd2df6640d1e3cd5c11fe428c0 is older approved reference/docs, not current Flutter work.
+- Latest verified implementation before context consolidation: 32c2adf285f8b9ace5691122bc094e80a5efecb2; GitHub Actions run [47491717541](https://github.com/aduch123/clickwork-design-system/actions/runs/47491717541) succeeded (routine build/checks and quick capture). No final user Flutter acceptance.
+- This context-consolidation batch is documentation-only. Review branch head and CI independently; do not infer a new check has passed. Full historical evidence in docs/v22-parity-register.md; archived HTML test results do not certify Flutter.
+- Previously measured standard phone Home comparison improved >16 RGB delta from 20.53% to 15.73% at bea84b1, mean 20.85 to 14.23; subsequent fixes passed routine CI but no claim of perfect parity. Splash sampling may exclude mistimed frames.
+
+## Project phases
+| Area | Status | Next |
+|---|---|---|
+| Original product/UX discovery | Recovered partial audit | Verify current actual app repositories/contracts and scope |
+| Flagship HTML V22 | Design approved | Frozen; no edits |
+| Flutter foundation and Worker Home | Implemented, routine CI green at last verified implementation | Consolidated owner review; resolve visible/functional blockers |
+| Supporting destinations | Implemented mock navigation only | Design actual screen families after scope audit |
+| Remaining worker/employer/shared screen designs | Proposed inventory; not approved | Prioritize with product dependencies and owner |
+| Actual app integration | Not started | Inspect real repos, plan adapters and route/state ownership |
+| Production QA/release | Not started | Device, accessibility, locale, authorization, contracts and acceptance |
+
+## Existing prototype functionality
+Splash, header, notification indicator, mixed deck/ranking and swipe, discovery/search, Agenda, cards/saved, Focus Reader, preference/share/hide/report, recruitment response/confirmation/rescheduling, floating dock/navigation, English/Amharic, mock loading/offline/retry, exceptional scenarios and local profile preference, viewport/text/reduced-motion preview controls. All mock state. Shared widgets in package; host-level Reader/sheet/flow orchestration still in main.dart.
+
+## Open gaps
+Exact splash-frame capture and native date/time input, remaining measured fidelity, native touch/keyboard/safe area/accessibility and native-language review, full interaction/device/scenario acceptance, production models/permissions/API audit, all non-Home final designs. Consolidate rather than repeatedly micro-fix. Full gap history in parity register, not current checklist. No production source changes.
+
+## Next work (after knowledge consolidation)
+1. Verify production frontend/backend repository access or obtain exact repo identifiers/approved source export from owner; inspect read-only and fill application context and screen inventory with grounded module/routes/API facts. This can run independently of prototype review.
+2. Conduct single consolidated Worker Home review using current preview artifact and V22; fix consequential issues in one batch and get owner acceptance. No automatic main merge/tag.
+3. Prioritize next screen group (Explore is natural candidate from earlier migration plan, not a locked whole-product order); use agreed Flutter-first reuse workflow and screen template.
+4. Later integrate approved UI into actual project following prototype-handoff.md, not by copying mock state.
+
+## Parallel workstream update (December 5)
+Owner requested Codex implementation of finished designs while ChatGPT + owner design the next screen. [HANDOFFS.md](HANDOFFS.md) is the task queue. W01 Home prototype review/completion has a ready-to-assign pinned handoff; existing port is substantial and must be reused. It is not assigned/running yet. Design workstream may start Explore discovery/design immediately (suggested next group; owner can choose differently). Do not wait for W01 implementation or full CI. Actual-app integration tasks are separate, blocked until target/authorization/contracts are established, then may proceed feature-by-feature while later designs continue. No production changes or new design approvals in this documentation update.
+
+## Current design-stream starting point
+The owner plans to upload sanitized Flutter frontend and Spring Boot backend ZIP codebases for a grounded audit. They have not yet been supplied in this conversation. Review them read-only, establish as-is functionality and constraints, identify product/UX improvements without being limited to current backend behavior, then define the next screen family from real evidence. Preserve creative exploration (alternative compositions, component/interaction experiments, interactive review and explicit approval) while Codex independently works on approved implementation tasks when launched. [NEW-CHAT.md](NEW-CHAT.md) is the durable prompt for new design conversations. This is a documentation-only update; latest verified UI implementation remains the recorded checkpoint. W01-P assignment is ready; no actual Codex launch confirmed. Do not infer new design approvals, actual-app integration or successful tests from this update.

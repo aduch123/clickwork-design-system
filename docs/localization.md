@@ -6,4 +6,4 @@
 - Stable English identifiers underpin navigation, saved jobs, scenario and recruitment data. Search indexes English and translated mock titles/metadata.
 - Translation lookup is prototype presentation logic, not a production i18n architecture. Flutter implementation should use ARB keys, ICU plurals and reviewed locale-specific formats. Native language and real-device review outstanding.
 
-The V22 Amharic lookup is archived, not yet converted to Flutter ARB. No font binaries distributed. Native-language review and calendar decision remain open.
+The V22 Amharic lookup and date names are ported into reference_locale.dart and used by CwLocale/CwText; translated search is implemented. ARB/ICU production migration and native-language review remain open. No font binaries committed. Gregorian/EAT remains the approved prototype display; production calendar decision requires review.
