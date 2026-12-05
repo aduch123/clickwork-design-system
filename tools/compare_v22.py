@@ -22,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FONT_ROOT = ROOT / "packages/clickwork_ui/fonts"
 BUILD = ROOT / "apps/playground/build/web"
 REFERENCE = "references/worker-home-v22/app.html"
+SPLASH_TARGETS = (250, 900, 1500, 2100, 2650, 3500)
+# A capture interval must fall within this window on BOTH renderers.
+SPLASH_TOLERANCE_MS = 80
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -140,6 +143,8 @@ def html_page(browser, case, html_origin, flutter_origin, errors, *, splash=Fals
     page.add_init_script("""window.__qaSplashStart = null;
       new MutationObserver(()=>{if(window.__qaSplashStart===null && document.querySelector('.cw-splash'))window.__qaSplashStart=performance.now()})
       .observe(document,{childList:true,subtree:true});""")
+    if splash:
+        page.screenshot()  # Warm Chromium's screenshot path before timing starts.
     page.goto(f"{html_origin}/{REFERENCE}", wait_until="domcontentloaded")
     if splash:
         page.wait_for_selector(".cw-splash", state="visible")
@@ -169,6 +174,8 @@ def flutter_page(browser, case, html_origin, flutter_origin, errors, *, splash=F
       window.addEventListener('flutter-first-frame',()=>{window.__qaFlutterFirstFrame=performance.now()},{once:true});""")
     args = {k: case[k] for k in ("spot","locale","scale","panel","scenario","y") if k in case}
     args.update(parity="splash" if splash else "home", motion="normal" if splash else "reduce")
+    if splash:
+        page.screenshot()  # Warm capture without changing the application clock.
     page.goto(flutter_origin + "/?" + urlencode(args), wait_until="domcontentloaded")
     try:
         page.wait_for_function("document.querySelector('flutter-view') !== null && window.__qaFlutterFirstFrame !== null", timeout=30000)
@@ -189,14 +196,16 @@ def sample_splash(page, key, output, prefix):
     start = page.evaluate(f"window.{key}")
     if start is None:
         raise RuntimeError(f"No splash timing origin: {key}")
-    for target in (250, 900, 1500, 2100, 2650, 3500):
+    for target in SPLASH_TARGETS:
         now = page.evaluate("performance.now()")
         if start + target > now:
             page.wait_for_timeout(start + target - now)
-        elapsed = page.evaluate(f"performance.now()-window.{key}")
+        before = page.evaluate(f"performance.now()-window.{key}")
         path = output / f"splash-{target}-{prefix}.png"
         page.screenshot(path=str(path))
-        result[str(target)] = round(elapsed, 1)
+        after = page.evaluate(f"performance.now()-window.{key}")
+        result[str(target)] = {"before_ms": round(before, 1), "after_ms": round(after, 1)}
+        print(f"{prefix} splash {target}ms: capture interval {before:.1f}–{after:.1f}ms", flush=True)
     return result
 
 
@@ -213,7 +222,7 @@ def main():
     for family, file in FONT_FILES.items():
         asset = BUILD / "assets/packages/clickwork_ui/fonts" / file
         assert hashlib.sha256(asset.read_bytes()).hexdigest() == fonts[family], f"Flutter font mismatch: {family}"
-    errors, failures, report = [], [], []
+    errors, failures, report, unmatched = [], [], [], []
     with server(ROOT) as html_origin, server(BUILD) as flutter_origin, sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])
         cases = CASES[:1] if args.quick else CASES
@@ -251,19 +260,31 @@ def main():
             finally:
                 for context in list(browser.contexts):
                     context.close()
-        for target in (250, 900, 1500, 2100, 2650, 3500):
+        for target in SPLASH_TARGETS:
             a, b = out / f"splash-{target}-html.png", out / f"splash-{target}-flutter.png"
             if a.exists() and b.exists():
-                stats = pair_images(a, b, out / f"splash-{target}-comparison.png")
-                report.append({"case": f"splash-{target}", **stats})
+                intervals = [timing.get(prefix, {}).get(str(target)) for prefix in ("html", "flutter")]
+                matched = all(interval is not None and
+                              interval["before_ms"] >= target - SPLASH_TOLERANCE_MS and
+                              interval["after_ms"] <= target + SPLASH_TOLERANCE_MS
+                              for interval in intervals)
+                # Preserve the raw evidence, but never score an unmatched pair as parity evidence.
+                if matched:
+                    stats = pair_images(a, b, out / f"splash-{target}-comparison.png")
+                    report.append({"case": f"splash-{target}", **stats})
+                else:
+                    unmatched.append({"target_ms": target, "html": intervals[0], "flutter": intervals[1]})
+                    pair_images(a, b, out / f"splash-{target}-UNMATCHED.png")
+                    print(f"Splash {target}ms excluded from scored comparisons: {intervals}", flush=True)
         browser.close()
-    result = {"font_sha256": fonts, "captures": report, "splash_actual_ms": timing, "capture_failures": failures, "browser_errors": errors,
+    result = {"font_sha256": fonts, "captures": report, "splash_actual_ms": timing, "capture_failures": failures, "browser_errors": errors, "unmatched_splash_samples": unmatched, "splash_tolerance_ms": SPLASH_TOLERANCE_MS,
               "note": "Differences are diagnostic, not approved tolerances. Splash timestamps are sampled, not deterministic frame clocks."}
     (out / "report.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     lines = ["# V22 / Flutter rendered comparison", "", "No parity sign-off is inferred from successful capture.", "",
              "| Case | Different pixels | >16 RGB delta | Mean RGB absolute error |", "|---|---:|---:|---:|"]
     for row in report:
         lines.append(f"| {row['case']} | {row['different_pixels_percent']}% | {row['pixels_over_16_percent']}% | {row['mean_rgb_absolute_error']} |")
+    lines += ["", "## Splash timing exclusions", f"Capture intervals must both fit target ±{SPLASH_TOLERANCE_MS} ms. Unmatched images are diagnostic only.", *([f"- {row['target_ms']}ms: HTML {row['html']}; Flutter {row['flutter']}" for row in unmatched] or ["None"])]
     lines += ["", "## Capture failures", *(["- " + s for s in failures] or ["None"]), "", "## Browser errors", *(["- " + s for s in errors] or ["None"])]
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if failures or errors:

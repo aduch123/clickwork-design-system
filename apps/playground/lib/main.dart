@@ -342,7 +342,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       if(ids.length>1)...[
       const SizedBox(height:8),
       Row(children: [
-        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:CW.white,disabledBackgroundColor:CW.white.withValues(alpha:.35),side:BorderSide(color:const Color(0xffcbd9ce).withValues(alpha:index==0?.35:1))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
+        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:CW.white,disabledBackgroundColor:CW.white.withValues(alpha:.35),side:BorderSide(color:const Color(0xffcbd9ce).withValues(alpha: index == 0 ? 0.35 : 1.0))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
         Expanded(child: Row(mainAxisAlignment:MainAxisAlignment.center,children:[
           Flexible(child: Wrap(spacing:6,runSpacing:4,alignment:WrapAlignment.center,children:[
             for(var i=0;i<ids.length&&ids.length<=7;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
@@ -350,7 +350,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           ])),
           const SizedBox(width:8),CwText('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
         ])),
-        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:CW.white,disabledBackgroundColor:CW.white.withValues(alpha:.35),side:BorderSide(color:const Color(0xffcbd9ce).withValues(alpha:index==ids.length-1?.35:1))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
+        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:CW.white,disabledBackgroundColor:CW.white.withValues(alpha:.35),side:BorderSide(color:const Color(0xffcbd9ce).withValues(alpha: index == ids.length - 1 ? 0.35 : 1.0))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
       ]),
       ],
       const SizedBox(height:2),
