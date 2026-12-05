@@ -48,6 +48,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   final _dialogScope=FocusScopeNode(debugLabel:'V22 dialog'),_dialogHeading=FocusNode(debugLabel:'V22 heading',skipTraversal:true);
   FocusNode? _returnFocus;
   final _dockFocus=List.generate(5,(i)=>FocusNode(debugLabel:'V22 dock $i'));
+  final _dialogScroll=ScrollController(keepScrollOffset:false);
+  bool get keyboardOpen=>MediaQuery.viewInsetsOf(context).bottom>0;
   bool amharic=false;
   late final AnimationController _nav=AnimationController(vsync:this,duration:ReferenceMotion.navigation,value:1);
   late final AnimationController _deck=AnimationController(vsync:this,duration:ReferenceMotion.deck,value:1);
@@ -143,6 +145,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     for(final timer in _loadTimers){timer.cancel();}
     _noticeTimer?.cancel();
     for(final node in _dockFocus){node.dispose();}
+    _dialogScroll.dispose();
     _dialogScope.dispose();_dialogHeading.dispose();requestedTime.dispose();employerNote.dispose();shareController.dispose();shareFocus.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void cancelLoad(){
@@ -382,7 +385,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       return Wrap(spacing:gap,runSpacing:14,children:[for(final id in ids) SizedBox(width:cardWidth,child:ReferenceSkeleton(masked:destination==0&&revealStage<3,kind:'card',child:jobCard(id)))]);
     });
   }
-  EdgeInsets contentPadding(double w) {final h=currentWindow?MediaQuery.sizeOf(context).height:landscape?sizes[selected].width:sizes[selected].height;final size=Size(w,h);final side=ReferenceViewport.horizontal(w);return EdgeInsets.fromLTRB(side,ReferenceViewport.top(size),side,ReferenceViewport.bottom(size));}
+  EdgeInsets contentPadding(double w) {final h=currentWindow?MediaQuery.sizeOf(context).height:landscape?sizes[selected].width:sizes[selected].height;final size=Size(w,h);final side=ReferenceViewport.horizontal(w);return EdgeInsets.fromLTRB(side,ReferenceViewport.top(size),side,keyboardOpen?24:ReferenceViewport.bottom(size));}
   Widget home(double w) => NotificationListener<ScrollNotification>(onNotification:handlePull,child:CustomScrollView(
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
@@ -646,7 +649,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     final full=['reader','journey'].contains(panel)||(panel=='response-recorded'&&_responseInJourney);
     final wide=w>=720;
     final width=full?w:wide?math.min(560.0,w-40):math.min(430.0,w);
-    final maxHeight=full?h:wide?math.min(h*.86,850.0):math.min(h*.88,740.0);
+    final maxHeight=full?h:keyboardOpen?math.max(1.0,h-8):wide?math.min(h*.86,850.0):math.min(h*.88,740.0);
     final horizontal=wide?(full?math.max(28.0,(w-740)/2):28.0):20.0;
     return Stack(children:[
       Positioned.fill(child:TweenAnimationBuilder<double>(tween:Tween(begin:isReduced?1.0:0.0,end:1.0),duration:isReduced?Duration.zero:ReferenceMotion.veil,curve:const Cubic(.25,.1,.25,1),builder:(context,t,_)=>ModalBarrier(dismissible:true,onDismiss:closePanel,color:Color.lerp(Colors.transparent,panel=='reader'?const Color(0x90052f31):const Color(0x77052f31),t),semanticsLabel:'Close details'))),
@@ -655,7 +658,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
         builder:(context,t,child)=>AnimatedBuilder(animation:_dismiss,builder:(context,_){final q=ReferenceMotion.exit.transform(_dismiss.value);return FractionalTranslation(translation:Offset(full?(1-t)*.25+q*.30:0,full?0:(1-t)+q),child:Transform.translate(offset:Offset(0,full?0:_sheetDrag*(1-q)),child:Opacity(opacity:full?(.25+.75*t)*(1-q):1,child:child)));}),
         child:FocusScope(node:_dialogScope,child:Shortcuts(shortcuts:const {SingleActivator(LogicalKeyboardKey.escape):DismissIntent()},child:Actions(actions:{DismissIntent:CallbackAction<DismissIntent>(onInvoke:(_){closePanel();return null;})},child:Material(color:full?CW.ivory:CW.white,borderRadius:full?BorderRadius.zero:const BorderRadius.only(topLeft:Radius.circular(26),topRight:Radius.circular(42)),
           child:ConstrainedBox(constraints:BoxConstraints(maxWidth:width,maxHeight:maxHeight),
-            child:SizedBox(width:width,child:Column(mainAxisSize:full?MainAxisSize.max:MainAxisSize.min,children:[
+            child:SizedBox(width:width,height:full?maxHeight:null,child:SingleChildScrollView(key:const ValueKey('v22-dialog-scroll'),controller:_dialogScroll,primary:false,child:Column(mainAxisSize:MainAxisSize.min,children:[
               if(!full) GestureDetector(behavior:HitTestBehavior.opaque,onVerticalDragStart:(_)=>setState(()=>_sheetDrag=0),onVerticalDragUpdate:(d)=>setState(()=>_sheetDrag=math.max(0.0,_sheetDrag+d.delta.dy)),onVerticalDragCancel:()=>setState(()=>_sheetDrag=0),onVerticalDragEnd:(_){if(_sheetDrag>72){closePanel();}else{setState(()=>_sheetDrag=0);}},
                 child:Padding(padding:const EdgeInsets.symmetric(vertical:11),child:Container(width:42,height:4,decoration:BoxDecoration(color:const Color(0xffaebdb1),borderRadius:BorderRadius.circular(10))))),
               Padding(padding:EdgeInsets.fromLTRB(horizontal,full?(wide?24:18):(wide?16:12),horizontal,full?10:6),child:Row(children:[
@@ -664,10 +667,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
                 IconButton(tooltip:'Close details',onPressed:closePanel,style:IconButton.styleFrom(backgroundColor:CW.soft,foregroundColor:CW.petrol,minimumSize:const Size(44,44),maximumSize:const Size(44,44),padding:EdgeInsets.zero,tapTargetSize:MaterialTapTargetSize.shrinkWrap,shape:const CircleBorder()),icon:const Icon(Icons.close,size:26)),
               ])),
               if(full)Padding(padding:EdgeInsets.symmetric(horizontal:horizontal),child:const Divider(height:1,thickness:1,color:CW.line)),
-              Flexible(child:SingleChildScrollView(padding:EdgeInsets.fromLTRB(horizontal,full?18:12,horizontal,wide?(full?26:24):22),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[if(!['reader','activity','journey','response-recorded'].contains(panel))...[
+              Padding(padding:EdgeInsets.fromLTRB(horizontal,full?18:12,horizontal,wide?(full?26:24):22),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[if(!['reader','activity','journey','response-recorded'].contains(panel))...[
                 dialogHeading(panelTitle),const SizedBox(height:5),
-              ],...panelBody(),const SizedBox(height:20),FilledButton(onPressed:closePanel,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white,padding:const EdgeInsets.all(12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),child:CwText('Back',style:CW.text(14,color:CW.white))) ]))),
-            ]))))))))),
+              ],...panelBody(),const SizedBox(height:20),FilledButton(onPressed:closePanel,style:FilledButton.styleFrom(backgroundColor:CW.petrol,foregroundColor:CW.white,padding:const EdgeInsets.all(12),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12))),child:CwText('Back',style:CW.text(14,color:CW.white))) ])),
+            ])))))))))),
     ]);
   }
   Widget deviceContent(Size device) => CwLocale(amharic:amharic,child:MediaQuery(data:MediaQuery.of(context).copyWith(size:device,textScaler:TextScaler.linear(textScale),disableAnimations:isReduced),
@@ -679,7 +682,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             offset:Offset(i==destination?_direction*device.width*(1-p):i==_previous?-_direction*device.width*p:0,0),
             child:i==0?home(device.width):page(device.width,i))))) ]);
       }))))),
-      Positioned(left:10,right:10,bottom:ReferenceViewport.dockBottom(device),child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:ReferenceViewport.dockWidth(device)),
+      if(!keyboardOpen) Positioned(left:10,right:10,bottom:ReferenceViewport.dockBottom(device),child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:ReferenceViewport.dockWidth(device)),
         child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced,focusNodes:_dockFocus))))))),
       if(!showSplash) Positioned(left:16,right:16,bottom:18,child:IgnorePointer(child:ExcludeSemantics(excluding:notice.isEmpty||panel!=null,child:AnimatedOpacity(opacity:notice.isEmpty?0:1,duration:motion(200),curve:const Cubic(.25,.1,.25,1),child:TweenAnimationBuilder<double>(tween:Tween(end:notice.isEmpty?20.0:0.0),duration:motion(200),curve:const Cubic(.25,.1,.25,1),builder:(context,offset,child)=>Transform.translate(offset:Offset(0,offset),child:child),child:Center(child:Semantics(liveRegion:true,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(100),child:Padding(padding:const EdgeInsets.symmetric(horizontal:17,vertical:10),child:CwText(_lastNotice,style:CW.text(13,color:CW.white),textAlign:TextAlign.center)))))))))),
       if(refreshTitle.isNotEmpty||pullDistance>=12)Positioned(top:pullDistance>=12?(pullDistance*.22).clamp(2.0,28.0).toDouble():9,left:12,right:12,child:ReferenceLoadBanner(title:pullDistance>=12?(pullDistance>=84?'Release to refresh':'Pull to refresh'):refreshTitle,subtitle:refreshSubtitle,onRetry:loadPhase=='refresh-failed'?refresh:null,onDismiss:loadPhase=='refresh-failed'?cancelLoad:null)),
@@ -690,8 +693,11 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context)=>_directCapture?Scaffold(body:LayoutBuilder(builder:(context,c)=>deviceContent(Size(c.maxWidth,c.maxHeight)))):Scaffold(backgroundColor:const Color(0xffdce4dd),body:SafeArea(child:LayoutBuilder(builder:(context,c){
     final raw=sizes[selected];
-    final device=currentWindow?Size(math.max(1.0,c.maxWidth-24),math.max(1.0,c.maxHeight-64)):(landscape?Size(raw.height,raw.width):raw);
-    final scale=math.min(1.0,math.min((c.maxWidth-24)/device.width,(c.maxHeight-64)/device.height)).clamp(.01,1.0).toDouble();
+    // Preserve the preview's scale when the keyboard reduces the visual viewport.
+    final unoccludedHeight=c.maxHeight+MediaQuery.viewInsetsOf(context).bottom;
+    final nominal=currentWindow?Size(math.max(1.0,c.maxWidth-24),math.max(1.0,unoccludedHeight-64)):(landscape?Size(raw.height,raw.width):raw);
+    final scale=math.min(1.0,math.min((c.maxWidth-24)/nominal.width,(unoccludedHeight-64)/nominal.height)).clamp(.01,1.0).toDouble();
+    final device=keyboardOpen?Size(nominal.width,math.min(nominal.height,math.max(1.0,(c.maxHeight-64)/scale))):nominal;
     return Stack(children:[
       Center(child:Padding(padding:const EdgeInsets.only(top:50),child:Container(width:device.width*scale,height:device.height*scale,
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),boxShadow:const [BoxShadow(color:Color(0x22052f31),blurRadius:24)]),

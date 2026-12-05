@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clickwork_ui/clickwork_ui.dart';
 import 'package:clickwork_playground/main.dart';
@@ -80,5 +81,34 @@ void main(){
     await tester.pumpAndSettle();
     expect(find.text('Office Administrator'),findsOneWidget);
     expect(tester.takeException(),isNull,reason:'Compact phone splash completion');
+  });
+  testWidgets('V22 modal shares a scroll surface and closes with Escape',(tester) async{
+    await tester.pumpWidget(const ClickWorkPoc());
+    await tester.pump(const Duration(milliseconds:3300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    final dialog=find.byKey(const ValueKey('v22-dialog-scroll'));
+    expect(dialog,findsOneWidget);
+    expect(find.descendant(of:dialog,matching:find.byTooltip('Close details')),findsOneWidget);
+    expect(find.descendant(of:dialog,matching:find.text('Back')),findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(dialog,findsNothing);
+    expect(tester.takeException(),isNull);
+  });
+  testWidgets('Keyboard hides the dock until the viewport recovers',(tester) async{
+    await tester.pumpWidget(const ClickWorkPoc());
+    await tester.pump(const Duration(milliseconds:3300));
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingPill),findsOneWidget);
+    tester.view.viewInsets=const FakeViewPadding(bottom:240);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingPill),findsNothing);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingPill),findsOneWidget);
+    expect(tester.takeException(),isNull);
   });
 }
