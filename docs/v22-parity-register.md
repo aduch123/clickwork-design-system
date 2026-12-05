@@ -75,3 +75,7 @@ Restored V22 sheet widths/heights at the 720px breakpoint, full-width Reader/Rec
 ### Modal chrome and validation repair
 
 CI run 47423946950 failed analysis because the prior date-validation patch corrupted the regex literal. Repaired the source while retaining strict calendar tests. Restored the common ClickWork · Mock preview label, circular 44px soft close control, content-level heading focus and full-width Back dismissal from the frozen dialog. Reader and recruitment content headings are not duplicated. Source changes only; exact text case, modal scrolling and fallback focus when the trigger disappears remain open. New CI required.
+
+### Browser startup and fallback focus correction
+
+CI run 47425161922 passed both analyzers, widget tests and release build. Downloaded diagnostic artifact 15891375470: Flutter captures are absent because the browser raised `Incorrect locale information provided` before first frame. Compiled web engine uses Intl.Locale for navigator languages; QA now sets an explicit en-US browser locale on both sides (Amharic remains selected by the existing application locale control), logs page errors immediately, and records startup diagnostics on timeout. This is a targeted fix, not yet verified in CI; no readiness timeout is suppressed. Restored reference fallback to the active dock control when the original dialog trigger no longer has usable focus. Actual keyboard traversal, modal scrolling and native screen-reader verification remain open.

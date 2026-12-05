@@ -199,7 +199,8 @@ class AgendaRow extends StatelessWidget {
 }
 
 class FloatingPill extends StatefulWidget {
-  const FloatingPill({super.key,required this.selected,required this.onSelect,this.reducedMotion=false});
+  const FloatingPill({super.key,required this.selected,required this.onSelect,this.reducedMotion=false,this.focusNodes});
+  final List<FocusNode>? focusNodes;
   final int selected;
   final ValueChanged<int> onSelect;
   final bool reducedMotion;
@@ -259,7 +260,7 @@ class _FloatingPillState extends State<FloatingPill> with SingleTickerProviderSt
         return Stack(clipBehavior:Clip.none,children:[
           Positioned.fromRect(rect:Rect.lerp(origin[previous],target[widget.selected],progress)!,child:DecoratedBox(decoration:BoxDecoration(color:CW.petrol,borderRadius:radius))),
           for(var i=0;i<5;i++) Positioned.fromRect(rect:target[i],child:Semantics(selected:i==widget.selected,button:true,label:CwLocale.tr(context,FloatingPill.labels[i]),
-            child:Tooltip(message:CwLocale.tr(context,FloatingPill.labels[i]),child:InkWell(borderRadius:radius,onTap:()=>widget.onSelect(i),
+            child:Tooltip(message:CwLocale.tr(context,FloatingPill.labels[i]),child:InkWell(focusNode:widget.focusNodes?[i],borderRadius:radius,onTap:()=>widget.onSelect(i),
               child:Stack(clipBehavior:Clip.none,children:[
                 if(labelVisible(i,widget.selected)) Positioned.fill(child:Padding(padding:const EdgeInsets.symmetric(horizontal:4),
                   child:stacked?Column(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(height:22),const SizedBox(height:3),

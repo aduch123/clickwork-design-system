@@ -47,6 +47,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   }
   final _dialogScope=FocusScopeNode(debugLabel:'V22 dialog'),_dialogHeading=FocusNode(debugLabel:'V22 heading',skipTraversal:true);
   FocusNode? _returnFocus;
+  final _dockFocus=List.generate(5,(i)=>FocusNode(debugLabel:'V22 dock $i'));
   bool amharic=false;
   late final AnimationController _nav=AnimationController(vsync:this,duration:ReferenceMotion.navigation,value:1);
   late final AnimationController _deck=AnimationController(vsync:this,duration:ReferenceMotion.deck,value:1);
@@ -141,6 +142,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     for (final controller in scrolls) { controller.dispose(); }
     for(final timer in _loadTimers){timer.cancel();}
     _noticeTimer?.cancel();
+    for(final node in _dockFocus){node.dispose();}
     _dialogScope.dispose();_dialogHeading.dispose();requestedTime.dispose();employerNote.dispose();shareController.dispose();shareFocus.dispose();search.dispose(); homeSearch.dispose(); _nav.dispose(); _deck.dispose(); _dismiss.dispose(); super.dispose();
   }
   void cancelLoad(){
@@ -192,7 +194,14 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     if(panel==null)_returnFocus=FocusManager.instance.primaryFocus;
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&panel!=null)_dialogHeading.requestFocus();});
   }
-  void restoreFocus(){final previous=_returnFocus;_returnFocus=null;WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&previous?.context!=null&&previous!.canRequestFocus)previous.requestFocus();});}
+  void restoreFocus(){
+    final previous=_returnFocus;_returnFocus=null;
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      if(!mounted||panel!=null)return;
+      if(previous!=null&&previous.context!=null&&previous.canRequestFocus&&previous is! FocusScopeNode){previous.requestFocus();}
+      else if(_dockFocus[destination].context!=null){_dockFocus[destination].requestFocus();}
+    });
+  }
   void openPanel(String value){focusDialog();setState(()=>panel=value);}
   Future<void> closePanel() async {
     if(panel==null||_closing)return;
@@ -671,7 +680,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
             child:i==0?home(device.width):page(device.width,i))))) ]);
       }))))),
       Positioned(left:10,right:10,bottom:ReferenceViewport.dockBottom(device),child:Align(alignment:Alignment.bottomCenter,child:ConstrainedBox(constraints:BoxConstraints(maxWidth:ReferenceViewport.dockWidth(device)),
-        child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced))))))),
+        child:ExcludeFocus(excluding:showSplash||panel!=null||coldFailed,child:ExcludeSemantics(excluding:showSplash||panel!=null||coldFailed,child:IgnorePointer(ignoring:showSplash||panel!=null||coldFailed,child:FloatingPill(selected:destination,onSelect:navigate,reducedMotion:isReduced,focusNodes:_dockFocus))))))),
       if(!showSplash) Positioned(left:16,right:16,bottom:18,child:IgnorePointer(child:ExcludeSemantics(excluding:notice.isEmpty||panel!=null,child:AnimatedOpacity(opacity:notice.isEmpty?0:1,duration:motion(200),curve:const Cubic(.25,.1,.25,1),child:TweenAnimationBuilder<double>(tween:Tween(end:notice.isEmpty?20.0:0.0),duration:motion(200),curve:const Cubic(.25,.1,.25,1),builder:(context,offset,child)=>Transform.translate(offset:Offset(0,offset),child:child),child:Center(child:Semantics(liveRegion:true,child:Material(color:CW.petrol,borderRadius:BorderRadius.circular(100),child:Padding(padding:const EdgeInsets.symmetric(horizontal:17,vertical:10),child:CwText(_lastNotice,style:CW.text(13,color:CW.white),textAlign:TextAlign.center)))))))))),
       if(refreshTitle.isNotEmpty||pullDistance>=12)Positioned(top:pullDistance>=12?(pullDistance*.22).clamp(2.0,28.0).toDouble():9,left:12,right:12,child:ReferenceLoadBanner(title:pullDistance>=12?(pullDistance>=84?'Release to refresh':'Pull to refresh'):refreshTitle,subtitle:refreshSubtitle,onRetry:loadPhase=='refresh-failed'?refresh:null,onDismiss:loadPhase=='refresh-failed'?cancelLoad:null)),
       if(panel!=null)overlay(device.width,device.height),

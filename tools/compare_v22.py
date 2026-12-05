@@ -109,7 +109,10 @@ def pair_images(html, flutter, output):
 
 
 def configure(page, font_origin, allowed, errors):
-    page.on("pageerror", lambda error: errors.append(str(error)))
+    def page_error(error):
+        errors.append(str(error))
+        print(f"Browser error: {error}", flush=True)
+    page.on("pageerror", page_error)
     def route(request):
         url = request.request.url
         if "fonts.googleapis.com" in url:
@@ -124,7 +127,7 @@ def configure(page, font_origin, allowed, errors):
 def html_page(browser, case, html_origin, flutter_origin, errors, *, splash=False):
     width, height = case.get("size", (390, 844))
     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1,
-                            reduced_motion="no-preference" if splash else "reduce")
+                            locale="en-US", reduced_motion="no-preference" if splash else "reduce")
     page.set_default_timeout(20000)
     page.set_default_navigation_timeout(20000)
     configure(page, html_origin, (html_origin, flutter_origin), errors)
@@ -158,7 +161,7 @@ def html_page(browser, case, html_origin, flutter_origin, errors, *, splash=Fals
 def flutter_page(browser, case, html_origin, flutter_origin, errors, *, splash=False):
     width, height = case.get("size", (390, 844))
     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1,
-                            reduced_motion="no-preference" if splash else "reduce")
+                            locale="en-US", reduced_motion="no-preference" if splash else "reduce")
     page.set_default_timeout(20000)
     page.set_default_navigation_timeout(20000)
     configure(page, html_origin, (html_origin, flutter_origin), errors)
@@ -167,7 +170,15 @@ def flutter_page(browser, case, html_origin, flutter_origin, errors, *, splash=F
     args = {k: case[k] for k in ("spot","locale","scale","panel","scenario","y") if k in case}
     args.update(parity="splash" if splash else "home", motion="normal" if splash else "reduce")
     page.goto(flutter_origin + "/?" + urlencode(args), wait_until="domcontentloaded")
-    page.wait_for_function("document.querySelector('flutter-view') !== null && window.__qaFlutterFirstFrame !== null", timeout=30000)
+    try:
+        page.wait_for_function("document.querySelector('flutter-view') !== null && window.__qaFlutterFirstFrame !== null", timeout=30000)
+    except Exception:
+        print("Flutter startup diagnostics:", page.evaluate("""() => ({
+          language: navigator.language, languages: Array.from(navigator.languages),
+          view: !!document.querySelector('flutter-view'), firstFrame: window.__qaFlutterFirstFrame,
+          resources: performance.getEntriesByType('resource').map(x=>({name:x.name,status:x.responseStatus}))
+        })"""), flush=True)
+        raise
     if not splash:
         page.wait_for_timeout(3500 if case.get("edge", "").startswith("offline") else 500)
     return page
