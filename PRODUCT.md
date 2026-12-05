@@ -30,3 +30,6 @@ Release exclusions recovered from the December planning discussion: payroll, esc
 
 ## Evidence limits
 Recovered from original December 4 planning context and the frozen V22 register; current design repo inspected on December 5, 2026. Exact production repo names/branches, schema, lifecycle enums, auth/roles, payment/trust contracts and release list are not currently verifiable. See [application context](docs/integration/application-context.md). Do not treat provisional screen inventory as approved business requirements.
+
+## Product improvement authority
+The owner explicitly reaffirmed that design may rethink features, navigation, employment and recruitment flows rather than being restricted to the current backend. Existing frontend/backend source should establish what is real today, not define the desired future experience. New requirements remain proposals until approved; document what backend changes they would require and preserve data integrity, authorization and release constraints. Examples from approved V22 direction include mixed priority item types, stable selection/eligibility, direct Explore, compact nonduplicate Agenda, contextual recruitment journeys and local preferences. These are design contracts, not evidence of implemented production APIs. See WORKFLOW.md for the improvement and approval process.

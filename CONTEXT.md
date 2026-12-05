@@ -31,3 +31,6 @@ Before starting, check current branch/head and PROGRESS.md; after meaningful cha
 
 ## Parallel workstreams
 Owner + ChatGPT design upcoming screen groups while Codex implements already approved designs. Read [HANDOFFS.md](HANDOFFS.md) for queue, handoff pins and task status. The first Codex task is [W01 Home prototype completion/review](handoffs/W01-home.md), ready to assign, not yet launched. Actual-app integration is a separate task type and requires verified repo/authorization. Next design candidate is Explore (not yet approved). Work on isolated branches/worktrees, reconcile shared changes through review. Do not pause design solely because implementation is underway.
+
+## Product-led creative rule
+Audit actual app code as evidence, not a ceiling. Owner explicitly reaffirmed on December 5 that redesign can extend to product/business logic and justified backend changes. Explore alternative UX and compositions before locking designs; distinguish as-is contracts, approved target behavior and proposed changes. Generated images are directional only; approve actual interactive design. See WORKFLOW.md. Actual-app integration and backend changes require their own authorized tasks.

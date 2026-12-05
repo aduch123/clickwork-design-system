@@ -27,3 +27,6 @@ Records: [0001](decisions/0001-design-baseline.md), [0002](decisions/0002-flutte
 
 ## Parallel delivery decision
 Owner requested ChatGPT + owner continue creative design while Codex implements completed designs (December 5). Accepted parallel workstreams, task-specific branches, pinned approved references, shared handoff queue, review before acceptance, and separate actual-project integration task type. [ADR 0005](decisions/0005-parallel-design-implementation.md) records the agreement. Implementation branch/worktree conventions are operational recommendations, not a product design decision.
+
+## Product-led redesign reaffirmation
+December 5: owner clarified that providing frontend/backend codebases must not limit redesign to existing backend functionality. Accepted principle: improve product, UX and UI together, propose justified backend changes, distinguish existing implementation from target design and obtain approval before modifying consequential business rules. Original Home's four composition explorations and iterative component/interaction experiments are methodology evidence; their rejected/superseded compositions are not final design requirements. No new feature or production change approved by this clarification.
