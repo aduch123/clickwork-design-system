@@ -24,3 +24,6 @@ Current index of accepted decisions, historical experiments and open choices. Se
 Production ranking, API contracts, lifecycle and authorization, payment/trust scope, final employer navigation and all non-Home screen compositions, launcher/auth design, production localization architecture, native calendar/keyboard/physical-device testing, exact animation parity, final Flutter Home acceptance. Do not infer approval from an early experiment or green CI. Full rejected-alternative rationale not recoverable; where evidence absent mark unknown. Keep source and outcome of new design choices in separate ADR files.
 
 Records: [0001](decisions/0001-design-baseline.md), [0002](decisions/0002-flutter-shared-ui.md), [0003](decisions/0003-repository-workflow.md), [0004](decisions/0004-delivery-context.md).
+
+## Parallel delivery decision
+Owner requested ChatGPT + owner continue creative design while Codex implements completed designs (December 5). Accepted parallel workstreams, task-specific branches, pinned approved references, shared handoff queue, review before acceptance, and separate actual-project integration task type. [ADR 0005](decisions/0005-parallel-design-implementation.md) records the agreement. Implementation branch/worktree conventions are operational recommendations, not a product design decision.

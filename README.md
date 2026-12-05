@@ -17,3 +17,6 @@ flutter build web --release --no-web-resources-cdn
 python3 -m http.server 8081 --directory build/web
 ```
 Open http://localhost:8081, or use flutter run -d chrome for debug. Fonts/licenses prepared locally from pinned sources, not committed. No backend/emulator required for web review. CI creates artifacts, does not publish automatically. Quick comparison on routine CI, full manual acceptance separately. Refer to PROGRESS.md for current verified run. Do not publish private product data, alter frozen references, or merge/tag as approved without owner acceptance.
+
+## Parallel design and implementation
+Read [HANDOFFS.md](HANDOFFS.md) for the Codex queue and [W01 handoff](handoffs/W01-home.md). Owner + ChatGPT continue next screen design while Codex works independently on approved screen groups. Prototype and actual-app integration are separate task types; use isolated branches/worktrees and review pinned references.

@@ -28,3 +28,6 @@ Exact splash-frame capture and native date/time input, remaining measured fideli
 2. Conduct single consolidated Worker Home review using current preview artifact and V22; fix consequential issues in one batch and get owner acceptance. No automatic main merge/tag.
 3. Prioritize next screen group (Explore is natural candidate from earlier migration plan, not a locked whole-product order); use agreed Flutter-first reuse workflow and screen template.
 4. Later integrate approved UI into actual project following prototype-handoff.md, not by copying mock state.
+
+## Parallel workstream update (December 5)
+Owner requested Codex implementation of finished designs while ChatGPT + owner design the next screen. [HANDOFFS.md](HANDOFFS.md) is the task queue. W01 Home prototype review/completion has a ready-to-assign pinned handoff; existing port is substantial and must be reused. It is not assigned/running yet. Design workstream may start Explore discovery/design immediately (suggested next group; owner can choose differently). Do not wait for W01 implementation or full CI. Actual-app integration tasks are separate, blocked until target/authorization/contracts are established, then may proceed feature-by-feature while later designs continue. No production changes or new design approvals in this documentation update.

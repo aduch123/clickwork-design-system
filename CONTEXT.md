@@ -28,3 +28,6 @@ Modern Organic, Digital Craft, exact approved symbol and palette. Reuse foundati
 
 ## Continuity
 Before starting, check current branch/head and PROGRESS.md; after meaningful changes, update the screen/component spec, decision record if needed, and PROGRESS.md (verified evidence, gaps, next work). Never treat a green build as user design approval. Avoid repetitive micro-commits and needless CI polling; do substantial work and verify in batches. See WORKFLOW.md.
+
+## Parallel workstreams
+Owner + ChatGPT design upcoming screen groups while Codex implements already approved designs. Read [HANDOFFS.md](HANDOFFS.md) for queue, handoff pins and task status. The first Codex task is [W01 Home prototype completion/review](handoffs/W01-home.md), ready to assign, not yet launched. Actual-app integration is a separate task type and requires verified repo/authorization. Next design candidate is Explore (not yet approved). Work on isolated branches/worktrees, reconcile shared changes through review. Do not pause design solely because implementation is underway.

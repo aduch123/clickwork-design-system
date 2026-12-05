@@ -14,3 +14,5 @@ Start at [CONTEXT.md](../CONTEXT.md), [PRODUCT.md](../PRODUCT.md), [UX.md](../UX
 | [testing](testing.md), [v22-parity-register](v22-parity-register.md), [home-migration-progress](home-migration-progress.md), [foundation-validation](foundation-validation.md) | QA, evidence and historical checkpoints |
 
 Original [V22 design register](../references/worker-home-v22/DESIGN-REGISTER.md) and exact app.html/index.html are preserved. No other destination has final screen design approval.
+
+Parallel workstream coordination: [HANDOFFS.md](../HANDOFFS.md), [handoff template](../handoffs/TEMPLATE.md) and [ADR 0005](../decisions/0005-parallel-design-implementation.md).
