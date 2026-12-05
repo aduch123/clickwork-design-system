@@ -11,7 +11,7 @@ The initial design reference and docs are approved-direction material; the repos
 
 ## Run the Flutter foundation (this branch)
 
-This is the patched PoC reorganization, not full Worker Home. It retains the three representative ports, mock fixtures and device switcher. Shared widgets and four logo assets reside in `packages/clickwork_ui`. Use Flutter 3.44.8 / Dart 3.12.2.
+This branch contains the integrated Worker Home Flutter prototype, local sample journeys, shared UI package and device switcher. It is a delivery candidate, not a production app or an approved pixel-perfect replacement for V22. See [prototype handoff](docs/prototype-handoff.md) for scope, current checks and integration boundaries. Shared widgets and four logo assets reside in `packages/clickwork_ui`. Use Flutter 3.44.8 / Dart 3.12.2.
 
 ```bash
 python3 tools/generate_tokens.py --check

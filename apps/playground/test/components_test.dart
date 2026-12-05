@@ -111,4 +111,13 @@ void main(){
     expect(find.byType(FloatingPill),findsOneWidget);
     expect(tester.takeException(),isNull);
   });
+  testWidgets('Expired saved opportunity exposes the closed state and still opens',(tester) async{
+    var opened=false;
+    const job=Opportunity('Sample job','Sample employer','Regular employment','Addis Ababa','15,000','ETB / month','Closed Dec 3','Matches your occupation',expired:true);
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:OrganicFold(job:job,saved:true,onSave:(){},onOpen:()=>opened=true,onHold:(){}))));
+    expect(find.text('Applications closed'),findsOneWidget);
+    expect(find.text('Matches your occupation'),findsNothing);
+    await tester.tap(find.byTooltip('View details'));
+    expect(opened,true);
+  });
 }

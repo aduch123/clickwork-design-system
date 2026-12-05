@@ -9,3 +9,7 @@ The previous font CI run 47405947151 downloaded fonts successfully but failed st
 ## V22 fidelity correction
 
 Compared user screenshot against the preserved 390×844 home and activity references and the actual V22 CSS/SVG. Ported outline icon paths and discovery artwork, reference surface colors and shadow values, header control geometry, proportional slice scaling for spotlight ribbons, card folds and stack spacing. Restored spotlight job bookmark and Project Assistant Reader. Fonts remain the approved Digital Craft rather than the reference capture's fallback. This is source-level correction; rendered parity has not yet been established. Initial integrated Home CI run 47407014338 passed before this batch.
+
+## Delivery-oriented prototype checkpoint
+
+The user approved batching meaningful remaining prototype work and keeping production integration a separate phase. CI run 47491230886 succeeded at d40374a. This batch addresses missing profile preference interaction on Home, local preference persistence for the preview session, translated discovery search, explicit expired saved-job label and Reader notice, and the reference endnote. Added an expired-card behavior test and a handoff checklist. New commit requires verification. Existing small visual differences and exact splash frames are documented follow-up items, not reasons to repeat a per-pixel iteration indefinitely. No production source changed.

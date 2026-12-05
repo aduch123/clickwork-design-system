@@ -7,9 +7,9 @@ import 'dart:math' as math;
 
 class Opportunity {
   const Opportunity(this.title, this.employer, this.type, this.meta, this.pay,
-    this.unit, this.schedule, this.reason, {this.company = false,this.photo=false,this.identityHidden=false});
+    this.unit, this.schedule, this.reason, {this.company = false,this.photo=false,this.identityHidden=false,this.expired=false});
   final String title, employer, type, meta, pay, unit, schedule, reason;
-  final bool company,photo,identityHidden;
+  final bool company,photo,identityHidden,expired;
 }
 
 class OrganicFold extends StatelessWidget {
@@ -27,7 +27,7 @@ class OrganicFold extends StatelessWidget {
           EmployerIdentity(job:job,saved:saved,onSave:onSave),
           const SizedBox(height:10),CwText(job.title,style:CW.role(CwTypeRole.jobTitle,viewportWidth:MediaQuery.sizeOf(context).width)), const SizedBox(height:4), Row(crossAxisAlignment: CrossAxisAlignment.start,children:[const ReferenceIcon('pin',size:15,color:CW.muted),const SizedBox(width:4),Expanded(child:CwText(job.meta,style:CW.text(12,color:CW.muted)))]),
         ])),
-        ClipRRect(borderRadius: const BorderRadius.only(topRight: Radius.circular(27)), child: ColoredBox(color: const Color(0xffe4eee3), child: Stack(children:[const Positioned.fill(child:CustomPaint(painter:_FoldArt())), Padding(padding:const EdgeInsets.fromLTRB(15,11,15,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:5,children:[CwText(job.pay,style:job.unit.isEmpty?CW.text(16,weight:FontWeight.w600,variableWeight:650,height:1.35):CW.role(CwTypeRole.jobPay,viewportWidth:MediaQuery.sizeOf(context).width)),if(job.unit.isNotEmpty)CwText(job.unit,style:CW.text(11,color:CW.muted))]),CwText(job.schedule,style:CW.text(12,color:CW.muted))])),_RoundArrow(onTap:onOpen,dark:true)]),const SizedBox(height:7),Row(children:[const ReferenceIcon('check',size:15,color:CW.jade),const SizedBox(width:6),Expanded(child:CwText(job.reason,style:CW.text(12,color:CW.jade,weight:FontWeight.w500)))])]))]))),
+        ClipRRect(borderRadius: const BorderRadius.only(topRight: Radius.circular(27)), child: ColoredBox(color: const Color(0xffe4eee3), child: Stack(children:[const Positioned.fill(child:CustomPaint(painter:_FoldArt())), Padding(padding:const EdgeInsets.fromLTRB(15,11,15,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Wrap(crossAxisAlignment:WrapCrossAlignment.center,spacing:5,children:[CwText(job.pay,style:job.unit.isEmpty?CW.text(16,weight:FontWeight.w600,variableWeight:650,height:1.35):CW.role(CwTypeRole.jobPay,viewportWidth:MediaQuery.sizeOf(context).width)),if(job.unit.isNotEmpty)CwText(job.unit,style:CW.text(11,color:CW.muted))]),CwText(job.schedule,style:CW.text(12,color:CW.muted))])),_RoundArrow(onTap:onOpen,dark:true)]),const SizedBox(height:7),Row(children:[ReferenceIcon(job.expired?'clock':'check',size:15,color:job.expired?const Color(0xff71531e):CW.jade),const SizedBox(width:6),Expanded(child:CwText(job.expired?'Applications closed':job.reason,style:CW.text(12,color:job.expired?const Color(0xff71531e):CW.jade,weight:FontWeight.w500)))])]))]))),
       ]))))));
   }
 }

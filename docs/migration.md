@@ -9,3 +9,7 @@
 7. Integrate tagged UI package into the production app after backend contract/authorization and native device tests. Hosting is a separate authenticated-preview decision.
 
 Do not merge a partial PoC as if it were the complete Home.
+
+## Delivery sequencing update
+
+Prioritize a usable Worker Home prototype and a single consolidated review. Keep all V22 decisions and reference files unchanged. Run routine build/analyze/tests and quick capture; perform full visual/interaction review as one acceptance batch, fixing delivery-blocking regressions first. Do not claim pixel-perfect parity or approve a canonical tag without user acceptance. Supporting destinations remain navigation demonstrations, not new screen designs. Production integration is a separate task after prototype review; the actual Flutter application and backend contracts must be inspected before integration.
