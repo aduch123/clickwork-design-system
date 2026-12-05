@@ -21,3 +21,6 @@ The December 4 original planning discussion described an existing frontend and n
 
 ## Separation of responsibilities
 Design package renders UI and accepts presentation models/callbacks. Actual app owns real navigation, Riverpod session/providers, API calls (Dio if confirmed), permissions, persistence, server data and error handling. Backend remains authoritative for recruitment, job eligibility, money, trust and authorization. Demo clock, fixtures, session-only ranking and fake actions must never be promoted as business implementation. See [prototype handoff](../prototype-handoff.md).
+
+## Planned source intake
+Owner intends to supply two sanitized ZIPs (actual Flutter frontend and Spring Boot backend). Await actual accessible bytes, identify revision/provenance if supplied, inspect source read-only and separate confirmed as-is implementation from proposed redesign. Do not treat backend constraints as design constraints by default; document required API/data/permission/lifecycle changes and get approval before consequential implementation. Keep archives, private source and sensitive data outside this public design repository; publish only safe summarized evidence. Record unverified areas explicitly.

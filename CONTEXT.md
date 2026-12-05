@@ -34,3 +34,6 @@ Owner + ChatGPT design upcoming screen groups while Codex implements already app
 
 ## Product-led creative rule
 Audit actual app code as evidence, not a ceiling. Owner explicitly reaffirmed on December 5 that redesign can extend to product/business logic and justified backend changes. Explore alternative UX and compositions before locking designs; distinguish as-is contracts, approved target behavior and proposed changes. Generated images are directional only; approve actual interactive design. See WORKFLOW.md. Actual-app integration and backend changes require their own authorized tasks.
+
+## New-chat entry and evidence limits
+Use [NEW-CHAT.md](NEW-CHAT.md) as the copyable bootstrap prompt for the design stream. Current context consolidates recovered decisions and the preserved reference; it is not a verbatim archive of every old conversation. The owner plans to supply the two sanitized actual-app codebase ZIPs. Audit them read-only when accessible, record nonconfidential findings and proposed improvements separately, and continue creative exploration rather than treating the current backend as a ceiling. See [application context](docs/integration/application-context.md). Do not commit the source ZIPs to this public repository.
