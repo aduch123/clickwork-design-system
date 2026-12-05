@@ -39,7 +39,7 @@ class HomeHeader extends StatelessWidget {
       SizedBox(height:wide?17:7),
       Row(children: [
         Expanded(child: CwText('Good afternoon, Selam', style: CW.text(wide?15:compact?12:13, color: CW.muted,tracking:0,height:1.5))),
-        ConstrainedBox(constraints:BoxConstraints(maxWidth:constraints.maxWidth*.46),child:TextButton(onPressed: onLocation, style: TextButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,minimumSize:const Size(0,44),padding:EdgeInsets.zero),
+        ConstrainedBox(constraints:BoxConstraints(maxWidth:constraints.maxWidth*.46),child:TextButton(onPressed: onLocation, style: TextButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,minimumSize:Size(0,wide?44:38),padding:EdgeInsets.zero),
           child: Row(mainAxisSize: MainAxisSize.min, children: [const ReferenceIcon('pin', size: 14, color: CW.jade),
             const SizedBox(width: 4), Flexible(child:CwText(location, style: CW.text(wide?13:11, color: CW.jade, weight: FontWeight.w600,variableWeight:650,tracking:0))),
             const SizedBox(width:4),const ReferenceIcon('down', size: 14, color: CW.jade)]))),
@@ -233,10 +233,12 @@ class _FloatingPillState extends State<FloatingPill> with SingleTickerProviderSt
     TextStyle labelStyle(int i,int selected)=>CW.text(large?10:compact?9:wide?12:11,
       color:i==selected?CW.white:const Color(0xff41655d),height:1.1,weight:FontWeight.w600);
     List<Rect> rects(int selected){
-      final unit=(width-12)/(equal?5:6.5);
+      // CSS flex-basis is zero; the active control has 16px horizontal
+      // padding and the other four each have 4px. Allocate padding before grow.
+      final unit=equal?(width-12)/5:(width-12-32)/6.5;
       double x=0;
       return List.generate(5,(i){
-        final w=unit*(equal||i!=selected?1:2.5);
+        final w=equal?unit:i==selected?unit*2.5+16:unit+4;
         final r=Rect.fromLTWH(x,0,w,height);x+=w+3;return r;
       });
     }
