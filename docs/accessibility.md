@@ -6,4 +6,4 @@
 - Provisional accessibility refinement, not a compliance certification; real screen readers, system text scaling, comprehensive contrast/target audit, native keyboards and physical devices remain outstanding.
 - Wrapper source is generated from app.html; preserve both together.
 
-V22 adds focus and accessible heading restoration after recruitment actions. No compliance certification. Verify with real screen readers, native settings, contrast and physical devices. The Flutter PoC text scaler is currently fixed; do not claim accessibility parity.
+V22 adds focus and accessible heading restoration after recruitment actions. No compliance certification. Verify with real screen readers, native settings, contrast and physical devices. Flutter now supports preview text scales 100/125/150/200%, reduced-motion controls, heading focus, active dock fallback, Escape dismissal and keyboard dock recovery tests. Real system settings, native screen reader, physical keyboard/touch and full compliance remain unverified.

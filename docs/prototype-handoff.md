@@ -11,7 +11,7 @@ cd apps/playground
 flutter pub get
 flutter run -d chrome
 ```
-For a stable release preview use `flutter build web --release --no-web-resources-cdn` and `python3 -m http.server 8081 --directory build/web`. CI supplies clickwork-flutter-web and comparison artifacts. Last confirmed green run before this delivery batch: 47491230886, commit d40374a. Recheck the current head.
+For a stable release preview use `flutter build web --release --no-web-resources-cdn` and `python3 -m http.server 8081 --directory build/web`. CI supplies clickwork-flutter-web and comparison artifacts. Last confirmed green implementation run before documentation consolidation: 47491717541, commit 32c2adf. Recheck the current head.
 
 ## Consolidated acceptance
 - Smoke review splash and header; all mixed spotlight states and deck navigation.
@@ -29,4 +29,6 @@ For a stable release preview use `flutter build web --release --no-web-resources
 5. Verify on real devices and against real API contracts before replacing the production Home. Retain a rollback path. No actual-app work is performed in this repository.
 
 ## Delivery status
-Review candidate, pending current CI and user visual/functional acceptance. No claim of pixel-perfect fidelity. Do not block every small implementation change on full screenshot QA; use a consolidated review before acceptance.
+Review candidate; last implementation passed routine CI. User visual/functional acceptance pending. No claim of pixel-perfect fidelity. Do not block every small implementation change on full screenshot QA; use a consolidated review before acceptance.
+
+Production repo discovery is blocked on verified identifiers/access; consult [application-context.md](integration/application-context.md). Do not invent endpoints or copy playground state.

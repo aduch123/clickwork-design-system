@@ -1,0 +1,26 @@
+# Decision register
+
+Current index of accepted decisions, historical experiments and open choices. See exact [V22 design register](references/worker-home-v22/DESIGN-REGISTER.md) for history. Do not treat historic status wording as current. Date: December 5, 2026.
+
+| Decision | Status | Rationale / evidence |
+|---|---|---|
+| Redesign whole existing ClickWork product; backend changes may be proposed | Accepted scope | Original December 4 discussion; improve experience beyond copying current UI |
+| Modern Organic + Digital Craft | Accepted | Original Home art direction, typography selection and V22 |
+| Sculptural Spotlight, Open Glyphs (small thin centered daily bolt), Agenda above recommendations, Floating Pill | Accepted | Approved component experiments consolidated in V22 |
+| Organic Fold unified across all employment categories | Accepted | Earlier V3 regular/date-led daily/structured brief project experiments superseded by unified listing in V22 |
+| Focus Reader; Fluid Canvas; Directional Slide + Anchored Morph; Stacked Opportunities + Contextual Morph; Direct Explore; Contextual Sheet + Recruitment Journey; branded loading; essential gestures | Accepted | Eight V22 interaction systems; preserve exact behavior, see interaction.md |
+| Nearby/New this week/Remote/Work today; For you/Latest | Accepted | Home refinement |
+| Exact V15 logo; Connection 3.2s handoff; reduced motion | Accepted | V15/V16 reference and V22 |
+| V17–V22 responsive, accessibility direction, English/Amharic, exceptional states, craftsmanship and recruitment corrections | Accepted design direction | Native compliance and real-device QA not yet established |
+| HTML for original interactive exploration; images directional only; Flutter shared implementation | Accepted | ADR 0002; later Flutter PoC approval supersedes default full duplicate HTML workflow |
+| Frozen V22 source, new screens not automatically approved | Accepted | ADR 0001; no silent redesign |
+| Two-tier CI and meaningful implementation batches | Accepted | December 4–5 discussions; quick routine, full consolidated QA, no excessive wait/polling |
+| Separate prototype and actual-app integration | Accepted | December 5 clarification; reuse widgets, no production state in mock |
+| Repository as persistent project context | Accepted | December 5 user request; entry point, specs, status and decisions maintained |
+| One design repo, branch isolation and review | Accepted | ADR 0003; main remains reference baseline, active branch contains current implementation |
+| Repository visibility | Observed public; prior ADR says private | GitHub search Dec 5 reports public. Do not change visibility without owner decision; no confidential/private production information here. |
+
+## Open / not approved
+Production ranking, API contracts, lifecycle and authorization, payment/trust scope, final employer navigation and all non-Home screen compositions, launcher/auth design, production localization architecture, native calendar/keyboard/physical-device testing, exact animation parity, final Flutter Home acceptance. Do not infer approval from an early experiment or green CI. Full rejected-alternative rationale not recoverable; where evidence absent mark unknown. Keep source and outcome of new design choices in separate ADR files.
+
+Records: [0001](decisions/0001-design-baseline.md), [0002](decisions/0002-flutter-shared-ui.md), [0003](decisions/0003-repository-workflow.md), [0004](decisions/0004-delivery-context.md).

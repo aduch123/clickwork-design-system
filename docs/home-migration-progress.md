@@ -13,3 +13,7 @@ Compared user screenshot against the preserved 390×844 home and activity refere
 ## Delivery-oriented prototype checkpoint
 
 The user approved batching meaningful remaining prototype work and keeping production integration a separate phase. CI run 47491230886 succeeded at d40374a. This batch addresses missing profile preference interaction on Home, local preference persistence for the preview session, translated discovery search, explicit expired saved-job label and Reader notice, and the reference endnote. Added an expired-card behavior test and a handoff checklist. New commit requires verification. Existing small visual differences and exact splash frames are documented follow-up items, not reasons to repeat a per-pixel iteration indefinitely. No production source changed.
+
+## Current status pointer
+
+The earlier checkpoint descriptions are historical. [PROGRESS.md](../PROGRESS.md) is the only current overall status/next-task summary; the [parity register](v22-parity-register.md) records technical batches and open verification. Do not treat initial PoC gaps as current implementation absences.

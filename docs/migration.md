@@ -1,15 +1,13 @@
-# Flutter migration plan
+# Flutter migration and delivery plan
 
-1. Bootstrap repo with immutable V22, documentation, extracted tokens and approved decision records. (Prepared.)
-2. Port the approved PoC into a shared package and web playground without redesign. Verify package asset resolution, token sync, analyzer, tests and release build. (Prepared on feature branch; execution pending.)
-3. Confirm actual Digital Craft and Amharic fonts on the target platform, compare the three PoC components with V22 and improve fidelity.
-4. Extract app shell, navigation, reader and sheets; migrate stable-ID state and priority logic, then discovery, Agenda, feed, loading and remaining interactions.
-5. Add localization, accessibility, data scenarios and preview controls at V22 parity. Implement content-driven edge cases.
-6. Rerun native/Flutter Web and visual regression; obtain explicit V22 parity approval before labeling Flutter Home canonical. Only then start Explore design on the shared foundation.
-7. Integrate tagged UI package into the production app after backend contract/authorization and native device tests. Hosting is a separate authenticated-preview decision.
+Original decisions: immutable Worker Home V22 HTML source; Flutter shared UI and web playground accepted after feasibility PoC; actual app integration separate. See [WORKFLOW.md](../WORKFLOW.md) for whole-product process.
 
-Do not merge a partial PoC as if it were the complete Home.
+1. Design reference, tokens, shared package, playground and quick/full CI: established.
+2. Worker Home translation and local flows: implemented; routine CI passed at last recorded head. Exact visual/motion parity and native acceptance still open. See [PROGRESS.md](../PROGRESS.md).
+3. Consolidated review and meaningful corrections, not tiny repeated iterations. Keep approved reference unchanged; explicit user acceptance before calling Flutter canonical. No automatic merge/tag.
+4. Audit actual application and scope in parallel; plan remaining screen families. Explore is suggested next based on prior migration sequence, not a locked whole-product order. Design directly in Flutter with mocks when efficient; use HTML only for targeted exploration, not default duplicate apps.
+5. Reuse approved shared UI, confirm screen content and interactions, record separate approvals, implement states and accessibility.
+6. Integrate into actual Flutter app in a distinct phase, after inspecting production architecture and contracts. Use package pin, model/callback adapters and real providers/services; no playground fake business rules.
+7. Native/device/locale/backend QA and review, versioned handoff and safe rollout.
 
-## Delivery sequencing update
-
-Prioritize a usable Worker Home prototype and a single consolidated review. Keep all V22 decisions and reference files unchanged. Run routine build/analyze/tests and quick capture; perform full visual/interaction review as one acceptance batch, fixing delivery-blocking regressions first. Do not claim pixel-perfect parity or approve a canonical tag without user acceptance. Supporting destinations remain navigation demonstrations, not new screen designs. Production integration is a separate task after prototype review; the actual Flutter application and backend contracts must be inspected before integration.
+Keep [prototype-handoff](prototype-handoff.md), [application-context](integration/application-context.md), [screen inventory](screens/INVENTORY.md), decisions and PROGRESS.md current.

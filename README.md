@@ -1,18 +1,11 @@
 # ClickWork Design System
 
-Approved baseline: Worker Home V22. This repository starts with its immutable HTML design and QA evidence, plus standardized design docs and reference tokens. The shared Flutter migration lives on `feat/flutter-foundation` until verified. The HTML reference remains the fidelity source until Flutter parity is explicitly approved.
+**Start here: [CONTEXT.md](CONTEXT.md).** This repository is the persistent project knowledge base and reusable Flutter prototype for the full ClickWork redesign. Current task/status: [PROGRESS.md](PROGRESS.md). Product: [PRODUCT.md](PRODUCT.md). UX: [UX.md](UX.md). Design: [DESIGN.md](DESIGN.md). Components: [COMPONENTS.md](COMPONENTS.md). Workflow: [WORKFLOW.md](WORKFLOW.md). Decisions: [DECISIONS.md](DECISIONS.md). All agents follow [AGENTS.md](AGENTS.md).
 
-- Open `references/worker-home-v22/index.html` for the approved prototype.
-- Read [design documentation](docs/README.md), [migration plan](docs/migration.md) and `AGENTS.md` before changing components.
-- Use feature branches, reviewed PRs and test evidence. No production mobile/backend files have been modified.
-- `feat/flutter-foundation` contains the preliminary Flutter package, playground and CI. See its README for run instructions.
+Approved Worker Home V22 is immutable: open [references/worker-home-v22/index.html](references/worker-home-v22/index.html); app.html is canonical inner source. Active implementation/docs branch feat/flutter-foundation. Main is older reference baseline. The Flutter port is a review candidate, not a pixel-perfect sign-off or production app. Supporting screens are previews, not final approved designs. The actual application is separate; no production files modified. See [docs index](docs/README.md), [screen inventory](docs/screens/INVENTORY.md), [application context](docs/integration/application-context.md), [handoff](docs/prototype-handoff.md).
 
-The initial design reference and docs are approved-direction material; the repository structure and automated checks are proposed implementation choices.
-
-## Run the Flutter foundation (this branch)
-
-This branch contains the integrated Worker Home Flutter prototype, local sample journeys, shared UI package and device switcher. It is a delivery candidate, not a production app or an approved pixel-perfect replacement for V22. See [prototype handoff](docs/prototype-handoff.md) for scope, current checks and integration boundaries. Shared widgets and four logo assets reside in `packages/clickwork_ui`. Use Flutter 3.44.8 / Dart 3.12.2.
-
+## Run the Flutter prototype
+Pinned initial Flutter 3.44.8 / Dart 3.12.2. Shared presentation widgets/assets in packages/clickwork_ui; sample state in apps/playground.
 ```bash
 python3 tools/generate_tokens.py --check
 python3 tools/prepare_fonts.py
@@ -23,7 +16,4 @@ flutter test
 flutter build web --release --no-web-resources-cdn
 python3 -m http.server 8081 --directory build/web
 ```
-
-Open http://localhost:8081 in Chrome. Stop the server before restarting. For debug, use `flutter run -d chrome` when the debug service works. No backend/emulator needed.
-
-Initial foundation CI passed (run 47403422907); subsequent changes require their own successful run. CI creates an artifact only, no public hosting. Commit the playground's generated pubspec.lock after the first successful resolution to pin dependencies. A Flutter build/analyzer/test run is required for the new package boundaries. The four patched tests passed in initial foundation CI. Font binaries are not committed: run the pinned font preparation script before pub get/build. Colors and typography role metrics are generated; remaining tokens describe reference targets. The app still has PoC approximations and mock actions, not parity with V22. Do not merge until validated and document the result.
+Open http://localhost:8081, or use flutter run -d chrome for debug. Fonts/licenses prepared locally from pinned sources, not committed. No backend/emulator required for web review. CI creates artifacts, does not publish automatically. Quick comparison on routine CI, full manual acceptance separately. Refer to PROGRESS.md for current verified run. Do not publish private product data, alter frozen references, or merge/tag as approved without owner acceptance.

@@ -1,0 +1,30 @@
+# ClickWork — start here
+
+This is the durable entry point for every new conversation or coding agent. Do not depend on prior chat transcripts. Read this file, [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) and [WORKFLOW.md](WORKFLOW.md) first; then load only the relevant product, UX and design specifications.
+
+## Mission
+Redesign the existing Ethiopian employment and recruitment marketplace into a distinctive, usable, technically feasible product across worker and employer workspaces. Existing application and backend are a foundation, not a constraint on every UX decision; a justified backend change is possible after its impact is understood. The goal is the entire application, not endless Worker Home polish. The owner wants rapid, substantive batches and a separate phase of integration into the actual application.
+
+## Authority and branch
+- GitHub: aduch123/clickwork-design-system. Active development and current documentation: feat/flutter-foundation. Main is the previously approved reference baseline and does not contain this latest implementation. Do not assume main is current; review/merge only with explicit approval.
+- Locked Worker Home visual/behavior reference: [app.html](references/worker-home-v22/app.html) (canonical inner app), [index.html](references/worker-home-v22/index.html) (embedded preview wrapper), [DESIGN-REGISTER.md](references/worker-home-v22/DESIGN-REGISTER.md). Keep archived bytes intact. Historical statuses inside archives are not current project statuses.
+- Explicit owner approvals and accepted decision records control scope. [DESIGN.md](DESIGN.md), [COMPONENTS.md](COMPONENTS.md), [UX.md](UX.md) and extracted tokens describe the reference; resolve disagreements against exact source, not assistant guesses. Flutter is the implementation target, not a license to redesign V22.
+- Current Flutter prototype is a review candidate, not production-integrated or certified pixel-perfect. All actual application behavior in playground is simulated. Supporting destinations are navigation demonstrations, not approved final screens.
+
+## What to read for a task
+| Task | Read |
+|---|---|
+| Product requirements, roles, scope | [PRODUCT.md](PRODUCT.md), [application context](docs/integration/application-context.md) |
+| Information architecture, journeys, screen roadmap | [UX.md](UX.md), [screen inventory](docs/screens/INVENTORY.md) |
+| Visual design | [DESIGN.md](DESIGN.md), [docs index](docs/README.md), tokens/, [decision register](DECISIONS.md) |
+| Component reuse/implementation | [COMPONENTS.md](COMPONENTS.md), [component contracts](docs/components.md), packages/clickwork_ui/ |
+| Gestures, state and transitions | [interaction](docs/interaction.md), [motion](docs/motion.md), [interaction contracts](docs/interaction-contracts.md) |
+| Home specifically | [screen specification](docs/screens/worker-home.md), [parity register](docs/v22-parity-register.md), exact V22 HTML/CSS/JS |
+| Integration | [application context](docs/integration/application-context.md), [prototype handoff](docs/prototype-handoff.md) |
+| Testing/review | [testing](docs/testing.md), [PROGRESS.md](PROGRESS.md) |
+
+## Non-negotiables
+Modern Organic, Digital Craft, exact approved symbol and palette. Reuse foundations but do not force all screens into the Home composition. No invented requirements, employer identity, compensation, live messages or authoritative ranking. English/Amharic, responsive states, accessible controls and reduced motion are part of design, not afterthoughts. No secrets or private production data in this publicly visible design repo. Do not use exact historical production repo identifiers until verified.
+
+## Continuity
+Before starting, check current branch/head and PROGRESS.md; after meaningful changes, update the screen/component spec, decision record if needed, and PROGRESS.md (verified evidence, gaps, next work). Never treat a green build as user design approval. Avoid repetitive micro-commits and needless CI polling; do substantial work and verify in batches. See WORKFLOW.md.
