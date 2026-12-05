@@ -333,8 +333,8 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
     return Column(children: [
       ReferenceDeckSwipe(enabled:ids.length>1&&loadPhase=='ready'&&panel==null,reducedMotion:isReduced,onStep:move,
         child: Stack(children: [
-          if (ids.length > 2) Positioned(left:18,right:18,bottom:0,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffd3dfcf),borderRadius:BorderRadius.circular(22)))),
-          if (ids.length > 1) Positioned(left:9,right:9,bottom:7,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffaacdb7),borderRadius:BorderRadius.circular(22)))),
+          if (ids.length > 2) Positioned(left:18,right:18,bottom:0,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffd3dfcf),borderRadius:const BorderRadius.only(topLeft:Radius.circular(16),topRight:Radius.circular(40),bottomRight:Radius.circular(15),bottomLeft:Radius.circular(22))))),
+          if (ids.length > 1) Positioned(left:9,right:9,bottom:7,height:54,child:DecoratedBox(decoration:BoxDecoration(color:const Color(0xffaacdb7),borderRadius:const BorderRadius.only(topLeft:Radius.circular(16),topRight:Radius.circular(40),bottomRight:Radius.circular(15),bottomLeft:Radius.circular(22))))),
           Padding(padding:EdgeInsets.only(bottom:ids.length > 1 ? 16 : 0),child:AnimatedSize(duration:isReduced?Duration.zero:ReferenceMotion.deckHeight,curve:ReferenceMotion.out,alignment:Alignment.topCenter,
             child:AnimatedBuilder(animation:_deck,builder:(context,child){final p=ReferenceMotion.out.transform(_deck.value);return Opacity(opacity:.55+.45*p,child:Transform.translate(offset:Offset(_deckStep*22*(1-p),0),child:Transform.rotate(angle:_deckStep*math.pi/120*(1-p),child:Transform.scale(scale:.96+.04*p,child:child))));},
             child:SculpturalSpotlight(key:ValueKey(id),item:spotlightFor(id),onOpen:()=>openSpot(id),saved:id==4?saved.contains(0):id==5?saved.contains(2):saved.contains(3),onSave:id>=3&&id<=5?()=>toggle(id==4?0:id==5?2:3):null)))),
@@ -342,7 +342,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
       if(ids.length>1)...[
       const SizedBox(height:8),
       Row(children: [
-        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
+        IconButton.outlined(tooltip:'Previous spotlight',onPressed:index==0?null:()=>move(-1),style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:CW.white,disabledBackgroundColor:CW.white.withValues(alpha:.35),side:BorderSide(color:const Color(0xffcbd9ce).withValues(alpha:index==0?.35:1))),icon:ReferenceIcon('previous',size:17,color:index==0?const Color(0xffa8bfb4):CW.jade)),
         Expanded(child: Row(mainAxisAlignment:MainAxisAlignment.center,children:[
           Flexible(child: Wrap(spacing:6,runSpacing:4,alignment:WrapAlignment.center,children:[
             for(var i=0;i<ids.length&&ids.length<=7;i++) AnimatedContainer(duration:motion(180),width:i==index?19:6,height:6,
@@ -350,9 +350,10 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
           ])),
           const SizedBox(width:8),CwText('${index+1} of ${ids.length}',style:CW.text(11,color:CW.muted,weight:FontWeight.w600)),
         ])),
-        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(minimumSize:const Size(44,44),backgroundColor:CW.white,side:const BorderSide(color:Color(0xffcbd9ce))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
+        IconButton.outlined(tooltip:'Next spotlight',onPressed:index==ids.length-1?null:()=>move(1),style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:CW.white,disabledBackgroundColor:CW.white.withValues(alpha:.35),side:BorderSide(color:const Color(0xffcbd9ce).withValues(alpha:index==ids.length-1?.35:1))),icon:ReferenceIcon('chevron',size:17,color:index==ids.length-1?const Color(0xffa8bfb4):CW.jade)),
       ]),
       ],
+      const SizedBox(height:2),
     ]);
   }
   Widget empty(String title, String body, {VoidCallback? action, String label = 'Explore'}) => Container(
@@ -389,7 +390,7 @@ class _PlaygroundState extends State<Playground> with TickerProviderStateMixin {
   Widget home(double w) => NotificationListener<ScrollNotification>(onNotification:handlePull,child:CustomScrollView(
     controller:scrolls[0],physics:const AlwaysScrollableScrollPhysics(),slivers:[
       SliverPadding(padding:contentPadding(w).copyWith(bottom:0),sliver:SliverList.list(children:[
-        HomeHeader(hideBrand:showSplash,location:location,logoKey:_logoKey,wordKey:_wordKey,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
+        HomeHeader(hideBrand:showSplash,hasUnread:entries.any((e)=>e.unread)||rankedItems.any((e)=>e.kind!='job'&&!read.contains(e.kind=='interview'?'interview':'spot-${e.index}')),location:location,logoKey:_logoKey,wordKey:_wordKey,onWorkspace:()=>openPanel('workspace'),onNotifications:()=>openPanel('notifications'),
           onLocation:()=>openPanel('location'),onSearch:()=>explore(),onFilter:()=>openPanel('filters'),onReplay:replay,searchController:homeSearch,onSubmitted:(q)=>explore('',q.trim())),
         if(offline) Padding(padding:const EdgeInsets.only(top:8),child:CwText('Offline · showing cached content',style:CW.text(12,color:CW.jade))),
         const SizedBox(height:17),

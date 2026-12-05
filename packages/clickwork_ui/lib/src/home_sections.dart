@@ -8,9 +8,9 @@ import 'reference_motion.dart';
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, required this.onWorkspace, required this.onNotifications,
     required this.onLocation, required this.onSearch, required this.onFilter,
-    required this.onReplay, this.hideBrand = false, this.location = 'Addis Ababa',this.logoKey,this.wordKey,this.searchController,this.onSubmitted});
+    required this.onReplay, this.hideBrand = false, this.hasUnread = false, this.location = 'Addis Ababa',this.logoKey,this.wordKey,this.searchController,this.onSubmitted});
   final VoidCallback onWorkspace, onNotifications, onLocation, onSearch, onFilter, onReplay;
-  final bool hideBrand;
+  final bool hideBrand,hasUnread;
   final GlobalKey? logoKey,wordKey;
   final String location;
   final TextEditingController? searchController;
@@ -31,21 +31,21 @@ class HomeHeader extends StatelessWidget {
             style: CW.text(wide?28:compact?20:23, displayFace: true, weight: FontWeight.w700, color: CW.petrol, tracking: -1.5))),
         ]))),
         OutlinedButton(onPressed: onWorkspace, style: OutlinedButton.styleFrom(foregroundColor: CW.petrol,
-          side: const BorderSide(color: Color(0xffcbd9ce)), minimumSize: Size(0,wide?46:44), padding: EdgeInsets.symmetric(horizontal:wide?16:compact?8:10)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [CwText('Worker', style: CW.text(wide?14:12, weight: FontWeight.w700)),
-            const SizedBox(width: 4), const ReferenceIcon('down', size: 14, color: CW.petrol)])),
-        const SizedBox(width: 7), IconButton(tooltip: CwLocale.tr(context,'Notifications'), onPressed: onNotifications, icon: const ReferenceIcon('bell', color: CW.petrol)),
+          side: const BorderSide(color: Color(0xffcbd9ce)), visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,minimumSize: Size(0,wide?46:44), padding: EdgeInsets.symmetric(horizontal:wide?16:compact?8:10)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [CwText('Worker', style: CW.text(wide?14:12, weight: FontWeight.w600,variableWeight:650,tracking:0)),
+            const SizedBox(width: 5), const ReferenceIcon('down', size: 14, color: CW.petrol)])),
+        SizedBox(width:wide?10:7), Stack(children:[IconButton(tooltip: CwLocale.tr(context,'Notifications'), onPressed: onNotifications,style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:Size.square(wide?46:44)),icon:const ReferenceIcon('bell', color: CW.petrol)),if(hasUnread)Positioned(top:9,right:8,child:IgnorePointer(child:Container(width:9,height:9,decoration:BoxDecoration(color:CW.amber,shape:BoxShape.circle,border:Border.all(color:CW.petrol)))))]),
       ])),
-      SizedBox(height:wide?12:7),
+      SizedBox(height:wide?17:7),
       Row(children: [
-        Expanded(child: CwText('Good afternoon, Selam', style: CW.text(wide?15:compact?12:13, color: CW.muted))),
-        ConstrainedBox(constraints:BoxConstraints(maxWidth:constraints.maxWidth*.46),child:TextButton(onPressed: onLocation, style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 2)),
+        Expanded(child: CwText('Good afternoon, Selam', style: CW.text(wide?15:compact?12:13, color: CW.muted,tracking:0,height:1.5))),
+        ConstrainedBox(constraints:BoxConstraints(maxWidth:constraints.maxWidth*.46),child:TextButton(onPressed: onLocation, style: TextButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,minimumSize:const Size(0,44),padding:EdgeInsets.zero),
           child: Row(mainAxisSize: MainAxisSize.min, children: [const ReferenceIcon('pin', size: 14, color: CW.jade),
-            const SizedBox(width: 4), Flexible(child:CwText(location, style: CW.text(wide?13:12, color: CW.jade, weight: FontWeight.w700))),
-            const ReferenceIcon('down', size: 14, color: CW.jade)]))),
+            const SizedBox(width: 4), Flexible(child:CwText(location, style: CW.text(wide?13:11, color: CW.jade, weight: FontWeight.w600,variableWeight:650,tracking:0))),
+            const SizedBox(width:4),const ReferenceIcon('down', size: 14, color: CW.jade)]))),
       ]),
       if (w >= 960) Row(children: [Expanded(child: headline), const SizedBox(width: 24), Expanded(child: search)])
-      else ...[headline, const SizedBox(height: 10), search],
+      else ...[headline, SizedBox(height:wide?15:11), search],
     ]);
   });
 }
@@ -58,7 +58,7 @@ class SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
     Expanded(child: CwText(title, style: CW.role(CwTypeRole.section))),
-    if (action != null) TextButton(onPressed: onAction, child: Row(mainAxisSize: MainAxisSize.min, children: [
+    if (action != null) TextButton(onPressed: onAction,style:TextButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,minimumSize:const Size(0,44),padding:EdgeInsets.zero), child: Row(mainAxisSize: MainAxisSize.min, children: [
       CwText(action!, style: CW.text(12, color: CW.jade, weight: FontWeight.w600, variableWeight: 650)),
       const SizedBox(width: 6), const ReferenceIcon('arrow', size: 15, color: CW.jade)])),
   ]);
@@ -80,26 +80,26 @@ class OpenDiscovery extends StatelessWidget {
     final typeSize=w>=1050||expanded?14.0:w<=340?11.0:13.0,filterSize=w>=1050||expanded?13.0:w<=340?10.5:12.0;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       SectionHeading('Explore by work type',action:'Explore',onAction:onExplore),
-      SizedBox(height:wide?9:5),
+      SizedBox(height:wide?9:10),
       for(var i=0;i<4;i+=typeCols)...[
         Row(children:[for(var j=i;j<i+typeCols;j++)...[
           if(j>i)SizedBox(width:wide?12:8),
           Expanded(child:ReferencePress(child:InkWell(onTap:()=>onSelect(types[j]),borderRadius:BorderRadius.circular(12),
-            child:ConstrainedBox(constraints:BoxConstraints(minHeight:typeHeight),child:Padding(padding:EdgeInsets.symmetric(horizontal:wide?4:2,vertical:8),child:Row(children:[
-              SizedBox.square(dimension:artSize,child:CustomPaint(painter:DiscoveryGlyph(j))),SizedBox(width:w<360?5:8),
-              Expanded(child:CwText(types[j],style:CW.text(typeSize,weight:FontWeight.w600,variableWeight:650))),
+            child:ConstrainedBox(constraints:BoxConstraints(minHeight:typeHeight),child:Padding(padding:EdgeInsets.fromLTRB(wide||j.isOdd?4:0,wide?8:4,wide?4:5,wide?8:4),child:Row(children:[
+              SizedBox.square(dimension:artSize,child:CustomPaint(painter:DiscoveryGlyph(j))),SizedBox(width:w<360?5:wide?8:9),
+              Expanded(child:CwText(types[j],style:CW.text(typeSize,weight:FontWeight.w600,variableWeight:650,tracking:0,height:1.5))),
               const ReferenceIcon('arrow',color:CW.jade,size:15),
             ])))))),
-        ]]),const SizedBox(height:5),
+        ]]),if(i+typeCols<4)SizedBox(height:wide?0:5),
       ],
-      SizedBox(height:wide?13:4),
+      SizedBox(height:wide?13:9),
       for(var i=0;i<4;i+=filterCols)...[
         Row(children:[for(var j=i;j<i+filterCols;j++)...[
           if(j>i)SizedBox(width:wide?8:7),
           Expanded(child:ReferencePress(child:OutlinedButton(onPressed:()=>onSelect(filters[j]),
-            style:OutlinedButton.styleFrom(minimumSize:const Size(0,44),foregroundColor:CW.petrol,padding:EdgeInsets.symmetric(horizontal:wide?12:10,vertical:9),side:const BorderSide(color:Color(0xffcbd9ce))),
+            style:OutlinedButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,minimumSize:const Size(0,44),foregroundColor:CW.petrol,padding:EdgeInsets.symmetric(horizontal:wide?12:10,vertical:wide?9:8),side:const BorderSide(color:Color(0xffcbd9ce))),
             child:Row(children:[ReferenceIcon(filterIcons[j],size:15,color:CW.petrol),const SizedBox(width:7),
-              Expanded(child:CwText(filters[j],style:CW.text(filterSize,color:CW.petrol,weight:FontWeight.w600)))])))),
+              Expanded(child:CwText(filters[j],style:CW.text(filterSize,color:CW.petrol,weight:FontWeight.w600,variableWeight:650,tracking:0,height:1.5)))])))),
         ]]),const SizedBox(height:6),
       ],
     ]);
@@ -287,16 +287,16 @@ class ReferenceSearch extends StatelessWidget {
   final VoidCallback onFilter;
   final VoidCallback? onTap;
   @override Widget build(BuildContext context)=>Material(color:CW.white,
-    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15),side:const BorderSide(color:Color(0xffd8e1d6))),
-    child:Padding(padding:const EdgeInsets.fromLTRB(12,5,5,5),child:Row(children:[
+    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15),side:const BorderSide(color:Color(0xffcbd9ce))),
+    child:Padding(padding:const EdgeInsets.fromLTRB(13,6,6,6),child:Row(children:[
       const ReferenceIcon('search',size:20,color:CW.jade),const SizedBox(width:9),
       Expanded(child:TextField(controller:controller,readOnly:controller==null,onTap:controller==null?onTap:null,onSubmitted:onSubmitted,
-        textInputAction:TextInputAction.search,style:CW.text(14),decoration:InputDecoration(
-          hintText:CwLocale.tr(context,'Job title or occupation'),hintStyle:CW.text(14,color:const Color(0xff526e65)),
+        textInputAction:TextInputAction.search,style:CW.text(14,tracking:0),decoration:InputDecoration(
+          hintText:CwLocale.tr(context,'Job title or occupation'),hintStyle:CW.text(14,color:const Color(0xff526e65),tracking:0),
           border:InputBorder.none,isDense:true,contentPadding:const EdgeInsets.symmetric(vertical:12)))),
       const SizedBox(width:9),
       ReferencePress(child:IconButton(tooltip:CwLocale.tr(context,'Search filters'),onPressed:onFilter,
-        style:IconButton.styleFrom(fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:const Color(0xffe7efe6),foregroundColor:CW.jade,
+        style:IconButton.styleFrom(visualDensity:VisualDensity.standard,tapTargetSize:MaterialTapTargetSize.shrinkWrap,fixedSize:const Size(44,44),minimumSize:const Size(44,44),backgroundColor:const Color(0xffe7efe6),foregroundColor:CW.jade,
           shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11))),icon:const ReferenceIcon('filter',size:20,color:CW.jade))),
     ])));
 }
