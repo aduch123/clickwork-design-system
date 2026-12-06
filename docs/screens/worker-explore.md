@@ -31,3 +31,6 @@ Owner agreed to all recommendations in the preceding UX discussion. This locks t
 
 ## Next: visual composition exploration
 Compare genuinely different marketplace compositions (e.g. editorial open canvas, compact control rail, context-led filter composition). Reuse exact approved Organic Fold, Floating Pill, palette and type system. Give feed space priority; judge density, scanability, active-criteria visibility, thumb access and sticky behavior. Concepts are exploratory, not final designs. Review chosen direction before building the interactive prototype; no W02 Codex handoff until approved.
+
+## V1 visual composition experiment
+Three concepts implemented on isolated design/w02-explore branch at a3b9d2710cc53e86af7bafc1b1445d6f8ea0e582; `experiments/worker-explore/index.html` and design register are there. Exact reference-derived Organic Fold, dock and reader reused. Same sample filters/search and data across compositions; sort only newest in this first experiment; nearest/permission and exact backend mapping pending. Preview switcher external to app. Public preview-only gh-pages branch prepared; publication not yet enabled/verified. No final visual approval or handoff. Review on phone and compare visual hierarchy, feed space, control access, active criteria and overall craftsmanship.

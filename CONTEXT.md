@@ -40,3 +40,6 @@ Use [NEW-CHAT.md](NEW-CHAT.md) as the copyable bootstrap prompt for the design s
 
 ## Latest source intake
 December 6: both actual application ZIPs were supplied and reviewed. [Product alignment notes](docs/integration/product-alignment.md) summarize the design-relevant as-is model and reconciliation questions; detailed audit was delivered privately. Prior waiting-for-source language is historical. Future chats should obtain authorized access to the snapshots or current app repos for exact source/contract questions; do not pretend public design documentation contains private application source. Owner discussion of the next design direction is pending.
+
+## Mobile visual experiments
+Explore V1 design work lives on `design/w02-explore` (`experiments/worker-explore/index.html` and DESIGN-REGISTER.md). Approved public preview uses separate `gh-pages` branch with static mock demo only; Pages setting requires owner activation, expected URL https://aduch123.github.io/clickwork-design-system/ (not confirmed live). See latest PROGRESS.md. No private source or data is published; no main merge or design approval implied.
