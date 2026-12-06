@@ -33,3 +33,6 @@ December 5: owner clarified that providing frontend/backend codebases must not l
 
 ## Worker Explore UX direction — December 6
 Owner agreed to Adaptive Discovery with Living Marketplace default, rather than a separate intent dashboard or search-only flow. Keep discovery directly browsable, with contextual search and refinement, and reuse the approved system without copying Home composition. Detailed interactions, screen layout, backend extensions and visual design are not approved yet. See [W02 spec](docs/screens/worker-explore.md).
+
+### Explore refinement decision
+Accepted December 6: single adaptive feed + sort, three-layer progressive filters, continuous query/refinement and clear behavior, compact marketplace hierarchy using existing listing/navigation components. Avoid duplicating Home's personalized/general feed tabs, hero and Agenda. Final visual treatment and exact backend semantics remain open.

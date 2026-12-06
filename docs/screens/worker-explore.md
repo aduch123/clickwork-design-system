@@ -21,3 +21,13 @@ Read-only review December 6 of owner-supplied frontend and backend: existing sea
 
 ## Next
 Discuss content hierarchy, personalization/sort, progressive filters and search state; then explore distinct compositions and interactive behavior. Review with owner, record final specification and freeze reference, then prepare W02 implementation handoff. Codex W01 task can proceed independently if launched. No new code or reference modifications in this decision record.
+
+## Accepted UX decisions — December 6, follow-up
+Owner agreed to all recommendations in the preceding UX discussion. This locks the following direction, not a final visual layout:
+- Single adaptive opportunity feed with sorting control, not duplicated For you / All opportunities tabs. Home handles proactive recommendations; Explore emphasizes deliberate worker-controlled discovery. Default ranking and available sort choices still require exact definition and source/contract mapping; existing newest/nearest support does not imply additional sorts.
+- Compact Explore header with location access, prominent search, quick refinement (work type, schedule, workplace, pay), results context and sort, Organic Fold listings and Floating Pill navigation. No large hero, Spotlight or Agenda duplication. Placement, geometry, labels and visual treatment remain open for composition exploration.
+- Progressive refinement: quick filters, dedicated advanced refinement, visible individually removable active criteria. Filters transform the same feed, not a separate results destination. Preserve query while refining, preserve other criteria when clearing query, show recent searches/relevant suggestions while focused, submit into matching results. Contextual intents and direct Home entry remain part of Adaptive Discovery.
+- Distinguish accepted UX intent from implementation semantics: exact facet combinations, geographic/remote rules, ranking defaults, work-today scheduling, pay comparisons, history and capability gates require source-grounded detail or explicit proposed backend changes before implementation. No fabricated counts, unsupported claims or silent criteria changes.
+
+## Next: visual composition exploration
+Compare genuinely different marketplace compositions (e.g. editorial open canvas, compact control rail, context-led filter composition). Reuse exact approved Organic Fold, Floating Pill, palette and type system. Give feed space priority; judge density, scanability, active-criteria visibility, thumb access and sticky behavior. Concepts are exploratory, not final designs. Review chosen direction before building the interactive prototype; no W02 Codex handoff until approved.

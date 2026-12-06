@@ -29,3 +29,5 @@ Source review confirms real worker and employer shells, job search and detail, a
 
 ## W02 Explore direction
 Owner agreed Adaptive Discovery + Living Marketplace: default browsable marketplace, fluid open/focused/refined states, direct inherited Home criteria. See [Worker Explore](docs/screens/worker-explore.md). Detailed filtering, sort, feed and visual decisions are still proposals.
+
+W02 follow-up: owner accepted a single adaptive feed with sorting, compact discovery hierarchy, progressive refinement and continuous search/results behavior. No For you / All opportunities tabs in Explore; Home retains proactive recommendations. See worker-explore.md for exact scope and unresolved implementation semantics. Visual composition is next.

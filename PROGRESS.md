@@ -40,3 +40,6 @@ Owner provided Flutter frontend and Spring Boot backend ZIP snapshots. Read-only
 
 ## Worker Explore direction — December 6
 Owner agreed to Adaptive Discovery with Living Marketplace as initial foundation (browse immediately, contextual intent/search/refinement). [W02 screen spec](docs/screens/worker-explore.md) records agreed direction and proposed anatomy/behavior. Final visual design and detailed filter/search interaction decisions remain open. Next design-stream task: settle content hierarchy, browse/search/filter behavior, then explore meaningful visual compositions; no W02 implementation handoff until approval. W01 Codex status remains unconfirmed.
+
+## Explore UX approved for composition exploration
+Owner agreed to single adaptive feed (no For you/All opportunities tabs), proposed compact anatomy, progressive filtering and search behavior. See docs/screens/worker-explore.md. Next design task: compare distinct visual compositions, select direction with owner, then refine interactive prototype and precise contracts. No W02 implementation handoff yet; W01 Codex launch remains unconfirmed. Documentation-only; no source/reference modifications.
