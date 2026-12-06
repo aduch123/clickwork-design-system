@@ -42,3 +42,5 @@ W03-D: V4 content-first candidate 9e9d487b34087f8d0da125c776d62e1c84189b0f, plai
 W03-D: V4 approved as baseline; final V5 polish, actual rendered QA, product/technical gap map and commercial decision still open. W03-P not yet authorized. W01/W02 unchanged.
 
 W03-D: V5 restrained candidate 4b73311b61d6be81bad29757d2f4c239f3125087, approved V4 archived. Owner review and real rendered QA pending; technical gap map and commercial policy decision still open. W03-P not authorized.
+
+W03-D: V5 visual approval recorded; exact approved reference preserved at references/worker-opportunity-v5/index.html. Technical alignment, commercial policy and rendered QA pending; W03-P not authorized yet.
