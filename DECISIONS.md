@@ -45,3 +45,6 @@ Owner approved Adaptive Craft V4 E. Freeze exact executable source, preserve exp
 
 ## W03 composition direction — December 6
 Owner explicitly selected C Decision Studio from W03 V2 (design commit cde3d1543862fd116e7399d14219b7068511cd8d). Direction approved; final screen and application design not yet frozen. Refine adaptive modular composition, focus lenses, visual/motion craftsmanship, continuous quick/guided application, and exceptional states before final acceptance. Preserve V1/V2 and locked W01/W02.
+
+## W03 V4 product-led job details — owner approval, December 6
+Owner approved V4 (design commit 9e9d487b34087f8d0da125c776d62e1c84189b0f). Preserve the approved content model, plain-language terminology and selected Studio direction. Final visual/interaction polish, rendered QA, source-to-proposed content gap analysis, employer posting counterpart and commercial policy review remain before final reference freeze and implementation authorization. V4 approval is not authorization to change production APIs or resolve the worker credit policy without discussion.
