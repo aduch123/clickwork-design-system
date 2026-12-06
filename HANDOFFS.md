@@ -34,3 +34,5 @@ W03-D: V1 composition experiment committed at f6b736394d0b9b33e27c6028c9095a3b9e
 W03-D: V1 variants rejected as too similar; V2 comparison committed at cde3d1543862fd116e7399d14219b7068511cd8d, owner review pending. No W03-P handoff. W01-P/W02-P unchanged.
 
 W03-D: C Decision Studio composition direction approved by owner December 6; final W03 design freeze and W03-P remain pending V3 refinement and review.
+
+W03-D: V3 Adaptive Studio candidate committed at f82b650f27f5ae5b1b4a047ae633be083590c0f3; 96 isolated assertions passed, owner review and rendered QA pending. No W03-P handoff. W01/W02 unchanged.
