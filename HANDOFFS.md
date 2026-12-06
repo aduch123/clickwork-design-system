@@ -40,3 +40,5 @@ W03-D: V3 Adaptive Studio candidate committed at f82b650f27f5ae5b1b4a047ae633be0
 W03-D: V4 content-first candidate 9e9d487b34087f8d0da125c776d62e1c84189b0f, plain-language and full job descriptions, owner review pending; employer posting and backend gap analysis required before implementation. No W03-P authorization.
 
 W03-D: V4 approved as baseline; final V5 polish, actual rendered QA, product/technical gap map and commercial decision still open. W03-P not yet authorized. W01/W02 unchanged.
+
+W03-D: V5 restrained candidate 4b73311b61d6be81bad29757d2f4c239f3125087, approved V4 archived. Owner review and real rendered QA pending; technical gap map and commercial policy decision still open. W03-P not authorized.
