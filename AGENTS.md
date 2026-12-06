@@ -16,3 +16,5 @@ Read HANDOFFS.md and assigned task file. Design stream owns creative decisions a
 
 ## Bootstrap and product-led redesign
 [NEW-CHAT.md](NEW-CHAT.md) is the owner-facing design-chat bootstrap. Actually read current repository sources; do not claim access from a link alone. The existing app codebases establish current capabilities, not the ceiling of the redesign. Distinguish current verified behavior from approved target behavior and proposed product/UX/backend improvements; record required contract changes and obtain approval for consequential business-rule changes. Treat missing ZIPs or inaccessible repos as an evidence gap, not permission to guess. Keep private application source and records out of the public design repo. See WORKFLOW.md and PRODUCT.md.
+
+Worker Explore V4 E is also immutable after approval. Use references/worker-explore-v4/index.html (E only, ignore lab controls) for W02-P; W02 mock behavior is not proof of production API support. Follow task handoff; do not change approved reference.

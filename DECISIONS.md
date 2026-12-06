@@ -39,3 +39,6 @@ Accepted December 6: single adaptive feed + sort, three-layer progressive filter
 
 ### Explore visual refinement direction
 Owner accepted Organic Precision as refinement direction: B structure and density, A typography/spacing, C organic geometry, predominantly ivory with no large petrol header. Fourth concept D is an experiment, not final reference approval. Original A–C retained for comparison.
+
+## W02 final design approval — December 6
+Owner approved Adaptive Craft V4 E. Freeze exact executable source, preserve experimental comparison versions but exclude A–D and lab controls from implementation. W02-P may be assigned to Codex for prototype fidelity; backend integration, acceptance and device QA remain separate. Existing V22 Home stays canonical. W03 detail/application proposed next, not approved design.

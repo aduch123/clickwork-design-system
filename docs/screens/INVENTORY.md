@@ -1,12 +1,12 @@
 # Screen and journey inventory — working map
 
-Status is about design approval separately from implementation. This is a grounded initial inventory, not an exhaustive verified production route count. Proposed families are planning candidates derived from December product scope; exact screens, routes, permissions and release priority depend on actual repo audit. Home V22 is the only final visual approval. Reusable contextual flows specified by Home remain scoped to that reference. 
+Status is about design approval separately from implementation. This is a grounded initial inventory, not an exhaustive verified production route count. Proposed families are planning candidates derived from December product scope; exact screens, routes, permissions and release priority depend on actual repo audit. Home V22 and Worker Explore V4 E are final design approvals; implementation acceptance is separate. Reusable contextual flows specified by Home remain scoped to that reference. 
 
 | ID / family | Primary purpose and views/states to plan | Status |
 |---|---|---|
 | W01 Worker Home | Splash/arrival, header/search, priority deck, discovery, Agenda, feed, dock, all V22 scenarios | Design approved; Flutter implemented; acceptance pending |
-| W02 Explore | Query/type/intent results, refine/clear, empty/error, job detail entry | Functional preview; final design pending |
-| W03 Opportunity detail | Focus Reader, context actions, expired/private/unknown-pay state | V22 design for linked flow; implementation review |
+| W02 Explore | Query/type/intent results, refine/clear, empty/error, job detail entry | V4 E design approved; Flutter handoff ready, implementation pending |
+| W03 Opportunity detail & application | Focus Reader, context actions, eligibility, application steps/confirmation, expired/private/unknown-pay states | V22 linked flow baseline; next proposed design family |
 | W04 My Work | Saved jobs, application/engagement overview, activity/journeys | Supporting preview; final structure pending |
 | W05 Recruitment | Invitation, application updates, interview scheduling, confirmation/reschedule/withdraw, offer terms, confirmation/outcome | V22 mock flows approved for Home; full product lifecycle requires audit |
 | W06 Worker Profile | Identity/preferences/occupation, language, settings, privacy | Supporting preview; actual edit/profile scope pending |
@@ -30,3 +30,5 @@ Flagship acceptance and live audit first. Explore is the suggested next group fr
 Both codebase snapshots were inspected. The family inventory remains a planning map, not an exact production screen count. W07 messaging is a real product feature; its V22 destination remains a placeholder only in that prototype. E06 credits and trust have real source surfaces, while live activation and exact commercial terms require verification. S01–S03 have existing entry, account recovery, role setup, workspace and profile/company flows; do not mark them absent merely because visual redesign is pending. Extend recruitment families to include hire acknowledgment/correction, outcomes, work evidence/reviews and dispute states as appropriate. Consider staff/support and legacy compatibility surfaces separately with owner scope decisions. See [alignment notes](../integration/product-alignment.md). Full detailed private source inventory is retained owner-side. No new final screen approvals.
 
 W02 Explore: Adaptive Discovery + Living Marketplace UX direction agreed December 6. [Screen specification](worker-explore.md) captures the working direction and open decisions; final visual design remains pending.
+
+Current: W02 V4 E final design approved; W02-P queued. W03 detail/application is suggested next discovery/design family. Earlier W02 pending notes superseded.

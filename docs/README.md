@@ -20,3 +20,5 @@ Parallel workstream coordination: [HANDOFFS.md](../HANDOFFS.md), [handoff templa
 [Product alignment notes](integration/product-alignment.md): safe conclusions of December 6 actual application audit; use before next screen design. Detailed private source audit remains owner-side.
 
 [Worker Explore](screens/worker-explore.md): agreed Adaptive Discovery / Living Marketplace direction, proposed anatomy and interaction questions.
+
+[Approved Explore V4 reference](../references/worker-explore-v4/README.md) · [W02-P Codex handoff](../handoffs/W02-explore.md).

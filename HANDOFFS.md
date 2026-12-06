@@ -5,7 +5,9 @@ Read CONTEXT.md, AGENTS.md, WORKFLOW.md and PROGRESS.md. This is the shared hand
 | ID | Workstream | Scope | Status | Handoff |
 |---|---|---|---|---|
 | W01-P | Codex | Existing Worker Home Flutter prototype completion, review and fixes against V22 | Ready to assign; not started in Codex | [W01-home](handoffs/W01-home.md) |
-| W02-D | Owner + ChatGPT | Explore product/content/UX and visual design | UX direction agreed; V1 HTML concepts on design/w02-explore, awaiting mobile review and approval | [W02 Explore](docs/screens/worker-explore.md) |
+| W02-D | Owner + ChatGPT | Explore product/content/UX and visual design | Approved V4 E; frozen | [W02 Explore](docs/screens/worker-explore.md) |
+| W02-P | Codex | Implement approved Explore V4 Flutter prototype | Ready to assign; not launched | [W02 Explore handoff](handoffs/W02-explore.md) |
+| W03-D | Owner + ChatGPT | Opportunity detail and application experience | Proposed next design task; discovery first | [Screen inventory](docs/screens/INVENTORY.md) |
 | W01-I | Codex, later | Integrate accepted Home UI into actual app | Blocked: accepted prototype and verified actual-app target/contracts needed | [Integration handoff](docs/prototype-handoff.md) |
 
 Add new handoffs only after explicit design approval; a task can cover a screen family rather than one widget. For new screens design may use Flutter on isolated branch or a targeted HTML experiment, not automatic duplication. [Template](handoffs/TEMPLATE.md).
@@ -21,3 +23,6 @@ W02-D: Organic Precision V2 candidate available in design branch; owner review p
 W02-D: V3 interaction candidate committed (839c134); mobile review pending. V2 archived. Do not implement W02 in Flutter until approved.
 
 W02-D: V4 Adaptive Craft research experiment available; pending owner review and validation. W02-P remains unauthorized until final Explore reference is approved.
+
+## Current decision — December 6
+Owner approved Adaptive Craft V4 E. Earlier W02-D pending/unauthorized notes above are superseded. W02-P ready to assign, implementation not launched or accepted; W01 status unconfirmed. W03-D is suggested next creative stream. Actual app integration remains a separate task.

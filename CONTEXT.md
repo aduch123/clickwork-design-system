@@ -43,3 +43,6 @@ December 6: both actual application ZIPs were supplied and reviewed. [Product al
 
 ## Mobile visual experiments
 Explore V1 design work lives on `design/w02-explore` (`experiments/worker-explore/index.html` and DESIGN-REGISTER.md). Approved public preview uses separate `gh-pages` branch with static mock demo only; Pages setting requires owner activation, expected URL https://aduch123.github.io/clickwork-design-system/ (not confirmed live). See latest PROGRESS.md. No private source or data is published; no main merge or design approval implied.
+
+## Approved Worker Explore
+Adaptive Craft V4 E approved December 6; exact frozen source references/worker-explore-v4/index.html (original design commit 0d7ef14635c554e0922e84920d49079459b4d18b). W02-P ready to assign; see handoffs/W02-explore.md and current queue. Existing Home V22 unchanged; no production integration implied. Suggested next creative stream W03 Opportunity detail/application.

@@ -1,6 +1,6 @@
 # W02 Worker Explore — Adaptive Discovery
 
-Status: UX direction agreed by owner in December 6 discussion: Adaptive Discovery, Living Marketplace as default with contextual discovery affordances. Final layout, visual composition, filter interactions and prototype still proposed. No Codex implementation handoff authorized yet.
+Status: **Design approved — Adaptive Craft V4 (E)**, December 6, 2026. Frozen [reference](../../references/worker-explore-v4/index.html); [W02-P handoff](../../handoffs/W02-explore.md) ready to assign. Historical proposal/status text below is retained as design history; final approval supersedes it. Flutter implementation/acceptance and production integration remain pending.
 
 ## Purpose
 Help workers find work matching their intent, location, schedule and circumstances. Home prioritizes actionable opportunities; Explore offers deliberate discovery. Avoid a second Home dashboard and unnecessary intermediate screens.
@@ -43,3 +43,6 @@ Refined D with persistent compact search/quick filters (non-sticky on keyboard/s
 
 ## V4 research-led refinement candidate
 Adaptive Craft (E) is an experimental extension of approved Organic Precision direction, not final approval. See design branch RESEARCH-V4.md. V3 sticky stack reduced to search row; contextual intents remain available, search suggestions react to typed text, recent discovery trails restore criteria locally, filters show draft facet counts, and empty state offers explicit single-criterion relaxations with fixture-derived counts. No real backend or alerts; no new production functionality approved. E/D comparison and physical-device QA required. V3 archived on preview branch.
+
+## Final design lock
+Owner explicitly approved E Adaptive Craft V4. Canonical frozen executable is references/worker-explore-v4/index.html; source commit 0d7ef14635c554e0922e84920d49079459b4d18b, blob 2f534f3147e7f6d2c2547648d083f31d6f4ede79. Exact E geometry, components, behavior and motion govern prototype parity. Earlier A–D, comparison header/reset and test tooling are not product UI. V22 Home unchanged. Use exact reference and W02-P handoff for implementation. Prior fixture tests are not production or physical-device acceptance; nearest/live counts/production contracts, new localization and resilience gaps remain to resolve. W03 complete opportunity detail/application is separate from existing linked Reader.
