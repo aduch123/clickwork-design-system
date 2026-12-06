@@ -32,3 +32,5 @@ W03-D: current discovery discussion preserved in docs/screens/worker-opportunity
 W03-D: V1 composition experiment committed at f6b736394d0b9b33e27c6028c9095a3b9ebeab2c; owner review pending, W03-P not authorized. W01-P/W02-P unchanged.
 
 W03-D: V1 variants rejected as too similar; V2 comparison committed at cde3d1543862fd116e7399d14219b7068511cd8d, owner review pending. No W03-P handoff. W01-P/W02-P unchanged.
+
+W03-D: C Decision Studio composition direction approved by owner December 6; final W03 design freeze and W03-P remain pending V3 refinement and review.

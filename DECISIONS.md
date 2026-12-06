@@ -42,3 +42,6 @@ Owner accepted Organic Precision as refinement direction: B structure and densit
 
 ## W02 final design approval — December 6
 Owner approved Adaptive Craft V4 E. Freeze exact executable source, preserve experimental comparison versions but exclude A–D and lab controls from implementation. W02-P may be assigned to Codex for prototype fidelity; backend integration, acceptance and device QA remain separate. Existing V22 Home stays canonical. W03 detail/application proposed next, not approved design.
+
+## W03 composition direction — December 6
+Owner explicitly selected C Decision Studio from W03 V2 (design commit cde3d1543862fd116e7399d14219b7068511cd8d). Direction approved; final screen and application design not yet frozen. Refine adaptive modular composition, focus lenses, visual/motion craftsmanship, continuous quick/guided application, and exceptional states before final acceptance. Preserve V1/V2 and locked W01/W02.
