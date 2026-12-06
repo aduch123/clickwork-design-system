@@ -1,0 +1,11 @@
+# W03 V1 — Reader composition lab
+
+Working direction: Adaptive Focus Reader + Progressive Application, owner asked to continue after UX recommendation; **candidate, not final design approval**.
+
+A Editorial Focus: type-led linear reader and inline facts.
+B Decision Canvas: petrol compensation surface and compact fact tiles.
+C Adaptive Craft: organic soft decision surface; regular pay first; daily date, project scope and recurring schedule lead. Same facts, three distinct compositions. No frozen Home or Explore edits.
+
+Source recheck: owner re-supplied both application ZIPs; inspected worker detail DTO/screen, recruitment info, application review/footer, WorkerJobDetailService, RecruitmentApplicationService and ApplicationQuoteController. Existing compact review requires no pending attempt, optional-CV capability off, no required CV or screening prompts, and known hiring identity. Existing recruitment review explicitly shares verified phone and lets worker select profile details separately. Credit quote/availability authoritative; legacy short-work interaction starts separately and uses allowance rules. Legacy detail opening may be allowance-gated when credits disabled. V1 deliberately explores a simplified quick/guided decision and uses a separate simulated legacy interest flow; no new API capability inferred. Exact capability routing, all disclosure groups, commercial rollout, direct-arrival/urgent actions, native CV workflow, authoritative eligibility and state machine remain integration gates.
+
+Lab: five fictional opportunities including legacy, save, compare A/B/C, optional disclosure, required CV/question validation, simulated credit quote/price change, insufficient/closed/already applied/ineligible, uncertain retry, simulated status. No private source, identities, real credit data, APIs or live reports. Preview is English-only, fonts load remotely with fallbacks; no final assets/motion, native locale, full accessibility, origin restoration across distinct preview pages, or mobile/browser acceptance yet. Mock credit values and dates are fixtures. Retry is a simulation, not proof of actual idempotency. Do not hand off until owner review and refinement. Publish at /w03/ without replacing Explore root.
