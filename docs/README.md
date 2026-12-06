@@ -18,3 +18,5 @@ Original [V22 design register](../references/worker-home-v22/DESIGN-REGISTER.md)
 Parallel workstream coordination: [HANDOFFS.md](../HANDOFFS.md), [handoff template](../handoffs/TEMPLATE.md) and [ADR 0005](../decisions/0005-parallel-design-implementation.md).
 
 [Product alignment notes](integration/product-alignment.md): safe conclusions of December 6 actual application audit; use before next screen design. Detailed private source audit remains owner-side.
+
+[Worker Explore](screens/worker-explore.md): agreed Adaptive Discovery / Living Marketplace direction, proposed anatomy and interaction questions.

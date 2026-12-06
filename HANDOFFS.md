@@ -5,7 +5,7 @@ Read CONTEXT.md, AGENTS.md, WORKFLOW.md and PROGRESS.md. This is the shared hand
 | ID | Workstream | Scope | Status | Handoff |
 |---|---|---|---|---|
 | W01-P | Codex | Existing Worker Home Flutter prototype completion, review and fixes against V22 | Ready to assign; not started in Codex | [W01-home](handoffs/W01-home.md) |
-| W02-D | Owner + ChatGPT | Explore product/content/UX and visual design | Suggested next design; not approved | [Screen inventory](docs/screens/INVENTORY.md) |
+| W02-D | Owner + ChatGPT | Explore product/content/UX and visual design | UX direction agreed; detailed design in progress | [W02 Explore](docs/screens/worker-explore.md) |
 | W01-I | Codex, later | Integrate accepted Home UI into actual app | Blocked: accepted prototype and verified actual-app target/contracts needed | [Integration handoff](docs/prototype-handoff.md) |
 
 Add new handoffs only after explicit design approval; a task can cover a screen family rather than one widget. For new screens design may use Flutter on isolated branch or a targeted HTML experiment, not automatic duplication. [Template](handoffs/TEMPLATE.md).

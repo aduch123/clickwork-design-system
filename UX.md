@@ -26,3 +26,6 @@ Distinct compositions appropriate to each destination; common semantic tokens, t
 
 ## December 6 grounding update
 Source review confirms real worker and employer shells, job search and detail, adaptive posting, application/invitation and conversation flows, hiring/outcome, profile/trust, company/team and scoped commercial surfaces. The screen map must account for these existing capabilities, but their current visual hierarchy is not mandatory. See [product alignment](docs/integration/product-alignment.md) for key semantics and prototype-to-real gaps. Discuss next screen with the owner; no new screen design or navigation decision was made during source intake.
+
+## W02 Explore direction
+Owner agreed Adaptive Discovery + Living Marketplace: default browsable marketplace, fluid open/focused/refined states, direct inherited Home criteria. See [Worker Explore](docs/screens/worker-explore.md). Detailed filtering, sort, feed and visual decisions are still proposals.

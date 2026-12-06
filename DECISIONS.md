@@ -30,3 +30,6 @@ Owner requested ChatGPT + owner continue creative design while Codex implements 
 
 ## Product-led redesign reaffirmation
 December 5: owner clarified that providing frontend/backend codebases must not limit redesign to existing backend functionality. Accepted principle: improve product, UX and UI together, propose justified backend changes, distinguish existing implementation from target design and obtain approval before modifying consequential business rules. Original Home's four composition explorations and iterative component/interaction experiments are methodology evidence; their rejected/superseded compositions are not final design requirements. No new feature or production change approved by this clarification.
+
+## Worker Explore UX direction — December 6
+Owner agreed to Adaptive Discovery with Living Marketplace default, rather than a separate intent dashboard or search-only flow. Keep discovery directly browsable, with contextual search and refinement, and reuse the approved system without copying Home composition. Detailed interactions, screen layout, backend extensions and visual design are not approved yet. See [W02 spec](docs/screens/worker-explore.md).
