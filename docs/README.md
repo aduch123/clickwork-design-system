@@ -16,3 +16,5 @@ Start at [CONTEXT.md](../CONTEXT.md), [PRODUCT.md](../PRODUCT.md), [UX.md](../UX
 Original [V22 design register](../references/worker-home-v22/DESIGN-REGISTER.md) and exact app.html/index.html are preserved. No other destination has final screen design approval.
 
 Parallel workstream coordination: [HANDOFFS.md](../HANDOFFS.md), [handoff template](../handoffs/TEMPLATE.md) and [ADR 0005](../decisions/0005-parallel-design-implementation.md).
+
+[Product alignment notes](integration/product-alignment.md): safe conclusions of December 6 actual application audit; use before next screen design. Detailed private source audit remains owner-side.

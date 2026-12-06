@@ -23,3 +23,6 @@ Audit registration/role selection, organization membership and workspace switch;
 
 ## UI behavior principles
 Distinct compositions appropriate to each destination; common semantic tokens, type hierarchy, icons and controls. Contextual sheets for short related tasks, full readers/journeys for complex review, direct routes for real navigation. Keep focus and scroll restoration, non-destructive back, clear state, accessible explicit alternatives. Refer to [interaction](docs/interaction.md), [motion](docs/motion.md), [interaction contracts](docs/interaction-contracts.md) and [exceptional states](docs/ux-patterns.md).
+
+## December 6 grounding update
+Source review confirms real worker and employer shells, job search and detail, adaptive posting, application/invitation and conversation flows, hiring/outcome, profile/trust, company/team and scoped commercial surfaces. The screen map must account for these existing capabilities, but their current visual hierarchy is not mandatory. See [product alignment](docs/integration/product-alignment.md) for key semantics and prototype-to-real gaps. Discuss next screen with the owner; no new screen design or navigation decision was made during source intake.

@@ -37,3 +37,6 @@ Audit actual app code as evidence, not a ceiling. Owner explicitly reaffirmed on
 
 ## New-chat entry and evidence limits
 Use [NEW-CHAT.md](NEW-CHAT.md) as the copyable bootstrap prompt for the design stream. Current context consolidates recovered decisions and the preserved reference; it is not a verbatim archive of every old conversation. The owner plans to supply the two sanitized actual-app codebase ZIPs. Audit them read-only when accessible, record nonconfidential findings and proposed improvements separately, and continue creative exploration rather than treating the current backend as a ceiling. See [application context](docs/integration/application-context.md). Do not commit the source ZIPs to this public repository.
+
+## Latest source intake
+December 6: both actual application ZIPs were supplied and reviewed. [Product alignment notes](docs/integration/product-alignment.md) summarize the design-relevant as-is model and reconciliation questions; detailed audit was delivered privately. Prior waiting-for-source language is historical. Future chats should obtain authorized access to the snapshots or current app repos for exact source/contract questions; do not pretend public design documentation contains private application source. Owner discussion of the next design direction is pending.
