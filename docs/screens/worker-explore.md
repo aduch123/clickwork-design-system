@@ -37,3 +37,6 @@ Three concepts implemented on isolated design/w02-explore branch at a3b9d2710cc5
 
 ## V2 refinement candidate
 Owner chose Organic Precision hybrid direction after confirming the V1 Pages preview worked. Added D to comparison playground (adf7480 design / b80cace preview), default for a new V2 session. Compact expressive title, asymmetric location/search geometry, jade advanced filter action and equal-width quick controls with counts and down chevrons. Reuses exact existing cards/dock and V1 sample state. Next owner review and detailed interaction refinement; final reference not locked.
+
+## V3 interaction candidate
+Refined D with persistent compact search/quick filters (non-sticky on keyboard/short viewport), explicit focused submit, contextual intents, single-row removable criteria, transactional sheets and sample match counts, 180ms feed reveal. V2 retained at /v2/index.html. Design 839c134; preview f376e10. Two scripts syntax-checked and eight isolated fixture filter tests passed; actual browser/phone validation still pending. No final reference approval.
