@@ -9,3 +9,6 @@ Owner agreed to B-led hybrid direction: compact marketplace, A's typography/spac
 
 ## V3 — Organic Precision interaction refinement
 D now experiments with sticky search and refinement controls, temporary explicit search submit, contextual intent shortcuts in unfiltered browsing, horizontally scrollable removable criteria, transaction-based filter sheets with real sample counts and reset/cancel/apply, and a reduced-motion-aware 180ms results reveal. V2 preserved at v2/index.html on preview branch and in design history. A–C remain selectable. No new backend capability assumed. Sample counts derive from five existing fixtures, not production estimates; nearest remains unavailable. Two inline scripts parsed and eight pure sample filtering cases passed. Browser/phone interaction and visual QA remain pending. Final design not frozen.
+
+## V4 — Adaptive Craft
+See [research and critical review](RESEARCH-V4.md). Added E alongside A–D; not frozen. 11 isolated fixture tests and both inline scripts parsed; browser QA pending.
