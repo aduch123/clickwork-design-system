@@ -22,3 +22,5 @@ Parallel workstream coordination: [HANDOFFS.md](../HANDOFFS.md), [handoff templa
 [Worker Explore](screens/worker-explore.md): agreed Adaptive Discovery / Living Marketplace direction, proposed anatomy and interaction questions.
 
 [Approved Explore V4 reference](../references/worker-explore-v4/README.md) · [W02-P Codex handoff](../handoffs/W02-explore.md).
+
+[W03 Opportunity Details & Application working design spec](screens/worker-opportunity.md) — current design discovery, not approval.

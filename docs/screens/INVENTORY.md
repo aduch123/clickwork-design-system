@@ -6,7 +6,7 @@ Status is about design approval separately from implementation. This is a ground
 |---|---|---|
 | W01 Worker Home | Splash/arrival, header/search, priority deck, discovery, Agenda, feed, dock, all V22 scenarios | Design approved; Flutter implemented; acceptance pending |
 | W02 Explore | Query/type/intent results, refine/clear, empty/error, job detail entry | V4 E design approved; Flutter handoff ready, implementation pending |
-| W03 Opportunity detail & application | Focus Reader, context actions, eligibility, application steps/confirmation, expired/private/unknown-pay states | V22 linked flow baseline; next proposed design family |
+| W03 Opportunity detail & application | Focus Reader, context actions, eligibility, application steps/confirmation, expired/private/unknown-pay states | V22 linked flow baseline; [W03 discovery started](worker-opportunity.md), direction proposed |
 | W04 My Work | Saved jobs, application/engagement overview, activity/journeys | Supporting preview; final structure pending |
 | W05 Recruitment | Invitation, application updates, interview scheduling, confirmation/reschedule/withdraw, offer terms, confirmation/outcome | V22 mock flows approved for Home; full product lifecycle requires audit |
 | W06 Worker Profile | Identity/preferences/occupation, language, settings, privacy | Supporting preview; actual edit/profile scope pending |
