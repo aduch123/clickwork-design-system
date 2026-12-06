@@ -34,3 +34,6 @@ Compare genuinely different marketplace compositions (e.g. editorial open canvas
 
 ## V1 visual composition experiment
 Three concepts implemented on isolated design/w02-explore branch at a3b9d2710cc53e86af7bafc1b1445d6f8ea0e582; `experiments/worker-explore/index.html` and design register are there. Exact reference-derived Organic Fold, dock and reader reused. Same sample filters/search and data across compositions; sort only newest in this first experiment; nearest/permission and exact backend mapping pending. Preview switcher external to app. Public preview-only gh-pages branch prepared; publication not yet enabled/verified. No final visual approval or handoff. Review on phone and compare visual hierarchy, feed space, control access, active criteria and overall craftsmanship.
+
+## V2 refinement candidate
+Owner chose Organic Precision hybrid direction after confirming the V1 Pages preview worked. Added D to comparison playground (adf7480 design / b80cace preview), default for a new V2 session. Compact expressive title, asymmetric location/search geometry, jade advanced filter action and equal-width quick controls with counts and down chevrons. Reuses exact existing cards/dock and V1 sample state. Next owner review and detailed interaction refinement; final reference not locked.

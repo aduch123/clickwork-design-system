@@ -15,3 +15,5 @@ Draft → Ready to assign → Assigned/in progress (only when confirmed) → Rev
 
 ## Synchronization
 Freeze each reference/spec/base commit. Codex works on impl/<task> branch, design work on design/<screen> branch; conventions can be adapted. No concurrent edits in same checkout. Codex writes task result on its own branch and returns commit/PR; owner/design reconcile queue on active branch at review. Do not let older task records overwrite newer design decisions. No main merge or tag without owner approval.
+
+W02-D: Organic Precision V2 candidate available in design branch; owner review pending. W02 implementation not authorized.

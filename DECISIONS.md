@@ -36,3 +36,6 @@ Owner agreed to Adaptive Discovery with Living Marketplace default, rather than 
 
 ### Explore refinement decision
 Accepted December 6: single adaptive feed + sort, three-layer progressive filters, continuous query/refinement and clear behavior, compact marketplace hierarchy using existing listing/navigation components. Avoid duplicating Home's personalized/general feed tabs, hero and Agenda. Final visual treatment and exact backend semantics remain open.
+
+### Explore visual refinement direction
+Owner accepted Organic Precision as refinement direction: B structure and density, A typography/spacing, C organic geometry, predominantly ivory with no large petrol header. Fourth concept D is an experiment, not final reference approval. Original A–C retained for comparison.
