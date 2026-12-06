@@ -30,3 +30,5 @@ Owner approved Adaptive Craft V4 E. Earlier W02-D pending/unauthorized notes abo
 W03-D: current discovery discussion preserved in docs/screens/worker-opportunity.md; no W03-P assignment authorized. Resume design review in new chat.
 
 W03-D: V1 composition experiment committed at f6b736394d0b9b33e27c6028c9095a3b9ebeab2c; owner review pending, W03-P not authorized. W01-P/W02-P unchanged.
+
+W03-D: V1 variants rejected as too similar; V2 comparison committed at cde3d1543862fd116e7399d14219b7068511cd8d, owner review pending. No W03-P handoff. W01-P/W02-P unchanged.
