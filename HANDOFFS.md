@@ -28,3 +28,5 @@ W02-D: V4 Adaptive Craft research experiment available; pending owner review and
 Owner approved Adaptive Craft V4 E. Earlier W02-D pending/unauthorized notes above are superseded. W02-P ready to assign, implementation not launched or accepted; W01 status unconfirmed. W03-D is suggested next creative stream. Actual app integration remains a separate task.
 
 W03-D: current discovery discussion preserved in docs/screens/worker-opportunity.md; no W03-P assignment authorized. Resume design review in new chat.
+
+W03-D: V1 composition experiment committed at f6b736394d0b9b33e27c6028c9095a3b9ebeab2c; owner review pending, W03-P not authorized. W01-P/W02-P unchanged.
