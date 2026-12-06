@@ -36,3 +36,5 @@ W03-D: V1 variants rejected as too similar; V2 comparison committed at cde3d1543
 W03-D: C Decision Studio composition direction approved by owner December 6; final W03 design freeze and W03-P remain pending V3 refinement and review.
 
 W03-D: V3 Adaptive Studio candidate committed at f82b650f27f5ae5b1b4a047ae633be083590c0f3; 96 isolated assertions passed, owner review and rendered QA pending. No W03-P handoff. W01/W02 unchanged.
+
+W03-D: V4 content-first candidate 9e9d487b34087f8d0da125c776d62e1c84189b0f, plain-language and full job descriptions, owner review pending; employer posting and backend gap analysis required before implementation. No W03-P authorization.
