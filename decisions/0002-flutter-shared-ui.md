@@ -1,2 +1,0 @@
-# ADR 0002 — Flutter as canonical implementation target
-Status: Accepted direction; port not yet validated. User approved local release PoC and feasibility. Shared Flutter widgets reduce dual implementation compared with React then Flutter. HTML is retained for creative exploration and visual reference. Native/Web fidelity and performance differ; measure rather than assume. Source Flutter build not available in assistant environment. Use feature branch for migration until verified.

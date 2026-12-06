@@ -1,9 +1,0 @@
-PASS normal splash present
-PASS normal splash reaches Home
-PASS manual spotlight advances
-PASS Explore active
-PASS Explore retained on rotation
-PASS spotlight selection retained
-PASS large-text dock compact
-PASS no normal-motion JS errors
-8 checks
