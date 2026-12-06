@@ -44,3 +44,6 @@ W03-D: V4 approved as baseline; final V5 polish, actual rendered QA, product/tec
 W03-D: V5 restrained candidate 4b73311b61d6be81bad29757d2f4c239f3125087, approved V4 archived. Owner review and real rendered QA pending; technical gap map and commercial policy decision still open. W03-P not authorized.
 
 W03-D: V5 visual approval recorded; exact approved reference preserved at references/worker-opportunity-v5/index.html. Technical alignment, commercial policy and rendered QA pending; W03-P not authorized yet.
+
+## Current W03 handoff — December 6
+W03-D: V5 approved visual baseline, frozen. Technical gap analysis and prototype implementation handoff prepared together at owner's request. [Gap map](docs/integration/w03-gap-analysis.md). W03-P ready to assign (not launched): [handoff](handoffs/W03-opportunity.md), isolated Flutter prototype, mock only. W03-I production integration blocked on product/schema/employer posting decisions, one-day routing, credit policy, target repos and QA. W01-P/W02-P unchanged; no production source committed.

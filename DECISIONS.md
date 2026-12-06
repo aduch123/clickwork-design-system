@@ -51,3 +51,6 @@ Owner approved V4 (design commit 9e9d487b34087f8d0da125c776d62e1c84189b0f). Pres
 
 ## W03 V5 visual approval — December 6
 Owner explicitly approved V5 after requesting restraint. Lock visual direction and complete job-content baseline at design commit 4b73311b61d6be81bad29757d2f4c239f3125087, blob f8c3fb59c41d6d00054876ba54e4074b72b04b5d. No further aesthetic iterations unless requested or required by verified usability defects. Technical gap analysis, commercial/credit policy decision, actual rendered QA and implementation authorization remain open. Approval of visual design does not approve new backend contracts or actual charges.
+
+## W03 implementation staging — December 6
+At owner's request, deliver audit and handoff together. W03-P ready to assign for exact approved V5 mock reference implementation. Do not conflate prototype approval with production authorization. W03-I blocked on approved extension contract/employer posting design, one-day application routing (current adaptive DATE without deliverable derives SHORT_ASSIGNMENT), credit policy, actual app targets and QA. Proposed new fields are not approved wire names. Preserve existing application security/idempotency and private source boundary.

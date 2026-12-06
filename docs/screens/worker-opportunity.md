@@ -46,3 +46,6 @@ Owner approved V4 content and plain-language design on December 6 (9e9d487b34087
 
 ## V5 approved reference
 Owner approved restrained Adaptive Studio V5. Frozen visual baseline: references/worker-opportunity-v5/index.html (blob f8c3fb59c41d6d00054876ba54e4074b72b04b5d, source 4b73311b61d6be81bad29757d2f4c239f3125087). Keep complete V4 information and familiar terminology; avoid adding complexity. The prototype remains a simulation. Next: source-backed product/technical gap map, employer posting counterpart, credit policy and QA. Final production integration contract and W03-P authorization pending.
+
+## W03 technical gap and handoff complete for planning
+[Source-grounded gap map](../integration/w03-gap-analysis.md) and [W03-P handoff](../../handoffs/W03-opportunity.md) prepared together. V5 approved visual reference stays unchanged; prototype ready to assign, no launch confirmed. Production integration requires separate decision on short-work routing, commercial policy, additive content schema, employer posting and runtime acceptance. Next independent design family W04 My Work.
