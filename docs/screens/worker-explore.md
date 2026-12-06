@@ -40,3 +40,6 @@ Owner chose Organic Precision hybrid direction after confirming the V1 Pages pre
 
 ## V3 interaction candidate
 Refined D with persistent compact search/quick filters (non-sticky on keyboard/short viewport), explicit focused submit, contextual intents, single-row removable criteria, transactional sheets and sample match counts, 180ms feed reveal. V2 retained at /v2/index.html. Design 839c134; preview f376e10. Two scripts syntax-checked and eight isolated fixture filter tests passed; actual browser/phone validation still pending. No final reference approval.
+
+## V4 research-led refinement candidate
+Adaptive Craft (E) is an experimental extension of approved Organic Precision direction, not final approval. See design branch RESEARCH-V4.md. V3 sticky stack reduced to search row; contextual intents remain available, search suggestions react to typed text, recent discovery trails restore criteria locally, filters show draft facet counts, and empty state offers explicit single-criterion relaxations with fixture-derived counts. No real backend or alerts; no new production functionality approved. E/D comparison and physical-device QA required. V3 archived on preview branch.

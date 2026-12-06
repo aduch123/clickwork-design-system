@@ -19,3 +19,5 @@ Freeze each reference/spec/base commit. Codex works on impl/<task> branch, desig
 W02-D: Organic Precision V2 candidate available in design branch; owner review pending. W02 implementation not authorized.
 
 W02-D: V3 interaction candidate committed (839c134); mobile review pending. V2 archived. Do not implement W02 in Flutter until approved.
+
+W02-D: V4 Adaptive Craft research experiment available; pending owner review and validation. W02-P remains unauthorized until final Explore reference is approved.
