@@ -1,0 +1,4 @@
+# ADR 0004 — Delivery-focused prototype and durable project context
+Status: Accepted direction, December 5, 2026. User explicitly approved larger batches and a separate phase of actual-app integration, then requested repository-contained context for future conversations.
+
+Keep the approved V22 immutable. Build future screen families efficiently in reusable Flutter UI, using narrowly scoped HTML/image experiments only where needed. Preserve design quality and interaction fidelity; consolidate nonblocking detailed visual QA instead of repeated tiny iterations. Actual-app integration remains a distinct phase. A new chat reads CONTEXT.md, AGENTS.md, WORKFLOW.md, PROGRESS.md then relevant specs. Update progress/decisions with every substantive change. No invented backend requirements. Original production repository identifiers and API contracts remain unverified. No main merge, tag or release approval is implied.
